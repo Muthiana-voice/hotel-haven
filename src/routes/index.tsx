@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Building2, List, Map as MapIcon, SlidersHorizontal } from 'lucide-react';
 import { z } from 'zod';
 import { zodValidator } from '@tanstack/zod-adapter';
@@ -9,6 +9,7 @@ import { SearchBar } from '@/components/SearchBar';
 import { HotelCard } from '@/components/HotelCard';
 import { HotelsMapView } from '@/components/HotelsMapView';
 import { LogoMark } from '@/components/Logo';
+import { RouteError, friendlyErrorMessage } from '@/components/RouteError';
 import { hotelsQuery } from '@/lib/hotels';
 import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, isBeach, normalizeText, toHotelView } from '@/lib/hotel-utils';
 import { formatMZN } from '@/lib/format';
@@ -40,7 +41,16 @@ const chip = (active: boolean, tone: 'primary' | 'success' = 'primary') =>
 
 export const Route = createFileRoute('/')({
   validateSearch: zodValidator(searchSchema),
-  loader: ({ context }) => context.queryClient.ensureQueryData(hotelsQuery()),
+  // A página nunca deve ficar presa se o servidor não conseguir falar com o Supabase.
+  // Tentamos pré-carregar os hotéis; se falhar, a página abre na mesma e o
+  // navegador volta a tentar (ver useQuery em Home).
+  loader: async ({ context }) => {
+    try {
+      await context.queryClient.ensureQueryData(hotelsQuery());
+    } catch (e) {
+      console.error('[hotels] pré-carregamento falhou no servidor:', e);
+    }
+  },
   head: () => ({
     meta: [
       { title: 'LUV CONECT — O mundo mais perto de si' },
@@ -49,14 +59,14 @@ export const Route = createFileRoute('/')({
       { property: 'og:description', content: 'Encontre, compare e reserve hotéis em Moçambique, com preços em MZN.' },
     ],
   }),
-  errorComponent: ({ error }) => <p role='alert' className='p-8 text-destructive'>{error instanceof Error ? error.message : String(error)}</p>,
+  errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,
   notFoundComponent: () => <p className='p-8'>Nada encontrado.</p>,
   component: Home,
 });
 
 function Home() {
   const search = Route.useSearch();
-  const { data } = useSuspenseQuery(hotelsQuery());
+  const { data, isPending, isError, error: loadError, refetch, isFetching } = useQuery(hotelsQuery());
 
   const [userPos, setUserPos] = useState<[number, number] | null>(null);
   const [city, setCity] = useState<string | undefined>(search.city);
@@ -80,7 +90,7 @@ function Home() {
     if (search.city !== undefined) { cityTouched.current = true; setCity(search.city); }
   }, [search.city]);
 
-  const views = useMemo(() => (data as any[]).map((h) => toHotelView(h, userPos)), [data, userPos]);
+  const views = useMemo(() => ((data ?? []) as any[]).map((h) => toHotelView(h, userPos)), [data, userPos]);
   const provinces = useMemo(
     () => Array.from(new Set(views.map((h) => h.province).filter((p): p is string => !!p))).sort((a, b) => a.localeCompare(b, 'pt')),
     [views],
@@ -100,8 +110,9 @@ function Home() {
   }, []);
 
   // Detecção automática com limite máximo de distância.
+  // Só corre depois de os hotéis terem chegado (data definido).
   useEffect(() => {
-    if (autoDone.current || !userPos || cityTouched.current) return;
+    if (autoDone.current || !userPos || cityTouched.current || !data) return;
     autoDone.current = true;
     let nearest = null as (typeof views)[number] | null;
     for (const h of views) {
@@ -113,7 +124,7 @@ function Home() {
     } else {
       setMessage('Não há hotéis a menos de ' + MAX_AUTO_DISTANCE_KM + ' km. A mostrar todos os destinos.');
     }
-  }, [userPos, views]);
+  }, [userPos, views, data]);
 
   const visible = useMemo(() => {
     const list = views.filter((h) => {
@@ -172,6 +183,8 @@ function Home() {
     setMapFocus(id);
     setView('map');
   }
+
+  const loaded = !isPending && !isError;
 
   return (
     <main className='pb-10'>
@@ -234,16 +247,38 @@ function Home() {
           </select>
         </div>
 
-        <div className='flex flex-wrap items-center justify-between gap-2'>
-          <p className='text-sm text-muted-foreground' aria-live='polite'>
-            <span className='font-semibold text-foreground'>{visible.length} resultado(s)</span>
-            {city ? ' em “' + city + '”' : ''}
-            {message ? ' · ' + message : ''}
-          </p>
-          {filtersActive && <button type='button' onClick={resetAll} className='text-sm font-semibold text-primary underline'>Limpar filtros</button>}
-        </div>
+        {loaded && (
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <p className='text-sm text-muted-foreground' aria-live='polite'>
+              <span className='font-semibold text-foreground'>{visible.length} resultado(s)</span>
+              {city ? ' em “' + city + '”' : ''}
+              {message ? ' · ' + message : ''}
+            </p>
+            {filtersActive && <button type='button' onClick={resetAll} className='text-sm font-semibold text-primary underline'>Limpar filtros</button>}
+          </div>
+        )}
 
-        {view === 'map' ? (
+        {isPending ? (
+          <div role='status' aria-live='polite' className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4'>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className='h-64 animate-pulse rounded-3xl border bg-muted/50' />
+            ))}
+            <span className='sr-only'>A carregar hotéis…</span>
+          </div>
+        ) : isError ? (
+          <div role='alert' className='grid place-items-center gap-3 rounded-3xl border border-dashed py-16 text-center'>
+            <Building2 className='size-10 text-muted-foreground' />
+            <p className='max-w-md text-muted-foreground'>{friendlyErrorMessage(loadError)}</p>
+            <button
+              type='button'
+              disabled={isFetching}
+              onClick={() => void refetch()}
+              className='inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60'
+            >
+              {isFetching ? 'A tentar…' : 'Tentar novamente'}
+            </button>
+          </div>
+        ) : view === 'map' ? (
           <HotelsMapView hotels={visible} focusId={mapFocus} userPos={userPos} className='h-[calc(100dvh-12rem)] min-h-[480px]' />
         ) : visible.length === 0 ? (
           <div className='grid place-items-center gap-3 rounded-3xl border border-dashed py-20 text-center text-muted-foreground'>
