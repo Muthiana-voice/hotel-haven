@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { ImagePlaceholder } from "@/components/ImagePlaceholder";
 import { CompareToggle } from "@/components/CompareToggle";
 import { HotelMap } from "@/components/HotelMap";
+import { RouteError } from "@/components/RouteError";
 import { hotelQuery } from "@/lib/hotels";
 import { formatMZN } from "@/lib/format";
 import { useMemo, useState } from "react";
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/hotel/$id")({
       { property: "og:description", content: loaderData?.description ?? "Detalhes do hotel e quartos disponíveis." },
     ],
   }),
-  errorComponent: ({ error }) => <p role="alert" className="p-8 text-destructive">{error instanceof Error ? error.message : String(error)}</p>,
+  errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,
   notFoundComponent: () => (
     <div className="p-8">
       <p>Hotel não encontrado.</p>
