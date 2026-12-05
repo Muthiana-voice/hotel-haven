@@ -10,6 +10,7 @@ import { ImagePlaceholder } from "@/components/ImagePlaceholder";
 import { CompareToggle } from "@/components/CompareToggle";
 import { HotelMap } from "@/components/HotelMap";
 import { RouteError } from "@/components/RouteError";
+import { BookingDialog, type BookingRoom } from "@/components/BookingDialog";
 import { hotelQuery } from "@/lib/hotels";
 import { formatMZN } from "@/lib/format";
 import { useMemo, useState } from "react";
@@ -54,6 +55,7 @@ function HotelPage() {
   const [me, setMe] = useState<[number, number] | null>(null);
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [loadingRoute, setLoadingRoute] = useState(false);
+  const [booking, setBooking] = useState<BookingRoom | null>(null);
   const mapHotels = useMemo(() => hotel ? [{
     id: hotel.id, name: hotel.name, city: hotel.city, address: hotel.address,
     latitude: hotel.latitude, longitude: hotel.longitude,
@@ -145,15 +147,18 @@ function HotelPage() {
                     <div className="flex flex-wrap gap-1.5">
                       {r.amenities?.map((a) => <Badge key={a} variant="secondary">{a}</Badge>)}
                     </div>
-                    <CompareToggle item={{ key: `room-${r.id}`, kind: "room", name: r.name, subtitle: hotel.name, price: Number(r.price_per_night), capacity: r.capacity, amenities: r.amenities }} />
+                    <CompareToggle item={{ key: `room-${r.id}`, kind: "room", hotelId: hotel.id, name: r.name, subtitle: hotel.name, price: Number(r.price_per_night), capacity: r.capacity, amenities: r.amenities }} />
                   </div>
                   <div className="flex flex-col items-start justify-between gap-3 border-t p-4 sm:items-end sm:border-l sm:border-t-0">
                     <div className="sm:text-right">
                       <div className="text-2xl font-semibold text-primary">{formatMZN(Number(r.price_per_night))}</div>
                       <div className="text-xs text-muted-foreground">por noite</div>
                     </div>
-                    <Button disabled={!fits} onClick={() => toast.success(`${r.name} selecionado`)}>
-                      {fits ? "Selecionar Quarto" : "Capacidade insuficiente"}
+                    <Button
+                      disabled={!fits}
+                      onClick={() => setBooking({ id: r.id, name: r.name, capacity: r.capacity, price_per_night: r.price_per_night })}
+                    >
+                      {fits ? "Reservar este quarto" : `Só aceita até ${r.capacity} hóspedes`}
                     </Button>
                   </div>
                 </article>
@@ -162,6 +167,14 @@ function HotelPage() {
           </div>
         )}
       </section>
+
+      <BookingDialog
+        open={booking !== null}
+        onOpenChange={(open) => { if (!open) setBooking(null); }}
+        hotelName={hotel.name}
+        room={booking}
+        defaults={{ checkin: search.checkin, checkout: search.checkout, guests: search.guests }}
+      />
     </main>
   );
 }
