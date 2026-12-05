@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, Smartphone } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { Button } from '@/components/ui/button';
 import { Logo, LogoMark } from '@/components/Logo';
 import { fetchRole, useGoToPanel, type Role } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -17,14 +16,15 @@ const AREAS: { id: Area; label: string }[] = [
   { id: 'admin', label: 'Administração' },
 ];
 
-const field = 'mt-1.5 h-12 w-full rounded-xl border bg-muted/60 px-4 text-[15px] outline-none transition focus:border-primary focus:bg-card focus:ring-2 focus:ring-ring/30';
+// Estilo neumórfico: aplicado só nesta página, com valores fixos (sem alterar o tema global).
+// Textos escuros sobre fundo claro para manter bom contraste; ações principais em azul sólido.
+const RAISED = 'shadow-[8px_8px_16px_#C5CCDB,-8px_-8px_16px_#FFFFFF]';
+const SOFT = 'shadow-[5px_5px_10px_#C5CCDB,-5px_-5px_10px_#FFFFFF]';
+const INSET = 'shadow-[inset_5px_5px_10px_#C5CCDB,inset_-5px_-5px_10px_#FFFFFF]';
 
-/** Aceita 84 123 4567, 258841234567 ou +258841234567 e devolve +258XXXXXXXXX. */
-function normalizePhone(raw: string): string | null {
-  let value = raw.replace(/[^\d+]/g, '');
-  if (!value.startsWith('+')) value = value.startsWith('258') ? '+' + value : '+258' + value;
-  return /^\+258\d{9}$/.test(value) ? value : null;
-}
+const field = 'mt-2 h-12 w-full rounded-2xl border-0 bg-[#E8EDF5] px-4 text-[15px] text-[#1F2A44] outline-none transition focus:ring-2 focus:ring-[#2447C7]/40 ' + INSET;
+const primaryBtn = 'h-12 w-full rounded-full bg-[#2447C7] text-base font-bold text-white shadow-[0_8px_18px_rgba(36,71,199,0.35)] transition hover:bg-[#1D3AA8] disabled:cursor-not-allowed disabled:opacity-60';
+const softBtn = 'flex h-12 w-full items-center justify-center gap-3 rounded-full bg-[#E8EDF5] px-4 text-[15px] font-semibold text-[#1F2A44] transition active:shadow-[inset_5px_5px_10px_#C5CCDB,inset_-5px_-5px_10px_#FFFFFF] disabled:cursor-not-allowed disabled:opacity-60 ' + SOFT;
 
 function GoogleGlyph() {
   return (
@@ -44,13 +44,9 @@ function AuthPage() {
   const recoveryRef = useRef(false);
   const [area, setArea] = useState<Area>('hospede');
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [method, setMethod] = useState<'email' | 'phone'>('email');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
   const [recovering, setRecovering] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -147,35 +143,6 @@ function AuthPage() {
     } finally { setBusy(false); }
   }
 
-  async function sendOtp(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const normalized = normalizePhone(phone);
-    if (!normalized) { toast.error('Indique um telemóvel moçambicano válido, por exemplo 84 123 4567.'); return; }
-    setBusy(true);
-    try {
-      const { error } = await supabase.auth.signInWithOtp({ phone: normalized });
-      if (error) throw error;
-      setPhone(normalized);
-      setOtpSent(true);
-      toast.success('Enviámos um código por SMS para ' + normalized + '.');
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Não foi possível enviar o código SMS.');
-    } finally { setBusy(false); }
-  }
-
-  async function verifyOtp(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    try {
-      const { data, error } = await supabase.auth.verifyOtp({ phone, token: otp.trim(), type: 'sms' });
-      if (error) throw error;
-      toast.success('Sessão iniciada.');
-      await finishLogin(data.user?.id);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Código inválido ou expirado.');
-    } finally { setBusy(false); }
-  }
-
   async function forgotPassword() {
     const value = email.trim();
     if (!value) { toast.error('Escreva primeiro o seu e-mail.'); return; }
@@ -202,99 +169,69 @@ function AuthPage() {
   }
 
   return (
-    <main className='grid min-h-screen bg-background lg:grid-cols-2'>
-      <aside className='bg-hero relative hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-between'>
+    <main className='grid min-h-screen bg-[#E8EDF5] text-[#1F2A44] lg:grid-cols-2'>
+      <aside className='relative hidden overflow-hidden bg-[#E8EDF5] p-12 lg:flex lg:flex-col lg:justify-between'>
         <Link to='/' search={{}} aria-label='Voltar à página inicial'><Logo size={44} /></Link>
         <div className='max-w-md'>
           <h2 className='font-display text-4xl font-extrabold leading-tight tracking-tight'>O mundo mais perto de si.</h2>
-          <p className='mt-4 text-lg text-muted-foreground'>Descubra, compare e reserve hotéis em Moçambique. Pague online ou em dinheiro no hotel.</p>
+          <p className='mt-4 text-lg text-[#4A5675]'>Descubra, compare e reserve hotéis em Moçambique. Pague online ou em dinheiro no hotel.</p>
         </div>
-        <div aria-hidden='true' className='pointer-events-none absolute -bottom-24 -right-24 size-96 rounded-full bg-primary/10' />
-        <div aria-hidden='true' className='pointer-events-none absolute bottom-24 right-24 size-16 rounded-full bg-violet/30' />
-        <p className='relative text-sm text-muted-foreground'>Reservas simples, em qualquer lugar.</p>
+        <div aria-hidden='true' className={'pointer-events-none absolute -bottom-24 -right-24 size-96 rounded-full bg-[#E8EDF5] ' + RAISED} />
+        <div aria-hidden='true' className={'pointer-events-none absolute bottom-24 right-24 size-16 rounded-full bg-[#E8EDF5] ' + INSET} />
+        <p className='relative text-sm text-[#4A5675]'>Reservas simples, em qualquer lugar.</p>
       </aside>
 
       <section className='flex flex-col justify-center px-5 py-10 sm:px-10'>
         <div className='mx-auto w-full max-w-md'>
-          <Link to='/' search={{}} className='mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground'>
+          <Link to='/' search={{}} className='mb-6 inline-flex items-center gap-1.5 text-sm text-[#4A5675] hover:text-[#1F2A44]'>
             <ArrowLeft className='size-4' />Voltar ao início
           </Link>
 
           <div className='mb-6 flex flex-col items-center text-center lg:hidden'>
             <LogoMark size={64} />
-            <p className='mt-3 font-display text-2xl font-extrabold tracking-tight'>LUV <span className='text-primary'>CONECT</span></p>
-            <p className='mt-1 text-sm text-muted-foreground'>Entre para reservar e acompanhar as suas reservas.</p>
+            <p className='mt-3 font-display text-2xl font-extrabold tracking-tight'>LUV <span className='text-[#2447C7]'>CONECT</span></p>
+            <p className='mt-1 text-sm text-[#4A5675]'>Entre para reservar e acompanhar as suas reservas.</p>
           </div>
 
-          <div role='tablist' aria-label='Tipo de acesso' className='grid grid-cols-3 gap-1.5 rounded-full bg-muted p-1'>
-            {AREAS.map((a) => (
-              <button
-                key={a.id}
-                type='button'
-                role='tab'
-                aria-selected={area === a.id}
-                onClick={() => { setArea(a.id); setMethod('email'); setOtpSent(false); if (a.id !== 'hospede') setMode('login'); }}
-                className={cn('h-10 rounded-full text-sm font-semibold transition', area === a.id ? 'bg-primary text-primary-foreground shadow-soft' : 'text-muted-foreground hover:text-foreground')}
-              >
-                {a.label}
-              </button>
-            ))}
-          </div>
-
-          {recovering ? (
-            <form onSubmit={saveNewPassword} className='mt-8 space-y-4'>
-              <h1 className='font-display text-3xl font-extrabold tracking-tight'>Nova palavra-passe</h1>
-              <label className='block text-sm font-medium'>Nova palavra-passe
-                <input type='password' required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={field} autoComplete='new-password' />
-              </label>
-              <Button type='submit' className='h-12 w-full rounded-full text-base font-bold' disabled={busy}>{busy ? 'A guardar…' : 'Guardar palavra-passe'}</Button>
-            </form>
-          ) : (
-            <>
-              <h1 className='mt-8 font-display text-3xl font-extrabold tracking-tight'>{mode === 'register' ? 'Criar conta' : 'Entrar'}</h1>
-
-              <button
-                type='button'
-                onClick={signInWithGoogle}
-                disabled={busy}
-                className='mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-full border-2 bg-card px-4 text-[15px] font-semibold transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60'
-              >
-                <GoogleGlyph />Continuar com Google
-              </button>
-
-              {isGuestArea && (
+          <div className={'rounded-[32px] bg-[#E8EDF5] p-6 sm:p-8 ' + RAISED}>
+            <div role='tablist' aria-label='Tipo de acesso' className={'grid grid-cols-3 gap-1.5 rounded-full bg-[#E8EDF5] p-1.5 ' + INSET}>
+              {AREAS.map((a) => (
                 <button
+                  key={a.id}
                   type='button'
-                  onClick={() => { setMethod(method === 'phone' ? 'email' : 'phone'); setOtpSent(false); }}
-                  disabled={busy}
-                  className='mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-full border-2 bg-card px-4 text-[15px] font-semibold transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60'
+                  role='tab'
+                  aria-selected={area === a.id}
+                  onClick={() => { setArea(a.id); if (a.id !== 'hospede') setMode('login'); }}
+                  className={cn(
+                    'h-10 rounded-full text-sm font-semibold transition',
+                    area === a.id ? 'bg-[#E8EDF5] text-[#2447C7] ' + SOFT : 'text-[#4A5675] hover:text-[#1F2A44]',
+                  )}
                 >
-                  <Smartphone className='size-5' />{method === 'phone' ? 'Usar e-mail e palavra-passe' : 'Continuar com telemóvel (+258)'}
+                  {a.label}
                 </button>
-              )}
+              ))}
+            </div>
 
-              <div className='my-5 flex items-center gap-3 text-xs text-muted-foreground'>
-                <span className='h-px flex-1 bg-border' /><span>ou</span><span className='h-px flex-1 bg-border' />
-              </div>
+            {recovering ? (
+              <form onSubmit={saveNewPassword} className='mt-8 space-y-4'>
+                <h1 className='font-display text-3xl font-extrabold tracking-tight'>Nova palavra-passe</h1>
+                <label className='block text-sm font-medium'>Nova palavra-passe
+                  <input type='password' required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={field} autoComplete='new-password' />
+                </label>
+                <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A guardar…' : 'Guardar palavra-passe'}</button>
+              </form>
+            ) : (
+              <>
+                <h1 className='mt-8 font-display text-3xl font-extrabold tracking-tight'>{mode === 'register' ? 'Criar conta' : 'Entrar'}</h1>
 
-              {method === 'phone' && isGuestArea ? (
-                otpSent ? (
-                  <form onSubmit={verifyOtp} className='space-y-4'>
-                    <label className='block text-sm font-medium'>Código recebido por SMS
-                      <input required inputMode='numeric' autoComplete='one-time-code' maxLength={8} value={otp} onChange={(e) => setOtp(e.target.value)} className={field} />
-                    </label>
-                    <Button type='submit' className='h-12 w-full rounded-full text-base font-bold' disabled={busy}>{busy ? 'A verificar…' : 'Confirmar código'}</Button>
-                    <button type='button' onClick={() => { setOtpSent(false); setOtp(''); }} className='w-full text-sm text-primary underline'>Mudar o número</button>
-                  </form>
-                ) : (
-                  <form onSubmit={sendOtp} className='space-y-4'>
-                    <label className='block text-sm font-medium'>Telemóvel (+258)
-                      <input type='tel' required inputMode='tel' autoComplete='tel' placeholder='84 123 4567' value={phone} onChange={(e) => setPhone(e.target.value)} className={field} />
-                    </label>
-                    <Button type='submit' className='h-12 w-full rounded-full text-base font-bold' disabled={busy}>{busy ? 'A enviar…' : 'Enviar código por SMS'}</Button>
-                  </form>
-                )
-              ) : (
+                <button type='button' onClick={signInWithGoogle} disabled={busy} className={'mt-6 ' + softBtn}>
+                  <GoogleGlyph />Continuar com Google
+                </button>
+
+                <div className='my-5 flex items-center gap-3 text-xs text-[#4A5675]'>
+                  <span className='h-px flex-1 bg-[#C5CCDB]' /><span>ou com e-mail</span><span className='h-px flex-1 bg-[#C5CCDB]' />
+                </div>
+
                 <form onSubmit={submitEmail} className='space-y-4'>
                   {mode === 'register' && (
                     <label className='block text-sm font-medium'>Nome completo
@@ -309,29 +246,29 @@ function AuthPage() {
                   </label>
                   {mode === 'login' && (
                     <div className='text-right'>
-                      <button type='button' onClick={forgotPassword} className='text-sm text-primary hover:underline'>Esqueci a palavra-passe</button>
+                      <button type='button' onClick={forgotPassword} className='text-sm font-medium text-[#2447C7] hover:underline'>Esqueci a palavra-passe</button>
                     </div>
                   )}
-                  <Button type='submit' className='h-12 w-full rounded-full text-base font-bold' disabled={busy}>{busy ? 'A processar…' : mode === 'login' ? 'Entrar' : 'Criar conta'}</Button>
+                  <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A processar…' : mode === 'login' ? 'Entrar' : 'Criar conta'}</button>
                 </form>
-              )}
 
-              {isGuestArea ? (
-                <>
-                  <button type='button' onClick={() => setMode(mode === 'login' ? 'register' : 'login')} className='mt-5 w-full text-sm text-muted-foreground'>
-                    {mode === 'login' ? 'Ainda não tem conta? ' : 'Já tem conta? '}<span className='font-semibold text-primary'>{mode === 'login' ? 'Criar conta' : 'Entrar'}</span>
-                  </button>
-                  <Button type='button' variant='secondary' className='mt-4 h-12 w-full rounded-full font-bold text-primary' onClick={() => void navigate({ to: '/', search: {} })}>
-                    Continuar como convidado
-                  </Button>
-                </>
-              ) : (
-                <p className='mt-6 text-sm text-muted-foreground'>Hotel e Administração: acesso só com conta autorizada. Depois de entrar, é levado ao painel certo.</p>
-              )}
+                {isGuestArea ? (
+                  <>
+                    <button type='button' onClick={() => setMode(mode === 'login' ? 'register' : 'login')} className='mt-5 w-full text-sm text-[#4A5675]'>
+                      {mode === 'login' ? 'Ainda não tem conta? ' : 'Já tem conta? '}<span className='font-semibold text-[#2447C7]'>{mode === 'login' ? 'Criar conta' : 'Entrar'}</span>
+                    </button>
+                    <button type='button' className={'mt-4 ' + softBtn + ' font-bold text-[#2447C7]'} onClick={() => void navigate({ to: '/', search: {} })}>
+                      Continuar como convidado
+                    </button>
+                  </>
+                ) : (
+                  <p className='mt-6 text-sm text-[#4A5675]'>Hotel e Administração: acesso só com conta autorizada. Depois de entrar, é levado ao painel certo.</p>
+                )}
 
-              <p className='mt-8 text-center text-xs text-muted-foreground'>Ao continuar, aceita os Termos e a Política de Privacidade.</p>
-            </>
-          )}
+                <p className='mt-8 text-center text-xs text-[#4A5675]'>Ao continuar, aceita os Termos e a Política de Privacidade.</p>
+              </>
+            )}
+          </div>
         </div>
       </section>
     </main>
