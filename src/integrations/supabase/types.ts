@@ -234,9 +234,46 @@ export type Database = {
         Args: { p_email: string; p_user: string }
         Returns: undefined
       }
+      create_booking: {
+        Args: {
+          p_check_in: string
+          p_check_out: string
+          p_guest_email: string
+          p_guest_name: string
+          p_guests: number
+          p_room_id: string
+        }
+        Returns: {
+          check_in: string
+          check_out: string
+          created_at: string
+          guest_email: string
+          guest_name: string
+          guests: number
+          hotel_id: string
+          id: string
+          room_id: string | null
+          status: string
+          total_amount: number
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       current_profile_role: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_room_unavailable_ranges: {
+        Args: { p_room_id: string }
+        Returns: {
+          check_in: string
+          check_out: string
+        }[]
       }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
