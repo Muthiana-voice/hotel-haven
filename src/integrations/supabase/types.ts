@@ -29,6 +29,7 @@ export type Database = {
           total_amount: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           check_in: string
           check_out: string
@@ -92,6 +93,7 @@ export type Database = {
           rating: number | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           approved?: boolean
@@ -136,6 +138,7 @@ export type Database = {
           id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email?: string | null
@@ -160,6 +163,7 @@ export type Database = {
           invited_by: string | null
           role: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -188,6 +192,7 @@ export type Database = {
           name: string
           price_per_night: number
         }
+        ComputedFields: never
         Insert: {
           amenities?: string[]
           capacity?: number
@@ -229,8 +234,11 @@ export type Database = {
         Args: { p_email: string; p_user: string }
         Returns: undefined
       }
-      current_profile_role: { Args: never; Returns: string }
-      is_super_admin: { Args: never; Returns: boolean }
+      current_profile_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
