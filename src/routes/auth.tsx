@@ -3,18 +3,11 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Logo, LogoMark } from '@/components/Logo';
-import { fetchRole, useGoToPanel, type Role } from '@/lib/auth';
+import { fetchRole, useGoToPanel } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 export const Route = createFileRoute('/auth')({ component: AuthPage });
-
-type Area = 'hospede' | 'hotel' | 'admin';
-const AREAS: { id: Area; label: string }[] = [
-  { id: 'hospede', label: 'Hóspede' },
-  { id: 'hotel', label: 'Hotel' },
-  { id: 'admin', label: 'Administração' },
-];
 
 // Estilo neumórfico: aplicado só nesta página, com valores fixos (sem alterar o tema global).
 // Textos escuros sobre fundo claro para manter bom contraste; ações principais em azul sólido.
@@ -42,16 +35,16 @@ function AuthPage() {
   const navigate = useNavigate();
   const redirected = useRef(false);
   const recoveryRef = useRef(false);
-  const [area, setArea] = useState<Area>('hospede');
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [recovering, setRecovering] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const isGuestArea = area === 'hospede';
+  const isRegister = mode === 'register';
 
   // Link de recuperação de palavra-passe: mostra o formulário de nova palavra-passe
   // e impede o redireccionamento automático.
@@ -81,19 +74,12 @@ function AuthPage() {
     return () => subscription.unsubscribe();
   }, [goToPanel]);
 
-  function warnIfWrongArea(role: Role | null) {
-    if (area === 'hotel' && role !== 'hotel_admin' && role !== 'super_admin') {
-      toast.warning('Esta conta não tem acesso à Área do Hotel. Entrou como hóspede.');
-    } else if (area === 'admin' && role !== 'super_admin') {
-      toast.warning('Esta conta não tem acesso à Administração Geral.');
-    }
-  }
-
+  // O cargo (hotel ou administração) nunca é escolhido aqui: é atribuído pelo administrador principal.
+  // Depois de entrar, cada pessoa é levada ao painel que o seu cargo permite.
   async function finishLogin(userId: string | undefined) {
     if (redirected.current) return;
     redirected.current = true;
     const role = userId ? await fetchRole(userId) : null;
-    warnIfWrongArea(role);
     await goToPanel(role);
   }
 
@@ -113,20 +99,26 @@ function AuthPage() {
 
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isRegister && password !== confirmPassword) {
+      toast.error('As palavras-passe não coincidem.');
+      return;
+    }
     setBusy(true);
     try {
       let userId: string | undefined;
-      if (mode === 'register' && isGuestArea) {
-        // O cargo nunca é enviado pelo cliente: toda a conta nova é 'cliente'.
-        // Gestores de hotel são promovidos ou convidados pelo administrador geral.
+      if (isRegister) {
+        // Toda a conta nova é 'cliente'. Gestores de hotel e administradores
+        // são promovidos pelo administrador principal.
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(), password,
           options: { data: { full_name: fullName.trim() } },
         });
         if (error) throw error;
         if (!data.session) {
-          toast.success('Registo criado. Confirme o endereço de e-mail para activar a conta.');
+          toast.success('Conta criada. Confirme o seu e-mail para a activar e depois entre.');
           setMode('login');
+          setPassword('');
+          setConfirmPassword('');
           return;
         }
         toast.success('Conta criada com sucesso.');
@@ -194,26 +186,8 @@ function AuthPage() {
           </div>
 
           <div className={'rounded-[32px] bg-[#E8EDF5] p-6 sm:p-8 ' + RAISED}>
-            <div role='tablist' aria-label='Tipo de acesso' className={'grid grid-cols-3 gap-1.5 rounded-full bg-[#E8EDF5] p-1.5 ' + INSET}>
-              {AREAS.map((a) => (
-                <button
-                  key={a.id}
-                  type='button'
-                  role='tab'
-                  aria-selected={area === a.id}
-                  onClick={() => { setArea(a.id); if (a.id !== 'hospede') setMode('login'); }}
-                  className={cn(
-                    'h-10 rounded-full text-sm font-semibold transition',
-                    area === a.id ? 'bg-[#E8EDF5] text-[#2447C7] ' + SOFT : 'text-[#4A5675] hover:text-[#1F2A44]',
-                  )}
-                >
-                  {a.label}
-                </button>
-              ))}
-            </div>
-
             {recovering ? (
-              <form onSubmit={saveNewPassword} className='mt-8 space-y-4'>
+              <form onSubmit={saveNewPassword} className='space-y-4'>
                 <h1 className='font-display text-3xl font-extrabold tracking-tight'>Nova palavra-passe</h1>
                 <label className='block text-sm font-medium'>Nova palavra-passe
                   <input type='password' required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={field} autoComplete='new-password' />
@@ -222,10 +196,28 @@ function AuthPage() {
               </form>
             ) : (
               <>
-                <h1 className='mt-8 font-display text-3xl font-extrabold tracking-tight'>{mode === 'register' ? 'Criar conta' : 'Entrar'}</h1>
+                <div role='tablist' aria-label='Entrar ou criar conta' className={'grid grid-cols-2 gap-1.5 rounded-full bg-[#E8EDF5] p-1.5 ' + INSET}>
+                  {(['login', 'register'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type='button'
+                      role='tab'
+                      aria-selected={mode === m}
+                      onClick={() => setMode(m)}
+                      className={cn(
+                        'h-10 rounded-full text-sm font-semibold transition',
+                        mode === m ? 'bg-[#E8EDF5] text-[#2447C7] ' + SOFT : 'text-[#4A5675] hover:text-[#1F2A44]',
+                      )}
+                    >
+                      {m === 'login' ? 'Entrar' : 'Criar conta'}
+                    </button>
+                  ))}
+                </div>
+
+                <h1 className='mt-8 font-display text-3xl font-extrabold tracking-tight'>{isRegister ? 'Criar conta' : 'Entrar'}</h1>
 
                 <button type='button' onClick={signInWithGoogle} disabled={busy} className={'mt-6 ' + softBtn}>
-                  <GoogleGlyph />Continuar com Google
+                  <GoogleGlyph />{isRegister ? 'Criar conta com Google' : 'Continuar com Google'}
                 </button>
 
                 <div className='my-5 flex items-center gap-3 text-xs text-[#4A5675]'>
@@ -233,7 +225,7 @@ function AuthPage() {
                 </div>
 
                 <form onSubmit={submitEmail} className='space-y-4'>
-                  {mode === 'register' && (
+                  {isRegister && (
                     <label className='block text-sm font-medium'>Nome completo
                       <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className={field} autoComplete='name' />
                     </label>
@@ -241,31 +233,28 @@ function AuthPage() {
                   <label className='block text-sm font-medium'>E-mail
                     <input type='email' required value={email} onChange={(e) => setEmail(e.target.value)} className={field} autoComplete='email' />
                   </label>
-                  <label className='block text-sm font-medium'>Palavra-passe
-                    <input type='password' required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={field} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+                  <label className='block text-sm font-medium'>{isRegister ? 'Escolha uma palavra-passe' : 'Palavra-passe'}
+                    <input type='password' required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={field} autoComplete={isRegister ? 'new-password' : 'current-password'} />
+                    {isRegister && <span className='mt-1.5 block text-xs text-[#4A5675]'>Mínimo de 8 caracteres.</span>}
                   </label>
-                  {mode === 'login' && (
+                  {isRegister && (
+                    <label className='block text-sm font-medium'>Confirmar palavra-passe
+                      <input type='password' required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={field} autoComplete='new-password' />
+                    </label>
+                  )}
+                  {!isRegister && (
                     <div className='text-right'>
                       <button type='button' onClick={forgotPassword} className='text-sm font-medium text-[#2447C7] hover:underline'>Esqueci a palavra-passe</button>
                     </div>
                   )}
-                  <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A processar…' : mode === 'login' ? 'Entrar' : 'Criar conta'}</button>
+                  <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A processar…' : isRegister ? 'Criar conta' : 'Entrar'}</button>
                 </form>
 
-                {isGuestArea ? (
-                  <>
-                    <button type='button' onClick={() => setMode(mode === 'login' ? 'register' : 'login')} className='mt-5 w-full text-sm text-[#4A5675]'>
-                      {mode === 'login' ? 'Ainda não tem conta? ' : 'Já tem conta? '}<span className='font-semibold text-[#2447C7]'>{mode === 'login' ? 'Criar conta' : 'Entrar'}</span>
-                    </button>
-                    <button type='button' className={'mt-4 ' + softBtn + ' font-bold text-[#2447C7]'} onClick={() => void navigate({ to: '/', search: {} })}>
-                      Continuar como convidado
-                    </button>
-                  </>
-                ) : (
-                  <p className='mt-6 text-sm text-[#4A5675]'>Hotel e Administração: acesso só com conta autorizada. Depois de entrar, é levado ao painel certo.</p>
-                )}
+                <button type='button' className={'mt-5 ' + softBtn + ' font-bold text-[#2447C7]'} onClick={() => void navigate({ to: '/', search: {} })}>
+                  Continuar como convidado
+                </button>
 
-                <p className='mt-8 text-center text-xs text-[#4A5675]'>Ao continuar, aceita os Termos e a Política de Privacidade.</p>
+                <p className='mt-6 text-center text-xs text-[#4A5675]'>Ao continuar, aceita os Termos e a Política de Privacidade.</p>
               </>
             )}
           </div>
