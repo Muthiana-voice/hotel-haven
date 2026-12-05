@@ -45,7 +45,7 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
           onClick={toggle}
           aria-pressed={selected}
           aria-label={selected ? 'Remover ' + hotel.name + ' da comparação' : 'Comparar ' + hotel.name}
-          className={cn('absolute right-2 top-2 grid size-9 place-items-center rounded-full border shadow-soft transition', selected ? 'border-violet bg-violet text-violet-foreground' : 'bg-card text-foreground hover:bg-muted')}
+          className={cn('absolute right-2 top-2 grid size-11 place-items-center rounded-full border shadow-soft transition', selected ? 'border-violet bg-violet text-violet-foreground' : 'bg-card text-foreground hover:bg-muted')}
         >
           {selected ? <Check className='size-4' /> : <Plus className='size-4' />}
         </button>
@@ -59,9 +59,10 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
           {hotel.minPrice != null && <span className='hidden text-xs font-normal text-muted-foreground sm:inline'> / noite</span>}
         </p>
         {hotel.payAtHotel && <span className='w-fit rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success-ink'>Pagar no hotel</span>}
-        <div className='mt-2 hidden gap-2 sm:flex'>
-          <Button type='button' variant='outline' size='sm' className='flex-1 rounded-full' onClick={() => onShowMap(hotel.id)}>Ver no mapa</Button>
-          <Button asChild size='sm' className='flex-1 rounded-full'>
+        <div className='mt-2 flex gap-2'>
+          {/* No telemóvel o mapa fica no alternador Lista/Mapa; aqui só cabe uma ação clara. */}
+          <Button type='button' variant='outline' size='sm' className='hidden flex-1 rounded-full sm:inline-flex' onClick={() => onShowMap(hotel.id)}>Ver no mapa</Button>
+          <Button asChild size='sm' className='h-10 flex-1 rounded-full'>
             <Link to='/hotel/$id' params={{ id: hotel.id }} search={search}>Ver quartos</Link>
           </Button>
         </div>
