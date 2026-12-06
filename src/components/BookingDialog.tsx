@@ -9,8 +9,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
 import { formatMZN } from '@/lib/format';
 
-const db = supabase as any;
-
 export type BookingRoom = { id: string; name: string; capacity: number; price_per_night: number | string };
 
 type Props = {
@@ -74,7 +72,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     if (guests < 1 || guests > room.capacity) { toast.error('Este quarto aceita até ' + room.capacity + ' hóspedes.'); return; }
     setBusy(true);
     try {
-      const { data, error } = await db.rpc('create_booking', {
+      const { data, error } = await supabase.rpc('create_booking', {
         p_room_id: room.id,
         p_check_in: checkin,
         p_check_out: checkout,
@@ -83,8 +81,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
         p_guest_email: email.trim(),
       });
       if (error) throw new Error(error.message);
-      const row = Array.isArray(data) ? data[0] : data;
-      const code = row?.id ? String(row.id).slice(0, 8).toUpperCase() : '';
+      const code = data?.id ? data.id.slice(0, 8).toUpperCase() : '';
       toast.success(code ? 'Reserva criada. Código: ' + code : 'Reserva criada.');
       void queryClient.invalidateQueries({ queryKey: ['my-bookings'] });
       onOpenChange(false);
