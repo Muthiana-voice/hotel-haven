@@ -8,21 +8,9 @@ import { useAccount } from '@/lib/use-account';
 import { formatMZN } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-const db = supabase as any;
+type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
 
-type Booking = {
-  id: string;
-  check_in: string;
-  check_out: string;
-  guests: number;
-  total_amount: number | string;
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
-  created_at: string;
-  hotels: { name: string; city: string } | null;
-  rooms: { name: string } | null;
-};
-
-const STATUS: Record<Booking['status'], { label: string; tone: string }> = {
+const STATUS: Record<BookingStatus, { label: string; tone: string }> = {
   pending: { label: 'Pendente', tone: 'bg-secondary text-secondary-foreground' },
   confirmed: { label: 'Confirmada', tone: 'bg-success-soft text-success-ink' },
   cancelled: { label: 'Cancelada', tone: 'bg-muted text-muted-foreground' },
@@ -43,22 +31,22 @@ function ReservationsPage() {
   const { data: bookings, isPending, isError, refetch } = useQuery({
     queryKey: ['my-bookings', account?.email ?? ''],
     enabled: !!account,
-    queryFn: async (): Promise<Booking[]> => {
+    queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return [];
-      const { data, error } = await db
+      const { data, error } = await supabase
         .from('bookings')
         .select('id, check_in, check_out, guests, total_amount, status, created_at, hotels(name, city), rooms(name)')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
       if (error) throw new Error(error.message);
-      return (data ?? []) as Booking[];
+      return data ?? [];
     },
   });
 
   const cancel = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await db.from('bookings').update({ status: 'cancelled' }).eq('id', id);
+      const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id);
       if (error) throw new Error(error.message);
     },
     onSuccess: () => {
@@ -68,8 +56,8 @@ function ReservationsPage() {
     onError: (e) => toast.error(e instanceof Error ? e.message : 'Não foi possível cancelar a reserva.'),
   });
 
-  function askCancel(booking: Booking) {
-    if (window.confirm('Cancelar a reserva ' + booking.id.slice(0, 8).toUpperCase() + '?')) cancel.mutate(booking.id);
+  function askCancel(id: string) {
+    if (window.confirm('Cancelar a reserva ' + id.slice(0, 8).toUpperCase() + '?')) cancel.mutate(id);
   }
 
   return (
@@ -105,7 +93,7 @@ function ReservationsPage() {
       ) : (
         <ul className='mt-6 space-y-3'>
           {bookings.map((b) => {
-            const status = STATUS[b.status] ?? STATUS.pending;
+            const status = STATUS[b.status as BookingStatus] ?? STATUS.pending;
             const canCancel = b.status === 'pending' || b.status === 'confirmed';
             return (
               <li key={b.id} className='rounded-2xl border bg-card p-4 shadow-soft'>
@@ -125,7 +113,7 @@ function ReservationsPage() {
                 <div className='mt-3 flex items-center justify-between gap-2'>
                   <span className='text-xs text-muted-foreground'>Código: <span className='font-mono font-semibold text-foreground'>{b.id.slice(0, 8).toUpperCase()}</span></span>
                   {canCancel && (
-                    <Button type='button' variant='outline' size='sm' className='rounded-full' disabled={cancel.isPending} onClick={() => askCancel(b)}>
+                    <Button type='button' variant='outline' size='sm' className='rounded-full' disabled={cancel.isPending} onClick={() => askCancel(b.id)}>
                       Cancelar reserva
                     </Button>
                   )}
