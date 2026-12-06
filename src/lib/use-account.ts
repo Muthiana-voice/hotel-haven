@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchRole, type Role } from '@/lib/auth';
@@ -25,9 +25,16 @@ export function initialsOf(name: string): string {
   return (first + last).toUpperCase();
 }
 
-/** Estado da conta actual: nome, e-mail, iniciais e cargo. */
-export function useAccount() {
-  const [state, setState] = useState<{ loading: boolean; account: Account | null }>({ loading: true, account: null });
+type AccountState = { loading: boolean; account: Account | null };
+
+const AccountContext = createContext<AccountState | null>(null);
+
+/**
+ * Uma única subscrição de autenticação e uma única leitura do cargo para toda a app.
+ * Fica no __root.tsx; os componentes continuam a usar useAccount() como antes.
+ */
+export function AccountProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AccountState>({ loading: true, account: null });
 
   useEffect(() => {
     let active = true;
@@ -59,5 +66,12 @@ export function useAccount() {
     };
   }, []);
 
-  return state;
+  return createElement(AccountContext.Provider, { value: state }, children);
+}
+
+/** Estado da conta actual: nome, e-mail, iniciais e cargo. */
+export function useAccount(): AccountState {
+  const context = useContext(AccountContext);
+  if (!context) throw new Error('useAccount precisa de estar dentro de <AccountProvider> (ver __root.tsx).');
+  return context;
 }
