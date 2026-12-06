@@ -14,9 +14,71 @@ export type Database = {
   }
   public: {
     Tables: {
+      bookings: {
+        Row: {
+          check_in: string
+          check_out: string
+          created_at: string
+          guest_email: string
+          guest_name: string
+          guests: number
+          hotel_id: string
+          id: string
+          room_id: string | null
+          status: string
+          total_amount: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          check_in: string
+          check_out: string
+          created_at?: string
+          guest_email: string
+          guest_name: string
+          guests?: number
+          hotel_id: string
+          id?: string
+          room_id?: string | null
+          status?: string
+          total_amount?: number
+          user_id?: string | null
+        }
+        Update: {
+          check_in?: string
+          check_out?: string
+          created_at?: string
+          guest_email?: string
+          guest_name?: string
+          guests?: number
+          hotel_id?: string
+          id?: string
+          room_id?: string | null
+          status?: string
+          total_amount?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hotels: {
         Row: {
           address: string | null
+          approved: boolean
           city: string
           created_at: string
           description: string | null
@@ -25,11 +87,16 @@ export type Database = {
           latitude: number | null
           longitude: number | null
           name: string
+          owner_id: string | null
+          paused: boolean
+          province: string | null
           rating: number | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
+          approved?: boolean
           city: string
           created_at?: string
           description?: string | null
@@ -38,11 +105,15 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           name: string
+          owner_id?: string | null
+          paused?: boolean
+          province?: string | null
           rating?: number | null
           status?: string
         }
         Update: {
           address?: string | null
+          approved?: boolean
           city?: string
           created_at?: string
           description?: string | null
@@ -51,8 +122,61 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           name?: string
+          owner_id?: string | null
+          paused?: boolean
+          province?: string | null
           rating?: number | null
           status?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string | null
+          email: string | null
+          full_name: string | null
+          id: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          id: string
+          role?: string
+        }
+        Update: {
+          created_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          role?: string
+        }
+        Relationships: []
+      }
+      role_invites: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          invited_by: string | null
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          invited_by?: string | null
+          role?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          invited_by?: string | null
+          role?: string
         }
         Relationships: []
       }
@@ -68,6 +192,7 @@ export type Database = {
           name: string
           price_per_night: number
         }
+        ComputedFields: never
         Insert: {
           amenities?: string[]
           capacity?: number
@@ -105,7 +230,52 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      apply_role_invite: {
+        Args: { p_email: string; p_user: string }
+        Returns: undefined
+      }
+      create_booking: {
+        Args: {
+          p_check_in: string
+          p_check_out: string
+          p_guest_email: string
+          p_guest_name: string
+          p_guests: number
+          p_room_id: string
+        }
+        Returns: {
+          check_in: string
+          check_out: string
+          created_at: string
+          guest_email: string
+          guest_name: string
+          guests: number
+          hotel_id: string
+          id: string
+          room_id: string | null
+          status: string
+          total_amount: number
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      current_profile_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_room_unavailable_ranges: {
+        Args: { p_room_id: string }
+        Returns: {
+          check_in: string
+          check_out: string
+        }[]
+      }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
