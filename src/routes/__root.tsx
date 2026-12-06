@@ -18,6 +18,7 @@ import { BottomNav } from '@/components/BottomNav';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { CompareBar } from '@/components/CompareBar';
 import { Toaster } from '@/components/ui/sonner';
+import { AccountProvider } from '@/lib/use-account';
 import appCss from '../styles.css?url';
 import { reportLovableError } from '../lib/lovable-error-reporting';
 
@@ -134,22 +135,24 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {bare ? (
-        // Required: nested routes render here. Removing <Outlet /> breaks all child routes.
-        <Outlet />
-      ) : (
-        <SidebarProvider>
-          <AppSidebar />
-          <SidebarInset className='min-w-0'>
-            <SiteHeader />
-            <div className={hideBottomNav ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}><Outlet /></div>
-            <SiteFooter />
-          </SidebarInset>
-        </SidebarProvider>
-      )}
-      {!hideBottomNav && <BottomNav />}
-      {!bare && <CompareBar />}
-      <Toaster />
+      <AccountProvider>
+        {bare ? (
+          // Required: nested routes render here. Removing <Outlet /> breaks all child routes.
+          <Outlet />
+        ) : (
+          <SidebarProvider>
+            <AppSidebar />
+            <SidebarInset className='min-w-0'>
+              <SiteHeader />
+              <div className={hideBottomNav ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}><Outlet /></div>
+              <SiteFooter />
+            </SidebarInset>
+          </SidebarProvider>
+        )}
+        {!hideBottomNav && <BottomNav />}
+        {!bare && <CompareBar />}
+        <Toaster />
+      </AccountProvider>
     </QueryClientProvider>
   );
 }
