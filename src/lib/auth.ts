@@ -5,11 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 
 export type Role = 'cliente' | 'hotel_admin' | 'super_admin';
 
-const db = supabase as any;
-
 /** Lê o cargo do utilizador na tabela profiles. Devolve null se não existir ou falhar. */
 export async function fetchRole(userId: string): Promise<Role | null> {
-  const { data, error } = await db.from('profiles').select('role').eq('id', userId).maybeSingle();
+  const { data, error } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle();
   if (error || !data) return null;
   return data.role as Role;
 }
