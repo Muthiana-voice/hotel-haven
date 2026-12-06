@@ -1,17 +1,22 @@
 import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
-// New public hotel discovery only returns listings approved by the platform.
-const db = supabase as any;
+// A descoberta pública só devolve hotéis aprovados e não suspensos
+// (a política RLS hotels_public_read_approved garante o mesmo no servidor).
 
 export const hotelsQuery = (city?: string) =>
   queryOptions({
     queryKey: ['hotels', city ?? ''],
     queryFn: async () => {
       // Os quartos vêm juntos para mostrar o preço "a partir de" e o pequeno-almoço.
-      let q = db.from('hotels').select('*, rooms(price_per_night, amenities, capacity)').eq('approved', true).eq('paused', false).order('rating', { ascending: false });
+      // Os filtros vêm antes de .order(): depois de ordenar já não se pode filtrar no tipo do cliente.
+      let q = supabase
+        .from('hotels')
+        .select('*, rooms(price_per_night, amenities, capacity)')
+        .eq('approved', true)
+        .eq('paused', false);
       if (city) q = q.ilike('city', '%' + city + '%');
-      const { data, error } = await q;
+      const { data, error } = await q.order('rating', { ascending: false });
       if (error) throw new Error(error.message);
       return data;
     },
@@ -21,7 +26,7 @@ export const hotelQuery = (id: string) =>
   queryOptions({
     queryKey: ['hotel', id],
     queryFn: async () => {
-      const { data, error } = await db
+      const { data, error } = await supabase
         .from('hotels')
         .select('*, rooms(*)')
         .eq('id', id)
