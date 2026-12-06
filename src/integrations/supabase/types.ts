@@ -92,6 +92,7 @@ export type Database = {
           name: string
           owner_id: string | null
           paused: boolean
+          pay_at_hotel: boolean
           province: string | null
           rating: number | null
           status: string
@@ -110,6 +111,7 @@ export type Database = {
           name: string
           owner_id?: string | null
           paused?: boolean
+          pay_at_hotel?: boolean
           province?: string | null
           rating?: number | null
           status?: string
@@ -127,6 +129,7 @@ export type Database = {
           name?: string
           owner_id?: string | null
           paused?: boolean
+          pay_at_hotel?: boolean
           province?: string | null
           rating?: number | null
           status?: string
