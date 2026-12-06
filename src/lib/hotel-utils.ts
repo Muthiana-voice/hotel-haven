@@ -1,4 +1,5 @@
 // Funções partilhadas pela página inicial, mapa e comparador.
+import type { Tables } from '@/integrations/supabase/types';
 
 /** Limite da detecção automática: acima disto não se filtra por cidade. */
 export const MAX_AUTO_DISTANCE_KM = 100;
@@ -35,6 +36,11 @@ export type HotelView = {
   distanceKm: number | null;
 };
 
+/** Linha da tabela hotels com os quartos embutidos (o que hotelsQuery devolve). */
+export type HotelListRow = Tables<'hotels'> & {
+  rooms?: Pick<Tables<'rooms'>, 'price_per_night' | 'amenities'>[] | null;
+};
+
 function num(value: unknown): number | null {
   if (value == null) return null;
   const n = typeof value === 'number' ? value : Number(value);
@@ -42,8 +48,8 @@ function num(value: unknown): number | null {
 }
 
 /** Converte uma linha da tabela hotels (com rooms) no formato usado pelos ecrãs. */
-export function toHotelView(h: any, position: [number, number] | null): HotelView {
-  const rooms: any[] = Array.isArray(h.rooms) ? h.rooms : [];
+export function toHotelView(h: HotelListRow, position: [number, number] | null): HotelView {
+  const rooms = Array.isArray(h.rooms) ? h.rooms : [];
   const prices = rooms.map((r) => num(r.price_per_night)).filter((p): p is number => p !== null);
   const latitude = num(h.latitude);
   const longitude = num(h.longitude);
@@ -60,9 +66,9 @@ export function toHotelView(h: any, position: [number, number] | null): HotelVie
     longitude,
     rating: num(h.rating) ?? 0,
     minPrice: prices.length > 0 ? Math.min(...prices) : null,
-    breakfast: rooms.some((r) => Array.isArray(r.amenities) && r.amenities.some((a: string) => normalizeText(String(a)).includes('pequeno'))),
+    breakfast: rooms.some((r) => Array.isArray(r.amenities) && r.amenities.some((a) => normalizeText(String(a)).includes('pequeno'))),
     // Até existir a coluna pay_at_hotel, todos os hotéis aceitam pagamento no hotel.
-    payAtHotel: h.pay_at_hotel !== false,
+    payAtHotel: !('pay_at_hotel' in h && h.pay_at_hotel === false),
     distanceKm: position && hasCoords ? haversineKm(position, [latitude, longitude]) : null,
   };
 }
