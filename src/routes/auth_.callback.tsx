@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchRole, useGoToPanel } from "@/lib/auth";
+import { useAfterLogin } from "@/lib/after-login";
 
 // O sufixo "_" em "auth_" faz desta rota irmã de /auth (e não filha).
 // Assim o OAuth do Google já não cai no ecrã de login. O URL continua a ser /auth/callback.
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/auth_/callback")({
 const WORKING_MESSAGE = "A concluir a entrada na sua conta…";
 
 function GoogleAuthCallback() {
-  const goToPanel = useGoToPanel();
+  const afterLogin = useAfterLogin();
   const [message, setMessage] = useState(WORKING_MESSAGE);
 
   useEffect(() => {
@@ -41,8 +41,7 @@ function GoogleAuthCallback() {
         const {
           data: { session },
         } = await supabase.auth.getSession();
-        const role = session?.user ? await fetchRole(session.user.id) : null;
-        if (active) await goToPanel(role);
+        if (active) await afterLogin(session?.user);
       } catch (error) {
         console.error("Falha ao concluir autenticação Google:", error);
         if (active) {
@@ -55,7 +54,7 @@ function GoogleAuthCallback() {
     return () => {
       active = false;
     };
-  }, [goToPanel]);
+  }, [afterLogin]);
 
   return (
     <main className="mx-auto flex min-h-[65vh] max-w-md items-center px-4 py-12">

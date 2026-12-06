@@ -1,16 +1,23 @@
+import { useEffect, useState, type FormEvent } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { LogOut } from 'lucide-react';
+import { Eye, EyeOff, Loader2, LogOut } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
 import { useSignOut } from '@/lib/auth';
-import { ROLE_LABEL, useAccount } from '@/lib/use-account';
+import { formatMzPhone, normalizeMzPhone } from '@/lib/phone';
+import { passwordProblem } from '@/lib/password';
+import { ROLE_LABEL, useAccount, type Account } from '@/lib/use-account';
 
 export const Route = createFileRoute('/perfil')({
   head: () => ({ meta: [{ title: 'O meu perfil — LUV CONECT' }] }),
   component: ProfilePage,
 });
 
+const input = 'mt-1.5 h-11 w-full rounded-xl border bg-muted/60 px-3 text-[15px] outline-none transition focus:border-primary focus:bg-card focus:ring-2 focus:ring-ring/30';
+
 function ProfilePage() {
-  const { loading, account } = useAccount();
+  const { loading, account, refresh } = useAccount();
   const signOut = useSignOut();
 
   return (
@@ -28,6 +35,14 @@ function ProfilePage() {
               {account.role && <p className='mt-1 text-xs font-semibold text-violet-ink'>{ROLE_LABEL[account.role]}</p>}
             </div>
           </div>
+          {account.needsProfile && (
+            <p className='rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground'>
+              Falta completar o perfil para poder reservar.{' '}
+              <Link to='/completar-perfil' search={{}} className='font-semibold underline'>Completar agora</Link>
+            </p>
+          )}
+          <PersonalDataForm account={account} onSaved={refresh} />
+          <PasswordForm account={account} onSaved={refresh} />
           <p className='rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground'>Idioma e moeda: PT · MZN</p>
           <Button type='button' variant='outline' className='h-12 w-full rounded-full' onClick={() => void signOut()}>
             <LogOut />Terminar sessão
@@ -40,5 +55,113 @@ function ProfilePage() {
         </div>
       )}
     </main>
+  );
+}
+
+function PersonalDataForm({ account, onSaved }: { account: Account; onSaved: () => Promise<void> }) {
+  const [firstName, setFirstName] = useState(account.firstName ?? '');
+  const [lastName, setLastName] = useState(account.lastName ?? '');
+  const [phone, setPhone] = useState(account.phone ? formatMzPhone(account.phone) : '');
+  const [busy, setBusy] = useState(false);
+  const isGuest = account.role === 'cliente';
+
+  // Se a conta mudar (por exemplo, depois de guardar), mantém o formulário em sintonia.
+  useEffect(() => {
+    setFirstName(account.firstName ?? '');
+    setLastName(account.lastName ?? '');
+    setPhone(account.phone ? formatMzPhone(account.phone) : '');
+  }, [account.firstName, account.lastName, account.phone]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const first = firstName.trim();
+    const last = lastName.trim();
+    const phoneText = phone.trim();
+    const phoneE164 = phoneText ? normalizeMzPhone(phoneText) : null;
+    if (first.length < 2 || last.length < 2) { toast.error('Indique o seu nome e o apelido.'); return; }
+    if (phoneText && !phoneE164) { toast.error('Indique um número de WhatsApp de Moçambique válido, por exemplo 84 123 4567.'); return; }
+    if (isGuest && !phoneE164) { toast.error('O WhatsApp é necessário para reservar.'); return; }
+    setBusy(true);
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ first_name: first, last_name: last, full_name: first + ' ' + last, phone: phoneE164 })
+        .eq('id', account.id);
+      if (error) throw new Error(error.message);
+      await onSaved();
+      toast.success('Dados guardados.');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível guardar os dados.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className='space-y-4 rounded-3xl border bg-card p-4'>
+      <h2 className='font-display text-lg font-extrabold'>Dados pessoais</h2>
+      <div className='grid grid-cols-2 gap-3'>
+        <label className='block text-sm font-medium'>Nome
+          <input required minLength={2} maxLength={60} value={firstName} onChange={(e) => setFirstName(e.target.value)} className={input} autoComplete='given-name' />
+        </label>
+        <label className='block text-sm font-medium'>Apelido
+          <input required minLength={2} maxLength={60} value={lastName} onChange={(e) => setLastName(e.target.value)} className={input} autoComplete='family-name' />
+        </label>
+      </div>
+      <label className='block text-sm font-medium'>WhatsApp
+        <input type='tel' inputMode='tel' required={isGuest} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder='84 123 4567' className={input} autoComplete='tel' />
+        <span className='mt-1.5 block text-xs text-muted-foreground'>Número de Moçambique (+258). O hotel usa-o para confirmar as suas reservas.</span>
+      </label>
+      <Button type='submit' className='h-11 w-full rounded-full font-bold' disabled={busy}>
+        {busy ? <><Loader2 className='animate-spin' />A guardar…</> : 'Guardar dados'}
+      </Button>
+    </form>
+  );
+}
+
+function PasswordForm({ account, onSaved }: { account: Account; onSaved: () => Promise<void> }) {
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const title = account.needsPassword ? 'Criar palavra-passe' : 'Alterar palavra-passe';
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const problem = passwordProblem(password);
+    if (problem) { toast.error(problem); return; }
+    if (password !== confirmPassword) { toast.error('As palavras-passe não coincidem.'); return; }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password, data: { has_password: true } });
+      if (error) throw new Error(error.message);
+      setPassword('');
+      setConfirmPassword('');
+      await onSaved();
+      toast.success('Palavra-passe actualizada.');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível actualizar a palavra-passe.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className='space-y-4 rounded-3xl border bg-card p-4'>
+      <h2 className='font-display text-lg font-extrabold'>{title}</h2>
+      <label className='block text-sm font-medium'>Nova palavra-passe
+        <input type={show ? 'text' : 'password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={input} autoComplete='new-password' />
+        <span className='mt-1.5 block text-xs text-muted-foreground'>Mínimo de 8 caracteres, com letras e pelo menos um número.</span>
+      </label>
+      <label className='block text-sm font-medium'>Confirmar palavra-passe
+        <input type={show ? 'text' : 'password'} required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={input} autoComplete='new-password' />
+      </label>
+      <button type='button' onClick={() => setShow((v) => !v)} className='inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline'>
+        {show ? <EyeOff className='size-4' /> : <Eye className='size-4' />}{show ? 'Ocultar' : 'Mostrar'} palavra-passe
+      </button>
+      <Button type='submit' variant='outline' className='h-11 w-full rounded-full font-bold' disabled={busy}>
+        {busy ? <><Loader2 className='animate-spin' />A guardar…</> : title}
+      </Button>
+    </form>
   );
 }

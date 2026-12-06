@@ -21,6 +21,7 @@ export type Database = {
           created_at: string
           guest_email: string
           guest_name: string
+          guest_phone: string | null
           guests: number
           hotel_id: string
           id: string
@@ -36,6 +37,7 @@ export type Database = {
           created_at?: string
           guest_email: string
           guest_name: string
+          guest_phone?: string | null
           guests?: number
           hotel_id: string
           id?: string
@@ -50,6 +52,7 @@ export type Database = {
           created_at?: string
           guest_email?: string
           guest_name?: string
+          guest_phone?: string | null
           guests?: number
           hotel_id?: string
           id?: string
@@ -134,23 +137,32 @@ export type Database = {
         Row: {
           created_at: string | null
           email: string | null
+          first_name: string | null
           full_name: string | null
           id: string
+          last_name: string | null
+          phone: string | null
           role: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string | null
           email?: string | null
+          first_name?: string | null
           full_name?: string | null
           id: string
+          last_name?: string | null
+          phone?: string | null
           role?: string
         }
         Update: {
           created_at?: string | null
           email?: string | null
+          first_name?: string | null
           full_name?: string | null
           id?: string
+          last_name?: string | null
+          phone?: string | null
           role?: string
         }
         Relationships: []
@@ -249,6 +261,7 @@ export type Database = {
           created_at: string
           guest_email: string
           guest_name: string
+          guest_phone: string | null
           guests: number
           hotel_id: string
           id: string
