@@ -84,6 +84,12 @@ function HotelPage() {
         <ArrowLeft className="size-4" /> Voltar aos resultados
       </Link>
 
+      {(!hotel.approved || hotel.paused) && (
+        <p role="status" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Pré-visualização: {hotel.paused ? "este hotel está pausado" : "este hotel ainda aguarda aprovação"} e não aparece aos visitantes.
+        </p>
+      )}
+
       <ImagePlaceholder src={hotel.image_url} alt={hotel.name} className="mt-4 aspect-[21/9] w-full rounded-2xl" />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">

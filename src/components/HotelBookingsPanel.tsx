@@ -1,0 +1,173 @@
+import { useMemo, useState } from 'react';
+import { Loader2, MessageCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
+import {
+  BOOKING_STATUSES,
+  STATUS_LABEL,
+  friendlyBookingError,
+  hotelActions,
+  isBookingStatus,
+  localToday,
+  nightsBetween,
+  type BookingStatus,
+} from '@/lib/booking-status';
+import { formatMZN } from '@/lib/format';
+import { formatMzPhone, whatsappLink } from '@/lib/phone';
+
+export type PanelBooking = {
+  id: string;
+  guest_name: string;
+  guest_email: string;
+  guest_phone: string | null;
+  check_in: string;
+  check_out: string;
+  guests: number;
+  total_amount: number;
+  status: string;
+};
+
+type Props = { bookings: PanelBooking[]; onChanged: () => Promise<void> | void };
+
+const BADGE: Record<BookingStatus, string> = {
+  pending: 'bg-amber-100 text-amber-900',
+  confirmed: 'bg-emerald-100 text-emerald-900',
+  completed: 'bg-slate-200 text-slate-800',
+  cancelled: 'bg-rose-100 text-rose-900',
+};
+
+const ACTION_LABEL: Record<BookingStatus, string> = {
+  pending: 'Reabrir',
+  confirmed: 'Confirmar',
+  completed: 'Concluir estadia',
+  cancelled: 'Cancelar',
+};
+
+/** Reservas recebidas pelo hotel: contacto do hóspede por WhatsApp e acções de estado. */
+export function HotelBookingsPanel({ bookings, onChanged }: Props) {
+  const [filter, setFilter] = useState<'all' | BookingStatus>('all');
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const today = localToday();
+
+  const counts = useMemo(() => {
+    const result: Record<string, number> = { all: bookings.length };
+    for (const status of BOOKING_STATUSES) result[status] = bookings.filter((b) => b.status === status).length;
+    return result;
+  }, [bookings]);
+
+  const visible = filter === 'all' ? bookings : bookings.filter((b) => b.status === filter);
+
+  async function change(booking: PanelBooking, next: BookingStatus) {
+    if (next === 'cancelled' && !window.confirm('Cancelar esta reserva? O quarto volta a ficar livre.')) return;
+    setBusyId(booking.id);
+    try {
+      const { data, error } = await supabase.from('bookings').update({ status: next }).eq('id', booking.id).select('id');
+      if (error) throw new Error(error.message);
+      if (!data || data.length === 0) throw new Error('Não foi possível alterar esta reserva.');
+      toast.success('Reserva ' + STATUS_LABEL[next].toLowerCase() + '.');
+      await onChanged();
+    } catch (e) {
+      toast.error(friendlyBookingError(e instanceof Error ? e.message : 'Não foi possível alterar a reserva.'));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <section className='rounded-2xl border bg-card p-5 sm:p-7'>
+      <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
+        <h2 className='text-xl font-semibold'>Reservas recebidas</h2>
+        {counts['pending'] ? (
+          <span className='rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900'>
+            {counts['pending']} a aguardar a sua confirmação
+          </span>
+        ) : null}
+      </div>
+
+      <div className='mb-4 flex flex-wrap gap-2' role='tablist' aria-label='Filtrar reservas por estado'>
+        {(['all', ...BOOKING_STATUSES] as const).map((key) => (
+          <button
+            key={key}
+            type='button'
+            role='tab'
+            aria-selected={filter === key}
+            onClick={() => setFilter(key)}
+            className={
+              'rounded-full border px-3 py-1.5 text-sm font-medium transition ' +
+              (filter === key ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted')
+            }
+          >
+            {key === 'all' ? 'Todas' : STATUS_LABEL[key]} ({counts[key] ?? 0})
+          </button>
+        ))}
+      </div>
+
+      {visible.length === 0 ? (
+        <p className='text-sm text-muted-foreground'>
+          {bookings.length === 0 ? 'Ainda não existem reservas para este hotel.' : 'Não há reservas neste estado.'}
+        </p>
+      ) : (
+        <div className='space-y-3'>
+          {visible.map((b) => {
+            const status = isBookingStatus(b.status) ? b.status : null;
+            const nights = nightsBetween(b.check_in, b.check_out);
+            const actions = hotelActions(b.status, b.check_in, today);
+            const busy = busyId === b.id;
+            return (
+              <article key={b.id} className='rounded-xl border p-4 text-sm'>
+                <div className='flex flex-wrap items-start justify-between gap-2'>
+                  <div>
+                    <p className='font-semibold'>{b.guest_name}</p>
+                    <p className='text-xs text-muted-foreground'>Código {b.id.slice(0, 8).toUpperCase()}</p>
+                  </div>
+                  <span className={'rounded-full px-3 py-1 text-xs font-semibold ' + (status ? BADGE[status] : 'bg-muted')}>
+                    {status ? STATUS_LABEL[status] : b.status}
+                  </span>
+                </div>
+
+                <p className='mt-2 text-muted-foreground'>
+                  {b.check_in} → {b.check_out} · {nights} noite(s) · {b.guests} hóspede(s) ·{' '}
+                  <span className='font-semibold text-foreground'>{formatMZN(Number(b.total_amount))}</span>
+                </p>
+
+                <div className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1'>
+                  <a href={'mailto:' + b.guest_email} className='text-primary underline'>{b.guest_email}</a>
+                  {b.guest_phone ? (
+                    <a
+                      href={whatsappLink(b.guest_phone)}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='inline-flex items-center gap-1 font-medium text-emerald-700 underline'
+                    >
+                      <MessageCircle className='size-4' />WhatsApp {formatMzPhone(b.guest_phone)}
+                    </a>
+                  ) : (
+                    <span className='text-xs text-muted-foreground'>Sem WhatsApp registado</span>
+                  )}
+                </div>
+
+                {actions.length > 0 && (
+                  <div className='mt-3 flex flex-wrap gap-2'>
+                    {actions.map((next) => (
+                      <Button
+                        key={next}
+                        size='sm'
+                        variant={next === 'cancelled' ? 'outline' : 'default'}
+                        disabled={busy}
+                        onClick={() => void change(b, next)}
+                      >
+                        {busy ? <Loader2 className='animate-spin' /> : null}
+                        {ACTION_LABEL[next]}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

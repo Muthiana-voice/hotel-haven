@@ -22,6 +22,8 @@ export const hotelsQuery = (city?: string) =>
     },
   });
 
+// Sem filtros de aprovação: a política RLS decide quem vê o quê. Visitantes só vêem hotéis aprovados
+// e ativos; o dono e o administrador geral também vêem os pendentes (pré-visualização).
 export const hotelQuery = (id: string) =>
   queryOptions({
     queryKey: ['hotel', id],
@@ -30,8 +32,6 @@ export const hotelQuery = (id: string) =>
         .from('hotels')
         .select('*, rooms(*)')
         .eq('id', id)
-        .eq('approved', true)
-        .eq('paused', false)
         .maybeSingle();
       if (error) throw new Error(error.message);
       return data;
