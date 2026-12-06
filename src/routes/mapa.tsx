@@ -25,7 +25,7 @@ export const Route = createFileRoute('/mapa')({
 function MapPage() {
   const { hotel } = Route.useSearch();
   const { data } = useSuspenseQuery(hotelsQuery());
-  const hotels = useMemo(() => (data as any[]).map((h) => toHotelView(h, null)), [data]);
+  const hotels = useMemo(() => data.map((h) => toHotelView(h, null)), [data]);
 
   return (
     <main className='mx-auto max-w-6xl space-y-4 px-4 py-4 md:px-6 md:py-6'>
