@@ -20,3 +20,12 @@ export function formatMZNCompact(value?: number | null): string {
   const thousands = (value / 1000).toFixed(1).replace(/\.0$/, "");
   return "MZN" + NBSP + thousands + "k";
 }
+
+/**
+ * Nota dos hotéis: escala de 0 a 5, uma casa decimal e vírgula (português de Moçambique).
+ * É o único formatador de notas da aplicação. Ex.: 4.9 -> "4,9"
+ */
+export function formatRating(value?: number | null): string {
+  if (value == null || !Number.isFinite(value)) return "—";
+  return value.toFixed(1).replace(".", ",");
+}
