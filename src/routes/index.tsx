@@ -90,7 +90,7 @@ function Home() {
     if (search.city !== undefined) { cityTouched.current = true; setCity(search.city); }
   }, [search.city]);
 
-  const views = useMemo(() => ((data ?? []) as any[]).map((h) => toHotelView(h, userPos)), [data, userPos]);
+  const views = useMemo(() => (data ?? []).map((h) => toHotelView(h, userPos)), [data, userPos]);
   const provinces = useMemo(
     () => Array.from(new Set(views.map((h) => h.province).filter((p): p is string => !!p))).sort((a, b) => a.localeCompare(b, 'pt')),
     [views],
