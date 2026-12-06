@@ -6,10 +6,9 @@ import { requireRole } from "@/lib/auth";
 import { toast } from "sonner";
 import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X } from "lucide-react";
 
-const db=supabase as any;
 type Hotel={id:string;name:string;city:string;province:string|null;approved:boolean;paused:boolean};
 type Role="cliente"|"hotel_admin"|"super_admin";
-type Profile={id:string;email:string|null;full_name:string|null;role:Role;created_at:string};
+type Profile={id:string;email:string|null;full_name:string|null;role:Role;created_at:string|null};
 type Invite={email:string;role:"hotel_admin";created_at:string;accepted_at:string|null};
 
 const ROLE_LABEL:Record<Role,string>={cliente:"Cliente",hotel_admin:"Gestor de Hotel",super_admin:"Administrador Geral"};
@@ -28,13 +27,16 @@ function GeneralAdminPage(){
 
   async function load(){
     const [h,p,r,i]=await Promise.all([
-      db.from("hotels").select("id,name,city,province,approved,paused").order("created_at",{ascending:false}),
-      db.from("profiles").select("id,email,full_name,role,created_at").order("created_at",{ascending:false}),
-      db.from("rooms").select("id",{count:"exact",head:true}),
-      db.from("role_invites").select("email,role,created_at,accepted_at").order("created_at",{ascending:false}),
+      supabase.from("hotels").select("id,name,city,province,approved,paused").order("created_at",{ascending:false}),
+      supabase.from("profiles").select("id,email,full_name,role,created_at").order("created_at",{ascending:false}),
+      supabase.from("rooms").select("id",{count:"exact",head:true}),
+      supabase.from("role_invites").select("email,role,created_at,accepted_at").order("created_at",{ascending:false}),
     ]);
     if(h.error) throw h.error;if(p.error) throw p.error;if(r.error) throw r.error;if(i.error) throw i.error;
-    setHotels(h.data??[]);setProfiles(p.data??[]);setRoomCount(r.count??0);setInvites(i.data??[]);
+    setHotels(h.data??[]);
+    setProfiles((p.data??[]).map(x=>({...x,role:x.role as Role})));
+    setRoomCount(r.count??0);
+    setInvites((i.data??[]).map(x=>({...x,role:"hotel_admin" as const})));
   }
 
   useEffect(()=>{
@@ -43,7 +45,7 @@ function GeneralAdminPage(){
       try{
         const {data:{session}}=await supabase.auth.getSession();
         if(!session?.user){if(active)setLoading(false);return;}
-        const {data:profile,error}=await db.from("profiles").select("role").eq("id",session.user.id).single();
+        const {data:profile,error}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
         if(error) throw error;
         if(profile.role!=="super_admin"){if(active){setAllowed(false);setLoading(false);}return;}
         if(active)setAllowed(true);
@@ -56,21 +58,21 @@ function GeneralAdminPage(){
 
   async function setHotelState(hotel:Hotel,change:{approved?:boolean;paused?:boolean}){
     setBusy(hotel.id);
-    const {error}=await db.from("hotels").update(change).eq("id",hotel.id);
+    const {error}=await supabase.from("hotels").update(change).eq("id",hotel.id);
     if(error) toast.error(error.message); else {await load();toast.success("Estado do hotel actualizado.");}
     setBusy("");
   }
   async function deleteHotel(hotel:Hotel){
     if(!window.confirm("Excluir definitivamente "+hotel.name+" e os seus quartos?"))return;
     setBusy(hotel.id);
-    const {error}=await db.from("hotels").delete().eq("id",hotel.id);
+    const {error}=await supabase.from("hotels").delete().eq("id",hotel.id);
     if(error) toast.error("Não foi possível excluir: "+error.message);else{await load();toast.success("Hotel excluído.");}
     setBusy("");
   }
   async function changeRole(profile:Profile,role:Profile["role"]){
     if(profile.role==="super_admin"&&role!=="super_admin"&&!window.confirm("Está a retirar o cargo de administrador geral desta conta. Continuar?"))return;
     setBusy(profile.id);
-    const {error}=await db.from("profiles").update({role}).eq("id",profile.id);
+    const {error}=await supabase.from("profiles").update({role}).eq("id",profile.id);
     if(error) toast.error(error.message);else{await load();toast.success("Cargo actualizado.");}
     setBusy("");
   }
@@ -86,12 +88,12 @@ function GeneralAdminPage(){
       const existing=profiles.find(p=>(p.email??"").toLowerCase()===email);
       if(existing){
         if(existing.role!=="cliente"){toast.info("Esta conta já tem o cargo: "+ROLE_LABEL[existing.role]+".");return;}
-        const {error}=await db.from("profiles").update({role:"hotel_admin"}).eq("id",existing.id);
+        const {error}=await supabase.from("profiles").update({role:"hotel_admin"}).eq("id",existing.id);
         if(error) throw error;
         toast.success("Conta existente promovida a Gestor de Hotel.");
       }else{
         const {data:{session}}=await supabase.auth.getSession();
-        const {error}=await db.from("role_invites").upsert(
+        const {error}=await supabase.from("role_invites").upsert(
           {email,role:"hotel_admin",invited_by:session?.user.id ?? null,accepted_at:null},
           {onConflict:"email"},
         );
@@ -106,7 +108,7 @@ function GeneralAdminPage(){
   async function cancelInvite(email:string){
     if(!window.confirm("Cancelar o convite para "+email+"?"))return;
     setBusy("invite:"+email);
-    const {error}=await db.from("role_invites").delete().eq("email",email);
+    const {error}=await supabase.from("role_invites").delete().eq("email",email);
     if(error) toast.error(error.message);else{await load();toast.success("Convite removido.");}
     setBusy("");
   }
@@ -151,7 +153,7 @@ function GeneralAdminPage(){
     </section>
     <section className="rounded-2xl border bg-card p-5 sm:p-7"><h2 className="mb-5 text-xl font-semibold">Utilizadores e cargos</h2>
       {profiles.length===0?<p className="text-sm text-muted-foreground">Não existem perfis para apresentar.</p>:<div className="space-y-3">{profiles.map(p=><article key={p.id} className="flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0"><p className="truncate font-medium">{p.full_name||"Sem nome definido"}</p><p className="truncate text-sm text-muted-foreground">{p.email||p.id}</p><p className="text-xs text-muted-foreground">Registado em {new Date(p.created_at).toLocaleDateString("pt-MZ")}</p></div>
+        <div className="min-w-0"><p className="truncate font-medium">{p.full_name||"Sem nome definido"}</p><p className="truncate text-sm text-muted-foreground">{p.email||p.id}</p><p className="text-xs text-muted-foreground">Registado em {p.created_at?new Date(p.created_at).toLocaleDateString("pt-MZ"):"—"}</p></div>
         <select aria-label={"Cargo de "+(p.email??p.id)} value={p.role} disabled={busy===p.id} onChange={e=>void changeRole(p,e.target.value as Profile["role"])} className="h-10 rounded-lg border bg-background px-3 text-sm sm:min-w-48">
           <option value="cliente">Cliente</option><option value="hotel_admin">Gestor de Hotel</option><option value="super_admin">Administrador Geral</option>
         </select>
