@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Logo, LogoMark } from '@/components/Logo';
-import { fetchRole, useGoToPanel } from '@/lib/auth';
+import type { User } from '@supabase/supabase-js';
+import { useAfterLogin } from '@/lib/after-login';
+import { normalizeMzPhone } from '@/lib/phone';
+import { passwordProblem } from '@/lib/password';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -31,7 +34,7 @@ function GoogleGlyph() {
 }
 
 function AuthPage() {
-  const goToPanel = useGoToPanel();
+  const afterLogin = useAfterLogin();
   const navigate = useNavigate();
   const redirected = useRef(false);
   const recoveryRef = useRef(false);
@@ -39,7 +42,11 @@ function AuthPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [recovering, setRecovering] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -66,21 +73,20 @@ function AuthPage() {
       }
       if (event === 'SIGNED_IN' && session && !redirected.current && !recoveryRef.current) {
         redirected.current = true;
-        const userId = session.user.id;
+        const user = session.user;
         // Não se fazem chamadas ao Supabase dentro deste callback: adia-se para evitar bloqueios.
-        setTimeout(() => { void fetchRole(userId).then(goToPanel); }, 0);
+        setTimeout(() => { void afterLogin(user); }, 0);
       }
     });
     return () => subscription.unsubscribe();
-  }, [goToPanel]);
+  }, [afterLogin]);
 
   // O cargo (hotel ou administração) nunca é escolhido aqui: é atribuído pelo administrador principal.
   // Depois de entrar, cada pessoa é levada ao painel que o seu cargo permite.
-  async function finishLogin(userId: string | undefined) {
+  async function finishLogin(user: User | null | undefined) {
     if (redirected.current) return;
     redirected.current = true;
-    const role = userId ? await fetchRole(userId) : null;
-    await goToPanel(role);
+    await afterLogin(user);
   }
 
   async function signInWithGoogle() {
@@ -99,21 +105,35 @@ function AuthPage() {
 
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isRegister && password !== confirmPassword) {
-      toast.error('As palavras-passe não coincidem.');
-      return;
+    let signUpData: { first_name: string; last_name: string; full_name: string; phone: string } | null = null;
+    if (isRegister) {
+      const first = firstName.trim();
+      const last = lastName.trim();
+      const phoneE164 = normalizeMzPhone(phone);
+      if (first.length < 2 || last.length < 2) { toast.error('Indique o seu nome e o apelido.'); return; }
+      if (!phoneE164) { toast.error('Indique um número de WhatsApp de Moçambique válido, por exemplo 84 123 4567.'); return; }
+      const problem = passwordProblem(password);
+      if (problem) { toast.error(problem); return; }
+      if (password !== confirmPassword) { toast.error('As palavras-passe não coincidem.'); return; }
+      signUpData = { first_name: first, last_name: last, full_name: first + ' ' + last, phone: phoneE164 };
     }
     setBusy(true);
     try {
-      let userId: string | undefined;
-      if (isRegister) {
+      let user: User | null | undefined;
+      if (isRegister && signUpData) {
         // Toda a conta nova é 'cliente'. Gestores de hotel e administradores
         // são promovidos pelo administrador principal.
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(), password,
-          options: { data: { full_name: fullName.trim() } },
+          options: { data: signUpData },
         });
         if (error) throw error;
+        // Com confirmação por e-mail, um e-mail já registado volta sem identidades (e sem erro).
+        if (data.user && data.user.identities && data.user.identities.length === 0) {
+          toast.error('Este e-mail já tem conta. Entre, ou use "Esqueci a palavra-passe".');
+          setMode('login');
+          return;
+        }
         if (!data.session) {
           toast.success('Conta criada. Confirme o seu e-mail para a activar e depois entre.');
           setMode('login');
@@ -122,14 +142,14 @@ function AuthPage() {
           return;
         }
         toast.success('Conta criada com sucesso.');
-        userId = data.session.user.id;
+        user = data.session.user;
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         toast.success('Sessão iniciada.');
-        userId = data.user?.id;
+        user = data.user;
       }
-      await finishLogin(userId);
+      await finishLogin(user);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível autenticar.');
     } finally { setBusy(false); }
@@ -147,14 +167,17 @@ function AuthPage() {
 
   async function saveNewPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const problem = passwordProblem(newPassword);
+    if (problem) { toast.error(problem); return; }
+    if (newPassword !== confirmNewPassword) { toast.error('As palavras-passe não coincidem.'); return; }
     setBusy(true);
     try {
-      const { data, error } = await supabase.auth.updateUser({ password: newPassword });
+      const { data, error } = await supabase.auth.updateUser({ password: newPassword, data: { has_password: true } });
       if (error) throw error;
       toast.success('Palavra-passe actualizada.');
       recoveryRef.current = false;
       setRecovering(false);
-      await finishLogin(data.user?.id);
+      await finishLogin(data.user);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível actualizar a palavra-passe.');
     } finally { setBusy(false); }
@@ -166,7 +189,7 @@ function AuthPage() {
         <Link to='/' search={{}} aria-label='Voltar à página inicial'><Logo size={44} /></Link>
         <div className='max-w-md'>
           <h2 className='font-display text-4xl font-extrabold leading-tight tracking-tight'>O mundo mais perto de si.</h2>
-          <p className='mt-4 text-lg text-[#4A5675]'>Descubra, compare e reserve hotéis em Moçambique. Pague online ou em dinheiro no hotel.</p>
+          <p className='mt-4 text-lg text-[#4A5675]'>Descubra, compare e reserve hotéis em Moçambique. Reserve em segundos e pague no hotel.</p>
         </div>
         <div aria-hidden='true' className={'pointer-events-none absolute -bottom-24 -right-24 size-96 rounded-full bg-[#E8EDF5] ' + RAISED} />
         <div aria-hidden='true' className={'pointer-events-none absolute bottom-24 right-24 size-16 rounded-full bg-[#E8EDF5] ' + INSET} />
@@ -190,8 +213,15 @@ function AuthPage() {
               <form onSubmit={saveNewPassword} className='space-y-4'>
                 <h1 className='font-display text-3xl font-extrabold tracking-tight'>Nova palavra-passe</h1>
                 <label className='block text-sm font-medium'>Nova palavra-passe
-                  <input type='password' required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={field} autoComplete='new-password' />
+                  <input type={showPassword ? 'text' : 'password'} required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={field} autoComplete='new-password' />
+                  <span className='mt-1.5 block text-xs text-[#4A5675]'>Mínimo de 8 caracteres, com letras e pelo menos um número.</span>
                 </label>
+                <label className='block text-sm font-medium'>Confirmar nova palavra-passe
+                  <input type={showPassword ? 'text' : 'password'} required minLength={8} value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} className={field} autoComplete='new-password' />
+                </label>
+                <button type='button' onClick={() => setShowPassword((v) => !v)} className='inline-flex items-center gap-1.5 text-sm font-medium text-[#2447C7] hover:underline'>
+                  {showPassword ? <EyeOff className='size-4' /> : <Eye className='size-4' />}{showPassword ? 'Ocultar' : 'Mostrar'} palavra-passe
+                </button>
                 <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A guardar…' : 'Guardar palavra-passe'}</button>
               </form>
             ) : (
@@ -226,22 +256,36 @@ function AuthPage() {
 
                 <form onSubmit={submitEmail} className='space-y-4'>
                   {isRegister && (
-                    <label className='block text-sm font-medium'>Nome completo
-                      <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className={field} autoComplete='name' />
-                    </label>
+                    <>
+                      <div className='grid grid-cols-2 gap-3'>
+                        <label className='block text-sm font-medium'>Nome
+                          <input required minLength={2} maxLength={60} value={firstName} onChange={(e) => setFirstName(e.target.value)} className={field} autoComplete='given-name' />
+                        </label>
+                        <label className='block text-sm font-medium'>Apelido
+                          <input required minLength={2} maxLength={60} value={lastName} onChange={(e) => setLastName(e.target.value)} className={field} autoComplete='family-name' />
+                        </label>
+                      </div>
+                      <label className='block text-sm font-medium'>WhatsApp
+                        <input type='tel' inputMode='tel' required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder='84 123 4567' className={field} autoComplete='tel' />
+                        <span className='mt-1.5 block text-xs text-[#4A5675]'>Número de Moçambique (+258). O hotel usa-o para confirmar a sua reserva.</span>
+                      </label>
+                    </>
                   )}
                   <label className='block text-sm font-medium'>E-mail
                     <input type='email' required value={email} onChange={(e) => setEmail(e.target.value)} className={field} autoComplete='email' />
                   </label>
                   <label className='block text-sm font-medium'>{isRegister ? 'Escolha uma palavra-passe' : 'Palavra-passe'}
-                    <input type='password' required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={field} autoComplete={isRegister ? 'new-password' : 'current-password'} />
-                    {isRegister && <span className='mt-1.5 block text-xs text-[#4A5675]'>Mínimo de 8 caracteres.</span>}
+                    <input type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={field} autoComplete={isRegister ? 'new-password' : 'current-password'} />
+                    {isRegister && <span className='mt-1.5 block text-xs text-[#4A5675]'>Mínimo de 8 caracteres, com letras e pelo menos um número.</span>}
                   </label>
                   {isRegister && (
                     <label className='block text-sm font-medium'>Confirmar palavra-passe
-                      <input type='password' required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={field} autoComplete='new-password' />
+                      <input type={showPassword ? 'text' : 'password'} required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={field} autoComplete='new-password' />
                     </label>
                   )}
+                  <button type='button' onClick={() => setShowPassword((v) => !v)} className='inline-flex items-center gap-1.5 text-sm font-medium text-[#2447C7] hover:underline'>
+                    {showPassword ? <EyeOff className='size-4' /> : <Eye className='size-4' />}{showPassword ? 'Ocultar' : 'Mostrar'} palavra-passe
+                  </button>
                   {!isRegister && (
                     <div className='text-right'>
                       <button type='button' onClick={forgotPassword} className='text-sm font-medium text-[#2447C7] hover:underline'>Esqueci a palavra-passe</button>

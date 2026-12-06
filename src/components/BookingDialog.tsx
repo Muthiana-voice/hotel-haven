@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
+import { formatMzPhone } from '@/lib/phone';
 import { formatMZN } from '@/lib/format';
 
 export type BookingRoom = { id: string; name: string; capacity: number; price_per_night: number | string };
@@ -111,6 +112,14 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
             <p className='text-sm text-muted-foreground'>Com a conta guarda o código da reserva e acompanha o estado em "Minhas reservas".</p>
             <Button asChild className='rounded-full'><Link to='/auth'>Entrar ou criar conta</Link></Button>
           </div>
+        ) : account.needsProfile ? (
+          <div className='grid gap-3 py-4 text-center'>
+            <p className='font-semibold'>Complete o seu perfil para reservar</p>
+            <p className='text-sm text-muted-foreground'>Precisamos do seu nome, apelido e WhatsApp para que o hotel possa confirmar a reserva.</p>
+            <Button asChild className='rounded-full'>
+              <Link to='/completar-perfil' search={{ next: typeof window === 'undefined' ? undefined : window.location.pathname + window.location.search }}>Completar perfil</Link>
+            </Button>
+          </div>
         ) : (
           <form onSubmit={submit} className='space-y-4'>
             <div className='grid grid-cols-2 gap-3'>
@@ -130,6 +139,10 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
             <label className='block text-sm font-medium'>E-mail
               <input type='email' required value={email} onChange={(e) => setEmail(e.target.value)} className={input} autoComplete='email' />
             </label>
+            <p className='rounded-xl bg-muted/60 px-3 py-2 text-sm'>
+              WhatsApp do contacto: <span className='font-semibold'>{formatMzPhone(account.phone)}</span>
+              <span className='mt-0.5 block text-xs text-muted-foreground'>O hotel usa este número para confirmar a reserva. Pode alterá-lo no <Link to='/perfil' className='underline'>perfil</Link>.</span>
+            </p>
 
             <div className='rounded-2xl bg-secondary p-4 text-sm'>
               {nights > 0 ? (
