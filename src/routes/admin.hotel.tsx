@@ -8,7 +8,6 @@ import { formatMZN } from "@/lib/format";
 import { toast } from "sonner";
 import { Loader2, Plus, Save, Trash2 } from "lucide-react";
 
-const db = supabase as any;
 type Hotel = { id:string; name:string; province:string|null; city:string; address:string|null; description:string|null; image_url:string|null; latitude:number|null; longitude:number|null; owner_id:string|null; approved:boolean; paused:boolean };
 type Room = { id:string; hotel_id:string; name:string; price_per_night:number; capacity:number; amenities:string[]; images:string[]; description:string|null };
 type Booking = { id:string; guest_name:string; guest_email:string; check_in:string; check_out:string; guests:number; total_amount:number; status:string };
@@ -47,8 +46,8 @@ function HotelAdminPage() {
   async function loadHotelData(id:string) {
     if (!id) { setRooms([]); setBookings([]); return; }
     const [r,b] = await Promise.all([
-      db.from("rooms").select("*").eq("hotel_id",id).order("created_at",{ascending:false}),
-      db.from("bookings").select("*").eq("hotel_id",id).order("created_at",{ascending:false}),
+      supabase.from("rooms").select("*").eq("hotel_id",id).order("created_at",{ascending:false}),
+      supabase.from("bookings").select("*").eq("hotel_id",id).order("created_at",{ascending:false}),
     ]);
     if (r.error) toast.error("Não foi possível carregar os quartos: "+r.error.message); else setRooms(r.data ?? []);
     if (b.error) {
@@ -58,8 +57,10 @@ function HotelAdminPage() {
   }
 
   async function refreshHotels(uid:string, accountRole:string) {
-    const query = db.from("hotels").select("*").order("created_at",{ascending:false});
-    const {data,error} = accountRole === "super_admin" ? await query : await query.eq("owner_id",uid);
+    // O filtro vem antes de .order(): depois de ordenar já não se pode filtrar no tipo do cliente.
+    let query = supabase.from("hotels").select("*");
+    if (accountRole !== "super_admin") query = query.eq("owner_id",uid);
+    const {data,error} = await query.order("created_at",{ascending:false});
     if (error) throw error;
     const list = (data ?? []) as Hotel[];
     setHotels(list);
@@ -80,7 +81,7 @@ function HotelAdminPage() {
       try {
         const {data:{session}}=await supabase.auth.getSession();
         if (!session?.user) { if(active) { setLoading(false); setRole("guest"); } return; }
-        const {data:profile,error}=await db.from("profiles").select("role").eq("id",session.user.id).single();
+        const {data:profile,error}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
         if (error) throw error;
         if (!active) return;
         setUserId(session.user.id); setRole(profile.role);
@@ -100,8 +101,8 @@ function HotelAdminPage() {
       const payload={name:name.trim(),province:province.trim(),city:city.trim(),address:address.trim(),description:description.trim(),image_url:photo,latitude:Number(lat),longitude:Number(lng),owner_id:selectedHotel?.owner_id ?? userId};
       if (!payload.name || !payload.city || !Number.isFinite(payload.latitude) || !Number.isFinite(payload.longitude)) throw new Error("Preencha nome, cidade e coordenadas válidas.");
       const request=hotelId
-        ? await db.from("hotels").update(payload).eq("id",hotelId).select("*").single()
-        : await db.from("hotels").insert({...payload,approved:false,paused:false}).select("*").single();
+        ? await supabase.from("hotels").update(payload).eq("id",hotelId).select("*").single()
+        : await supabase.from("hotels").insert({...payload,approved:false,paused:false}).select("*").single();
       if (request.error) throw request.error;
       const saved=request.data as Hotel;
       setImageUrl(saved.image_url ?? ""); setMainPhoto(null);
@@ -120,7 +121,7 @@ function HotelAdminPage() {
       const existing=rooms.find(r=>r.id===roomId);
       const payload={hotel_id:hotelId,name:roomName.trim(),price_per_night:Number(price),capacity:Number(capacity),amenities:amenities.split(",").map(x=>x.trim()).filter(Boolean),description:roomDescription.trim(),images:[...(existing?.images ?? []),...uploaded]};
       if(!payload.name || !Number.isFinite(payload.price_per_night) || payload.price_per_night<0 || !Number.isInteger(payload.capacity) || payload.capacity<1) throw new Error("Verifique o nome, preço e capacidade do quarto.");
-      const result=roomId ? await db.from("rooms").update(payload).eq("id",roomId) : await db.from("rooms").insert(payload);
+      const result=roomId ? await supabase.from("rooms").update(payload).eq("id",roomId) : await supabase.from("rooms").insert(payload);
       if(result.error) throw result.error;
       await loadHotelData(hotelId); setRoomId("");setRoomName("");setPrice("0");setCapacity("2");setAmenities("");setRoomDescription("");setRoomPhotos(null);
       toast.success("Quarto guardado.");
@@ -130,7 +131,7 @@ function HotelAdminPage() {
 
   async function deleteRoom(id:string) {
     if(!window.confirm("Eliminar este quarto?")) return;
-    const {error}=await db.from("rooms").delete().eq("id",id);
+    const {error}=await supabase.from("rooms").delete().eq("id",id);
     if(error) toast.error(error.message); else {await loadHotelData(hotelId);toast.success("Quarto removido.");}
   }
 
