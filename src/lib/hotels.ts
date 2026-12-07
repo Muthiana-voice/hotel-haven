@@ -12,7 +12,7 @@ export const hotelsQuery = (city?: string) =>
       // Os filtros vêm antes de .order(): depois de ordenar já não se pode filtrar no tipo do cliente.
       let q = supabase
         .from('hotels')
-        .select('*, rooms(price_per_night, amenities, capacity)')
+        .select('*, rooms(id, price_per_night, amenities, capacity)')
         .eq('approved', true)
         .eq('paused', false);
       if (city) q = q.ilike('city', '%' + city + '%');
