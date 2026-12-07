@@ -58,9 +58,11 @@ function initials(name: string | null, email: string | null) {
 export function UsersPanel({
   currentUserId,
   onChanged,
+  id,
 }: {
   currentUserId: string;
   onChanged?: () => Promise<void> | void;
+  id?: string;
 }) {
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -150,7 +152,7 @@ export function UsersPanel({
   const lastResult = Math.min(total, (page + 1) * PAGE_SIZE);
 
   return (
-    <section className='overflow-hidden rounded-3xl border bg-card shadow-soft'>
+    <section id={id} className='scroll-mt-24 overflow-hidden rounded-3xl border bg-card shadow-soft'>
       <div className='border-b bg-gradient-to-r from-secondary/70 to-card p-5 sm:p-7'>
         <div className='flex flex-wrap items-start justify-between gap-3'>
           <div className='flex items-center gap-3'>
