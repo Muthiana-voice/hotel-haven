@@ -4,13 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { UsersPanel } from "@/components/UsersPanel";
 import { AdminPageHeader } from "@/components/AdminPageHeader";
+import { AdminSectionNav } from "@/components/AdminSectionNav";
 import { requireRole } from "@/lib/auth";
 import { toast } from "sonner";
 import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X, PencilLine } from "lucide-react";
 
 type Hotel={id:string;name:string;city:string;province:string|null;approved:boolean;paused:boolean;image_url:string|null};
 type Role="cliente"|"hotel_admin"|"super_admin";
-type Profile={id:string;email:string|null;full_name:string|null;role:Role;created_at:string|null};
 type Invite={email:string;role:"hotel_admin";created_at:string;accepted_at:string|null};
 
 const ROLE_LABEL:Record<Role,string>={cliente:"Cliente",hotel_admin:"Gestor de Hotel",super_admin:"Administrador Geral"};
@@ -22,7 +22,7 @@ function GeneralAdminPage(){
   const [busy,setBusy]=useState("");
   const [allowed,setAllowed]=useState(false);
   const [hotels,setHotels]=useState<Hotel[]>([]);
-  const [profiles,setProfiles]=useState<Profile[]>([]);
+  const [profileCount,setProfileCount]=useState(0);
   const [invites,setInvites]=useState<Invite[]>([]);
   const [inviteEmail,setInviteEmail]=useState("");
   const [roomCount,setRoomCount]=useState(0);
@@ -31,13 +31,13 @@ function GeneralAdminPage(){
   async function load(){
     const [h,p,r,i]=await Promise.all([
       supabase.from("hotels").select("id,name,city,province,approved,paused,image_url").order("created_at",{ascending:false}),
-      supabase.from("profiles").select("id,email,full_name,role,created_at").order("created_at",{ascending:false}),
+      supabase.from("profiles").select("id",{count:"exact",head:true}),
       supabase.from("rooms").select("id",{count:"exact",head:true}),
       supabase.from("role_invites").select("email,role,created_at,accepted_at").order("created_at",{ascending:false}),
     ]);
     if(h.error) throw h.error;if(p.error) throw p.error;if(r.error) throw r.error;if(i.error) throw i.error;
     setHotels(h.data??[]);
-    setProfiles((p.data??[]).map(x=>({...x,role:x.role as Role})));
+    setProfileCount(p.count??0);
     setRoomCount(r.count??0);
     setInvites((i.data??[]).map(x=>({...x,role:"hotel_admin" as const})));
   }
@@ -85,14 +85,6 @@ function GeneralAdminPage(){
       setBusy("");
     }
   }
-  async function changeRole(profile:Profile,role:Profile["role"]){
-    if(profile.role==="super_admin"&&role!=="super_admin"&&!window.confirm("Está a retirar o cargo de administrador geral desta conta. Continuar?"))return;
-    setBusy(profile.id);
-    const {error}=await supabase.from("profiles").update({role}).eq("id",profile.id);
-    if(error) toast.error(error.message);else{await load();toast.success("Cargo actualizado.");}
-    setBusy("");
-  }
-
   // Convite por e-mail: se a conta já existe é promovida de imediato; caso contrário o convite
   // fica pendente e o cargo é aplicado quando a pessoa entrar (com o e-mail confirmado).
   async function inviteHotelAdmin(event:FormEvent<HTMLFormElement>){
@@ -101,7 +93,8 @@ function GeneralAdminPage(){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast.error("Indique um e-mail válido.");return;}
     setBusy("invite");
     try{
-      const existing=profiles.find(p=>(p.email??"").toLowerCase()===email);
+      const {data:existing,error:profileError}=await supabase.from("profiles").select("id,role").eq("email",email).maybeSingle();
+      if(profileError) throw profileError;
       if(existing){
         if(existing.role!=="cliente"){toast.info("Esta conta já tem o cargo: "+ROLE_LABEL[existing.role]+".");return;}
         const {error}=await supabase.from("profiles").update({role:"hotel_admin"}).eq("id",existing.id);
@@ -143,12 +136,18 @@ function GeneralAdminPage(){
       title="Administração Geral"
       description="Aprove hotéis, acompanhe a actividade da plataforma e administre utilizadores e permissões num só lugar."
     />
-    <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <AdminSectionNav items={[
+      { id: "overview", label: "Visão geral" },
+      { id: "hotels", label: "Hotéis" },
+      { id: "invites", label: "Gestores e convites" },
+      { id: "users", label: "Utilizadores" },
+    ]} />
+    <section id="overview" className="scroll-mt-24 grid grid-cols-1 gap-3 sm:grid-cols-3">
       <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary"><Building2 className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{hotels.length}</p><p className="text-sm text-muted-foreground">Hotéis registados</p></article>
       <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-violet-soft text-violet-ink"><BedDouble className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{roomCount}</p><p className="text-sm text-muted-foreground">Quartos registados</p></article>
-      <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-success-soft text-success-ink"><Users className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{profiles.length}</p><p className="text-sm text-muted-foreground">Utilizadores carregados</p></article>
+      <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-success-soft text-success-ink"><Users className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{profileCount}</p><p className="text-sm text-muted-foreground">Utilizadores registados</p></article>
     </section>
-    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+    <section id="hotels" className="scroll-mt-24 rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-wider text-primary">Inventário</p><h2 className="mt-1 text-xl font-extrabold">Gestão de hotéis</h2></div>
         <span className="rounded-full border bg-muted/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground">{hotels.filter(h=>!h.approved).length} pendente(s)</span>
@@ -168,7 +167,7 @@ function GeneralAdminPage(){
         </div>
       </article>)}</div>}
     </section>
-    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+    <section id="invites" className="scroll-mt-24 rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
       <p className="text-xs font-bold uppercase tracking-wider text-primary">Acesso e permissões</p><h2 className="mt-1 text-xl font-extrabold">Convidar gestor de hotel</h2>
       <p className="mt-1 text-sm text-muted-foreground">Indique o e-mail da pessoa. Se já tiver conta, passa a Gestor de Hotel de imediato; caso contrário o cargo é aplicado quando entrar no LUV CONECT com esse e-mail.</p>
       <form onSubmit={inviteHotelAdmin} className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -184,7 +183,7 @@ function GeneralAdminPage(){
       </div>}
       {acceptedInvites.length>0&&<p className="mt-4 text-xs text-muted-foreground">Convites já aceites: {acceptedInvites.length}.</p>}
     </section>
-    <UsersPanel currentUserId={meId} onChanged={load}/>
+    <UsersPanel id="users" currentUserId={meId} onChanged={load}/>
     <p className="text-xs text-muted-foreground">As alterações de cargo são validadas no Supabase. A interface não substitui as políticas de segurança da base de dados.</p>
   </main>;
 }
