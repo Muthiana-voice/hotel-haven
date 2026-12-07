@@ -11,7 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
 import { formatMzPhone } from '@/lib/phone';
 import { formatMZN } from '@/lib/format';
-import { firstConflict, formatDatePt, unavailableRangesQuery } from '@/lib/availability';
+import { firstConflict, formatDatePt, rangesOverlap, unavailableRangesQuery } from '@/lib/availability';
 
 export type BookingRoom = { id: string; name: string; capacity: number; price_per_night: number | string };
 
@@ -92,8 +92,15 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
   }, [open, room?.id]);
 
   // Datas já ocupadas deste quarto (só datas): avisa antes de enviar e evita um erro do servidor.
-  const busyQuery = useQuery({ ...unavailableRangesQuery(room?.id ?? ''), enabled: open && !!room });
-  const busyRanges = busyQuery.data ?? [];
+  const busyQuery = useQuery({
+    ...unavailableRangesQuery(room?.id ?? ''),
+    enabled: open && !!room,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+  const today = localToday();
+  // Não mostramos ocupações antigas; a data de saída é exclusiva no cálculo das noites.
+  const busyRanges = (busyQuery.data ?? []).filter((range) => range.check_out > today);
   const conflict = firstConflict(busyRanges, checkin, checkout);
 
   const todayDate = parseLocalDate(localToday()) ?? new Date();
@@ -110,6 +117,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     if (!parseLocalDate(checkin) || !parseLocalDate(checkout)) { toast.error('Seleccione datas válidas para a entrada e a saída.'); return; }
     if (checkin < localToday()) { toast.error('A data de entrada não pode ser no passado.'); return; }
     if (nights < 1) { toast.error('A saída tem de ser pelo menos um dia depois da entrada.'); return; }
+    if (busyQuery.isFetching) { toast.error('Aguarde pela actualização da disponibilidade.'); return; }
     if (conflict) { toast.error('Este quarto já está reservado entre ' + formatDatePt(conflict.check_in) + ' e ' + formatDatePt(conflict.check_out) + '.'); return; }
     if (guests < 1 || guests > room.capacity) { toast.error('Este quarto aceita até ' + room.capacity + ' hóspedes.'); return; }
     setBusy(true);
@@ -126,6 +134,8 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
       const code = data?.id ? data.id.slice(0, 8).toUpperCase() : '';
       toast.success(code ? 'Reserva criada. Código: ' + code : 'Reserva criada.');
       void queryClient.invalidateQueries({ queryKey: ['my-bookings'] });
+      void queryClient.invalidateQueries({ queryKey: ['available-rooms'] });
+      void queryClient.invalidateQueries({ queryKey: ['unavailable-ranges', room.id] });
       onOpenChange(false);
       void navigate({ to: '/reservas' });
     } catch (e) {
@@ -189,7 +199,10 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
                         if (checkout && checkout <= next) setCheckout('');
                         setCheckinCalendarOpen(false);
                       }}
-                      disabled={{ before: todayDate }}
+                      disabled={(date) => {
+                        const day = toISODate(date);
+                        return day < today || busyRanges.some((range) => day >= range.check_in && day < range.check_out);
+                      }}
                       captionLayout='dropdown'
                       startMonth={todayDate}
                       endMonth={new Date(todayDate.getFullYear() + 5, 11, 1)}
@@ -220,7 +233,11 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
                         setCheckout(toISODate(date));
                         setCheckoutCalendarOpen(false);
                       }}
-                      disabled={{ before: checkoutMin }}
+                      disabled={(date) => {
+                        const day = toISODate(date);
+                        if (day < toISODate(checkoutMin)) return true;
+                        return !!checkin && busyRanges.some((range) => rangesOverlap(checkin, day, range.check_in, range.check_out));
+                      }}
                       captionLayout='dropdown'
                       startMonth={checkinDate ?? todayDate}
                       endMonth={new Date(Math.max(todayDate.getFullYear(), checkinDate?.getFullYear() ?? todayDate.getFullYear()) + 5, 11, 1)}
@@ -229,6 +246,17 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
                 </Popover>
               </div>
             </div>
+            {busyQuery.isFetching && (
+              <p role='status' className='rounded-xl bg-muted/70 px-3 py-2 text-xs text-muted-foreground'>
+                A actualizar a disponibilidade deste quarto…
+              </p>
+            )}
+            {busyQuery.isError && (
+              <p role='alert' className='rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950'>
+                Não foi possível actualizar o calendário de ocupação. A disponibilidade será novamente confirmada pelo servidor.
+                <button type='button' onClick={() => void busyQuery.refetch()} className='ml-1 font-bold underline underline-offset-2'>Tentar novamente</button>
+              </p>
+            )}
             {conflict && (
               <p role='alert' className='rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
                 Este quarto já está reservado entre {formatDatePt(conflict.check_in)} e {formatDatePt(conflict.check_out)}. Escolha outras datas.
@@ -266,7 +294,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
               )}
             </div>
 
-            <Button type='submit' className='h-12 w-full rounded-full text-base font-bold' disabled={busy || !!conflict}>
+            <Button type='submit' className='h-12 w-full rounded-full text-base font-bold' disabled={busy || busyQuery.isFetching || !!conflict}>
               {busy ? <><Loader2 className='animate-spin' />A reservar…</> : 'Confirmar reserva'}
             </Button>
           </form>
