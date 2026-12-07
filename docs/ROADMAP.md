@@ -100,3 +100,15 @@ Atualizar sempre que o dono decidir algo novo.
 - A falha contém os mesmos diagnósticos que já apareciam na execução 53, anterior a estas alterações: `BookingDialog.tsx`, `FiltersSheet.tsx`, `SearchBar.tsx`, `availability.ts`, `hotel.$id.tsx` e `index.tsx`. Nenhum dos ficheiros alterados nesta continuação surge na lista de erros.
 - Confirma-se, por isso, que a falha de TypeScript é preexistente e não foi introduzida pela uniformização visual. Lint e testes não foram executados pela pipeline, porque o passo de TypeScript terminou com erro.
 - Não foram modificados os ficheiros com esses diagnósticos, por estarem fora do âmbito desta tarefa; em particular, não houve nova alteração ao ficheiro protegido `src/routes/hotel.$id.tsx`.
+
+## Reestruturação visual transversal do site (7 dez 2026)
+- A reestruturação passa a abranger toda a experiência, e não apenas os painéis administrativos: navegação global, página inicial, descoberta de destinos, resultados, mapa, página do hotel, autenticação, conclusão de perfil, perfil, reservas, páginas informativas e painéis de gestão.
+- A navegação desktop foi reorganizada numa barra superior única, com Explorar, Mapa, Comparar, Reservas e acesso ao painel conforme o cargo. A navegação inferior móvel foi mantida e refinada; foi removida a barra lateral como estrutura principal da aplicação.
+- A página inicial recebeu uma nova hierarquia de apresentação e uma composição de fotografias reais dos hotéis, com adaptação a telemóvel e ecrã grande. Os cartões de hotéis continuam numa grelha de duas colunas em telemóveis.
+- Destinos, cartões, mapa, detalhe do hotel e cartões de quartos foram alinhados com os mesmos cantos, espaçamentos, sombras e cores. O mapa passou a ter cabeçalho e contentor próprios.
+- As páginas de entrada/registo e conclusão do perfil foram alinhadas com a identidade geral. Perfil, reservas e informação/ajuda receberam cabeçalhos e cartões coerentes.
+- Os painéis administrativos passaram a usar a mesma largura global e o mesmo enquadramento de navegação da aplicação.
+- A fotografia da página inicial continua a vir das fotografias existentes nos registos de hotéis; não foram criadas fotografias fictícias nem substituídas imagens da base de dados.
+- Mantidas as regras e funções de pesquisa, disponibilidade, cálculo de preços, criação/gestão de reservas, permissões e autenticação. A mudança na página de detalhe do hotel foi apenas de apresentação; a lógica de disponibilidade e reserva foi preservada.
+- Sem alterações a tabelas, registos, Storage, políticas RLS, Auth, fornecedores de pagamento, liquidações ou configuração do Render. O preset de build do Render permanece `node-server`.
+- Acessibilidade: estados de foco dos formulários administrativos e respeito por `prefers-reduced-motion`; navegação por âncoras com scroll suave.
