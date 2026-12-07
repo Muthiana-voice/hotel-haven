@@ -88,7 +88,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
     setV((current) => {
       const currentPrice = current.maxPrice ?? 0;
       const nextPrice = direction > 0
-        ? currentPrice === 0 ? 5000 : Math.min(MAX_NIGHTLY_PRICE, currentPrice + PRICE_STEP)
+        ? Math.min(MAX_NIGHTLY_PRICE, currentPrice + PRICE_STEP)
         : currentPrice === 0 ? 0 : Math.max(0, currentPrice - PRICE_STEP);
       return { ...current, maxPrice: nextPrice || undefined };
     });
