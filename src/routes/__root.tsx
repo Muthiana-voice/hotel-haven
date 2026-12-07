@@ -12,10 +12,8 @@ import {
 import { useEffect, type ReactNode } from 'react';
 
 import { SiteHeader } from '@/components/SiteHeader';
-import { AppSidebar } from '@/components/AppSidebar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { BottomNav } from '@/components/BottomNav';
-import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { CompareBar } from '@/components/CompareBar';
 import { Toaster } from '@/components/ui/sonner';
 import { AccountProvider } from '@/lib/use-account';
@@ -142,14 +140,13 @@ function RootComponent() {
           // Required: nested routes render here. Removing <Outlet /> breaks all child routes.
           <Outlet />
         ) : (
-          <SidebarProvider>
-            <AppSidebar />
-            <SidebarInset className='min-w-0'>
-              <SiteHeader />
-              <div className={hideBottomNav ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}><Outlet /></div>
-              <SiteFooter />
-            </SidebarInset>
-          </SidebarProvider>
+          <div className='flex min-h-screen flex-col bg-background'>
+            <SiteHeader />
+            <div className={hideBottomNav ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
+              <Outlet />
+            </div>
+            <SiteFooter />
+          </div>
         )}
         {!hideBottomNav && <BottomNav />}
         {!bare && <CompareBar />}
