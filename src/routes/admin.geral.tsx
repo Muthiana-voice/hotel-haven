@@ -96,7 +96,8 @@ function GeneralAdminPage(){
       const {data:existing,error:profileError}=await supabase.from("profiles").select("id,role").eq("email",email).maybeSingle();
       if(profileError) throw profileError;
       if(existing){
-        if(existing.role!=="cliente"){toast.info("Esta conta já tem o cargo: "+ROLE_LABEL[existing.role]+".");return;}
+        const existingRole=existing.role as Role;
+        if(existingRole!=="cliente"){toast.info("Esta conta já tem o cargo: "+(ROLE_LABEL[existingRole] ?? "outro cargo")+".");return;}
         const {error}=await supabase.from("profiles").update({role:"hotel_admin"}).eq("id",existing.id);
         if(error) throw error;
         toast.success("Conta existente promovida a Gestor de Hotel.");
@@ -128,7 +129,7 @@ function GeneralAdminPage(){
   const pendingInvites=invites.filter(i=>!i.accepted_at);
   const acceptedInvites=invites.filter(i=>i.accepted_at);
 
-  return <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+  return <main className="admin-panel mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
     <AdminPageHeader
       section="general"
       showGeneral
