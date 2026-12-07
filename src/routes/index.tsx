@@ -11,8 +11,9 @@ import { HotelsMapView } from '@/components/HotelsMapView';
 import { LogoMark } from '@/components/Logo';
 import { RouteError, friendlyErrorMessage } from '@/components/RouteError';
 import { hotelsQuery } from '@/lib/hotels';
+import { availableRoomsQuery, formatDatePt, validStay } from '@/lib/availability';
 import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, isBeach, normalizeText, toHotelView } from '@/lib/hotel-utils';
-import { formatMZN } from '@/lib/format';
+import { formatMZN, formatRating } from '@/lib/format';
 import { getCurrentPosition } from '@/lib/route';
 import { cn } from '@/lib/utils';
 
@@ -25,7 +26,7 @@ const searchSchema = z.object({
 
 const POPULAR = ['Maputo', 'Beira', 'Inhambane', 'Pemba'];
 const PRICE_STEPS = [3000, 5000, 8000, 10000];
-const RATING_STEPS = [7, 8, 9];
+const RATING_STEPS = [4, 4.5, 4.8];
 const DISTANCE_STEPS = [5, 10, 25, 50];
 
 type Sort = 'relevance' | 'price' | 'rating' | 'near';
@@ -54,7 +55,7 @@ export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
       { title: 'LUV CONECT — O mundo mais perto de si' },
-      { name: 'description', content: 'Encontre, compare e reserve hotéis em Moçambique. Pague online ou em dinheiro no hotel.' },
+      { name: 'description', content: 'Encontre, compare e reserve hotéis em Moçambique. Reserve em segundos e pague no hotel.' },
       { property: 'og:title', content: 'LUV CONECT — O mundo mais perto de si' },
       { property: 'og:description', content: 'Encontre, compare e reserve hotéis em Moçambique, com preços em MZN.' },
     ],
@@ -67,6 +68,10 @@ export const Route = createFileRoute('/')({
 function Home() {
   const search = Route.useSearch();
   const { data, isPending, isError, error: loadError, refetch, isFetching } = useQuery(hotelsQuery());
+
+  // Datas válidas na pesquisa: mostra só hotéis com pelo menos um quarto livre nesse período.
+  const stay = validStay(search.checkin, search.checkout);
+  const availability = useQuery({ ...availableRoomsQuery(stay?.checkIn ?? '', stay?.checkOut ?? '', search.guests ?? 1), enabled: !!stay });
 
   const [userPos, setUserPos] = useState<[number, number] | null>(null);
   const [city, setCity] = useState<string | undefined>(search.city);
@@ -96,21 +101,8 @@ function Home() {
     [views],
   );
 
-  // Localização: só serve para distâncias e para sugerir a cidade mais próxima.
-  // Nada disto é guardado no navegador.
-  useEffect(() => {
-    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) return;
-    let cancelled = false;
-    navigator.geolocation.getCurrentPosition(
-      (p) => { if (!cancelled) setUserPos([p.coords.latitude, p.coords.longitude]); },
-      () => { if (!cancelled) setMessage('Escolha um destino para começar.'); },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
-    );
-    return () => { cancelled = true; };
-  }, []);
-
-  // Detecção automática com limite máximo de distância.
-  // Só corre depois de os hotéis terem chegado (data definido).
+  // A localização só é pedida quando a pessoa carrega em "Perto de si" (ver toggleNearby).
+  // Nada disto é guardado no navegador. Se já houver localização, sugere a cidade mais próxima.
   useEffect(() => {
     if (autoDone.current || !userPos || cityTouched.current || !data) return;
     autoDone.current = true;
@@ -136,6 +128,7 @@ function Home() {
       if (payOnly && !h.payAtHotel) return false;
       if (beachOnly && !isBeach(h)) return false;
       if (nearby && (h.distanceKm == null || h.distanceKm > NEARBY_KM)) return false;
+      if (availability.data && !availability.data.hotelIds.includes(h.id)) return false;
       return true;
     });
     const byNumber = (get: (h: (typeof views)[number]) => number | null, dir: 1 | -1) => (a: (typeof views)[number], b: (typeof views)[number]) => {
@@ -149,7 +142,7 @@ function Home() {
     else if (sort === 'rating' || sort === 'relevance') list.sort(byNumber((h) => h.rating, -1));
     else if (sort === 'near') list.sort(byNumber((h) => h.distanceKm, 1));
     return list;
-  }, [views, city, province, maxPrice, minRating, maxDistance, payOnly, beachOnly, nearby, sort]);
+  }, [views, city, province, maxPrice, minRating, maxDistance, payOnly, beachOnly, nearby, sort, availability.data]);
 
   const filtersActive = !!(province || maxPrice || minRating || maxDistance || payOnly || beachOnly || nearby || city);
 
@@ -233,7 +226,7 @@ function Home() {
           </select>
           <select aria-label='Nota mínima' className={select} value={minRating} onChange={(e) => setMinRating(Number(e.target.value))}>
             <option value={0}>Nota</option>
-            {RATING_STEPS.map((r) => <option key={r} value={r}>{r}+</option>)}
+            {RATING_STEPS.map((r) => <option key={r} value={r}>{formatRating(r)}+</option>)}
           </select>
           <select aria-label='Distância máxima' className={select} value={maxDistance} disabled={!userPos} title={userPos ? undefined : 'Ative a localização para filtrar por distância'} onChange={(e) => setMaxDistance(Number(e.target.value))}>
             <option value={0}>Distância</option>
@@ -252,6 +245,9 @@ function Home() {
             <p className='text-sm text-muted-foreground' aria-live='polite'>
               <span className='font-semibold text-foreground'>{visible.length} resultado(s)</span>
               {city ? ' em “' + city + '”' : ''}
+              {stay && availability.isPending ? ' · A verificar disponibilidade…' : ''}
+              {stay && availability.data ? ' · Com vaga de ' + formatDatePt(stay.checkIn) + ' a ' + formatDatePt(stay.checkOut) : ''}
+              {stay && availability.isError ? ' · Não foi possível verificar a disponibilidade; a mostrar todos.' : ''}
               {message ? ' · ' + message : ''}
             </p>
             {filtersActive && <button type='button' onClick={resetAll} className='text-sm font-semibold text-primary underline'>Limpar filtros</button>}
