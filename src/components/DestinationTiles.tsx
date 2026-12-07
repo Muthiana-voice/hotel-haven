@@ -30,13 +30,14 @@ export function DestinationTiles({ hotels, active, onPick }: Props) {
 
   return (
     <section aria-labelledby='destinos-titulo'>
-      <div className='flex items-end justify-between gap-3'>
+      <div className='flex flex-wrap items-end justify-between gap-3'>
         <div>
-          <h2 id='destinos-titulo' className='font-display text-xl font-extrabold tracking-tight md:text-2xl'>Para onde quer ir?</h2>
-          <p className='text-sm text-muted-foreground'>Toque num destino para ver só esses hotéis.</p>
+          <p className='text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary'>Inspire-se</p>
+          <h2 id='destinos-titulo' className='mt-1 font-display text-xl font-extrabold tracking-tight md:text-2xl'>Explore destinos em Moçambique</h2>
+          <p className='mt-1 text-sm text-muted-foreground'>Escolha uma cidade e descubra os alojamentos disponíveis.</p>
         </div>
       </div>
-      <div className='-mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 lg:grid-cols-6'>
+      <div className='-mx-4 mt-5 flex snap-x gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 xl:grid-cols-6'>
         {destinations.map((d) => {
           const selected = !!active && normalizeText(active) === normalizeText(d.city);
           return (
@@ -46,7 +47,7 @@ export function DestinationTiles({ hotels, active, onPick }: Props) {
               onClick={() => onPick(d.city)}
               aria-pressed={selected}
               className={cn(
-                'group relative aspect-[3/4] w-36 shrink-0 snap-start overflow-hidden rounded-3xl border text-left shadow-soft transition md:w-auto',
+                'group relative aspect-[5/4] w-56 shrink-0 snap-start overflow-hidden rounded-[1.5rem] border text-left shadow-soft transition md:w-auto',
                 selected ? 'ring-4 ring-primary/60' : 'hover:-translate-y-0.5 hover:shadow-lift',
               )}
             >
@@ -56,7 +57,7 @@ export function DestinationTiles({ hotels, active, onPick }: Props) {
                 <div className='absolute inset-0 bg-secondary' />
               )}
               <div className='absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent' />
-              <div className='absolute inset-x-0 bottom-0 p-3 text-white'>
+              <div className='absolute inset-x-0 bottom-0 p-4 text-white'>
                 <p className='flex items-center gap-1 text-base font-extrabold leading-tight'><MapPin className='size-3.5 shrink-0' />{d.city}</p>
                 <p className='mt-0.5 text-xs font-medium text-white/85'>{d.count} {d.count === 1 ? 'hotel' : 'hotéis'}</p>
                 {d.minPrice != null && <p className='text-xs font-semibold text-white/95'>desde {formatMZN(d.minPrice)}</p>}
