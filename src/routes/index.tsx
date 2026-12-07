@@ -211,32 +211,56 @@ function Home() {
     <main className='pb-28 md:pb-12'>
       <LocationWelcome loaded={loaded} hasCity={search.city !== undefined} onUseLocation={() => void toggleNearby()} />
       {/* Topo: título à esquerda, colagem de fotos reais à direita. A pesquisa "flutua" por baixo. */}
-      <section className='relative overflow-hidden bg-hero px-4 pb-20 pt-8 md:px-6 md:pb-24 md:pt-12'>
-        <div className='mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center'>
-          <div>
-            <span className='inline-flex items-center gap-2 rounded-full bg-card/85 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-primary shadow-soft'>
-              LUV CONECT · Moçambique
+      <section className='relative isolate overflow-hidden bg-hero px-4 pb-20 pt-8 md:px-6 md:pb-24 md:pt-12'>
+        <div aria-hidden='true' className='pointer-events-none absolute -right-24 top-0 size-80 rounded-full bg-primary/10 blur-3xl' />
+        <div aria-hidden='true' className='pointer-events-none absolute -bottom-32 left-1/3 size-96 rounded-full bg-violet/10 blur-3xl' />
+        <div className='relative mx-auto grid max-w-[1440px] gap-7 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12'>
+          <div className='max-w-2xl py-2 sm:py-5'>
+            <span className='inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/85 px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary shadow-soft'>
+              LUV CONECT <span className='h-1 w-1 rounded-full bg-violet' /> Moçambique
             </span>
-            <h1 className='mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-5xl lg:text-6xl'>
-              O hotel certo,<br /><span className='text-primary'>sem complicações.</span>
+            <h1 className='mt-5 max-w-2xl font-display text-[2.55rem] font-extrabold leading-[1.04] tracking-[-0.045em] text-foreground sm:text-5xl lg:text-[3.7rem]'>
+              A sua próxima estadia começa <span className='text-primary'>aqui.</span>
             </h1>
-            <p className='mt-4 max-w-xl text-base text-muted-foreground md:text-lg'>
-              Compare os hotéis, escolha o seu quarto e reserve sem pagar agora. O pagamento é feito no hotel.
+            <p className='mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base'>
+              Encontre hotéis, compare quartos e escolha onde ficar. Pesquise com confiança e faça a reserva directamente na plataforma.
             </p>
-            <ul className='mt-6 flex flex-wrap gap-2.5'>
-              <li className='inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-2 text-sm font-semibold shadow-soft'><Banknote className='size-4 text-primary' />Pague no hotel</li>
-              <li className='inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-2 text-sm font-semibold shadow-soft'><Wallet className='size-4 text-primary' />Preços em MZN</li>
-              <li className='inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-2 text-sm font-semibold shadow-soft'><ShieldCheck className='size-4 text-primary' />Hotéis aprovados</li>
-            </ul>
+            <div className='mt-6 flex flex-wrap gap-2.5'>
+              <span className='inline-flex h-10 items-center gap-2 rounded-full border border-success/15 bg-success-soft px-4 text-xs font-bold text-success-ink'>
+                <Banknote className='size-4' />Pague no hotel
+              </span>
+              <span className='inline-flex h-10 items-center gap-2 rounded-full border bg-card/80 px-4 text-xs font-bold text-foreground shadow-sm'>
+                <Wallet className='size-4 text-primary' />Preços em MZN
+              </span>
+              <span className='inline-flex h-10 items-center gap-2 rounded-full border bg-card/80 px-4 text-xs font-bold text-foreground shadow-sm'>
+                <ShieldCheck className='size-4 text-violet' />Hotéis aprovados
+              </span>
+            </div>
           </div>
 
-          {heroPhotos.length > 0 && (
-            <div className='hidden grid-cols-2 gap-3 lg:grid' aria-hidden='true'>
-              <ImagePlaceholder src={heroPhotos[0]?.image_url} alt='' width={700} eager className='row-span-2 h-full min-h-[22rem] w-full rounded-[2rem] shadow-lift' />
-              {heroPhotos[1] && <ImagePlaceholder src={heroPhotos[1].image_url} alt='' width={500} className='h-44 w-full rounded-[2rem] shadow-lift' />}
-              {heroPhotos[2] && <ImagePlaceholder src={heroPhotos[2].image_url} alt='' width={500} className='h-44 w-full rounded-[2rem] shadow-lift' />}
+          <div className='relative mx-auto grid w-full max-w-2xl grid-cols-[1.12fr_0.88fr] gap-3 lg:max-w-none' aria-label='Fotografias de alojamentos disponíveis'>
+            <div className='relative row-span-2 min-h-[235px] overflow-hidden rounded-[1.75rem] border border-white/70 bg-secondary shadow-lift sm:min-h-[340px] lg:min-h-[440px]'>
+              {heroPhotos[0]?.image_url ? (
+                <ImagePlaceholder src={heroPhotos[0].image_url} alt='Alojamento em destaque em Moçambique' width={900} eager className='absolute inset-0 size-full' />
+              ) : (
+                <div className='absolute inset-0 bg-gradient-to-br from-primary/35 via-secondary to-violet/25' />
+              )}
+              <div className='absolute inset-0 bg-gradient-to-t from-[#111C3B]/75 via-transparent to-transparent' />
+              <div className='absolute inset-x-0 bottom-0 p-4 text-white sm:p-5'>
+                <span className='text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/75'>Descubra Moçambique</span>
+                <p className='mt-1 font-display text-lg font-extrabold sm:text-2xl'>Encontre o seu lugar.</p>
+              </div>
             </div>
-          )}
+            <div className='relative min-h-[110px] overflow-hidden rounded-[1.5rem] border border-white/70 bg-secondary shadow-soft sm:min-h-[160px] lg:min-h-[210px]'>
+              {heroPhotos[1]?.image_url ? <ImagePlaceholder src={heroPhotos[1].image_url} alt='Hotel disponível para reserva' width={560} className='absolute inset-0 size-full' /> : <div className='absolute inset-0 bg-gradient-to-br from-violet/20 to-primary/25' />}
+              <div className='absolute inset-0 bg-gradient-to-t from-[#111C3B]/45 to-transparent' />
+            </div>
+            <div className='relative min-h-[110px] overflow-hidden rounded-[1.5rem] border border-white/70 bg-secondary shadow-soft sm:min-h-[160px] lg:min-h-[210px]'>
+              {heroPhotos[2]?.image_url ? <ImagePlaceholder src={heroPhotos[2].image_url} alt='Quarto de hotel disponível' width={560} className='absolute inset-0 size-full' /> : <div className='absolute inset-0 bg-gradient-to-br from-success/20 to-primary/25' />}
+              <div className='absolute inset-0 bg-gradient-to-t from-[#111C3B]/45 to-transparent' />
+            </div>
+            <span className='absolute -bottom-3 right-3 rounded-full border border-white/70 bg-card px-3.5 py-2 text-[11px] font-extrabold text-primary shadow-lift sm:right-5 sm:text-xs'>Reservas simples · Sem complicações</span>
+          </div>
         </div>
       </section>
 
@@ -244,7 +268,7 @@ function Home() {
         <SearchBar initial={search} />
       </div>
 
-      <div className='mx-auto mt-10 max-w-6xl space-y-10 px-4 md:px-6'>
+      <div className='mx-auto mt-10 max-w-[1440px] space-y-10 px-4 md:px-8'>
         {loaded && <DestinationTiles hotels={views} active={city} onPick={pickCity} />}
 
         <section id='hoteis' className='scroll-mt-20 space-y-5'>
