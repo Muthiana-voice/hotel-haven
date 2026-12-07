@@ -118,3 +118,15 @@ Atualizar sempre que o dono decidir algo novo.
 - A lista coincide com a falha já presente na execução 53, anterior à reestruturação. Não há diagnósticos dos componentes novos de navegação, footer, cards, perfil ou páginas informativas.
 - Lint e testes foram ignorados pela pipeline após a falha de TypeScript. Não declarar esses passos aprovados.
 - A última alteração de breakpoint da navegação superior permite que esta apareça em tablets, no mesmo intervalo em que a barra inferior móvel deixa de ser apresentada.
+
+## Correcção da localização no mapa e pesquisa directa por preço (7 dez 2026)
+- A obtenção da localização passou a pedir uma leitura nova ao dispositivo: alta precisão, sem reutilizar coordenadas em cache (`maximumAge: 0`) e tempo limite de 30 segundos. As mensagens distinguem permissão bloqueada, localização indisponível e tempo excedido.
+- O mapa público tem agora um controlo explícito **“A minha localização”**. Depois da autorização do navegador, centra o mapa na posição recebida e mostra o ponto do utilizador e, quando o dispositivo disponibiliza o valor, o círculo da margem de precisão em metros. A interface avisa quando a margem reportada é fraca ou não está disponível; não inventa precisão.
+- O mapa ganhou escala métrica, maior área útil e melhor resposta a gestos de toque. Foram removidas regras CSS que podiam entregar o arrasto vertical ao navegador e impedir o Leaflet de mover correctamente o mapa.
+- A página inicial usa a mesma leitura GPS e transmite a margem de precisão para a visualização do mapa; a filtragem “Perto de si” e a ordenação por distância mantêm-se.
+- A pesquisa principal passou a incluir **Preço máximo por noite**, com controlos `−` e `+`, passos de 500 MZN, estado inicial “Sem limite” e tecto de 100.000 MZN. O primeiro aumento define 5.000 MZN; os aumentos seguintes são de 500 MZN. O valor viaja no parâmetro `maxPrice` e filtra realmente os hotéis/quartos apresentados.
+- As pesquisas recentes guardam também o limite de preço. O filtro avançado deixou de apresentar intervalos predefinidos; mantém apenas os campos de preço mínimo e máximo.
+- No editor de localização do hotel, foi acrescentado **“Usar GPS deste local”**. A posição é actualizada no formulário, com indicação da precisão comunicada pelo dispositivo, e só é persistida quando o gestor carrega em “Guardar hotel”.
+- Revisão de leitura aos dados actuais de `hotels.latitude` e `hotels.longitude`: há coordenadas arredondadas/ aproximadas nas fichas existentes. Não foram alteradas coordenadas na base de dados; os gestores podem corrigir cada ponto no editor com GPS no próprio estabelecimento ou arrastando o marcador.
+- A posição do utilizador é usada no navegador para mapa/distâncias; não é enviada nem guardada na base de dados. Sem alterações a tabelas, políticas, Storage, Auth ou pagamentos.
+- CI: a execução 113 concluiu instalação e build com sucesso. `tsc --noEmit` continua a reportar apenas um diagnóstico anterior em `src/routes/hotel.$id.tsx(151,54)`, ficheiro protegido e fora do âmbito desta alteração. Lint e testes foram ignorados pela pipeline após essa falha.
