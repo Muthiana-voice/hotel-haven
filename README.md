@@ -1,44 +1,80 @@
-# Hotel Haven
+# LUV CONECT — Hotel Haven
 
-Crie a estrutura inicial de um portal de reserva de hotéis conectado ao meu Supabase. 
+Plataforma de descoberta e reserva de hotéis em Moçambique. A aplicação utiliza TanStack Start, Vite, React e Supabase. Os preços são apresentados em meticais (MZN). O fluxo de pagamento actualmente definido é o pagamento directamente no hotel; pagamentos online ainda não estão implementados.
 
-REGRAS ESTRITAS PARA ECONOMIA E ARQUITETURA:
+## Requisitos
 
-1. NÃO gere imagens com IA. Use apenas placeholders cinzas simples ou ícones do Lucide React onde houver fotos, pois as imagens virão do Supabase Storage depois.
+- Node.js 22 (verificado pelo campo `engines` em `package.json`).
+- Bun, para instalar as dependências de acordo com o `bun.lock`.
 
-2. NÃO crie dados fictícios longos no código. Deixe os componentes prontos para lerem dados do Supabase.
+## Desenvolvimento local
 
-3. NÃO crie painéis administrativos, mapas ou checkout de pagamento nesta etapa. Foque apenas na estrutura pública e no banco de dados.
+1. Clone o repositório e entre na pasta:
 
-TAREFAS DESTA ETAPA:
+   ```sh
+   git clone https://github.com/Muthiana-voice/hotel-haven.git
+   cd hotel-haven
+   ```
 
-1. Banco de Dados (Supabase): Crie as tabelas básicas 'hotels' (id, name, description, city, address, latitude, longitude, rating, image_url, status) e 'rooms' (id, hotel_id, name, description, price_per_night, capacity, amenities, images).
+2. Instale as dependências:
 
-2. Página Inicial (Home): Header limpo com logo e botões "Entrar" e "Cadastrar Hotel". Hero section minimalista com barra de busca funcional (Destino, Check-in, Check-out, Hóspedes) e grid para listar os hotéis vindos do Supabase.
+   ```sh
+   bun install --frozen-lockfile
+   ```
 
-3. Página de Detalhes do Hotel (/hotel/:id): Mostra informações do hotel, espaço reservado para o mapa, e a lista de quartos disponíveis com botão "Selecionar Quarto".
+3. Crie o ficheiro local de ambiente a partir do exemplo e preencha-o com as credenciais do seu projecto Supabase:
 
-4. Comparador de Quartos/Hotéis: Permita que o usuário marque até 3 quartos ou hotéis e abra um modal ou barra inferior comparando preço, capacidade e comodidades lado a lado.
+   ```sh
+   cp .env.example .env.local
+   ```
 
-Use um design moderno, limpo e responsivo com Tailwind CSS e Shadcn UI.
+4. Inicie o servidor de desenvolvimento:
 
-This project was built with [Lovable](https://lovable.dev).
+   ```sh
+   bun run dev
+   ```
 
-## Build with Lovable
+5. Para validar o projecto:
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ca5a6ed5-2477-4991-b663-6e5d40e6e358).
+   ```sh
+   bunx tsc --noEmit
+   bun run lint
+   bun run test
+   bun run build
+   ```
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+O servidor de produção é iniciado com `bun run start` (ou `npm run start`), depois de executar o build.
 
-## Development
+## Variáveis de ambiente
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Defina as seguintes variáveis no ficheiro `.env.local` para desenvolvimento e no painel **Environment** do Render para produção. O ficheiro `.env.example` contém apenas os nomes e exemplos de formato; não coloque credenciais reais no Git.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+| Variável | Finalidade |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL do projecto Supabase disponibilizado ao cliente |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave publicável do Supabase para o cliente |
+| `SUPABASE_URL` | URL do projecto Supabase usado no servidor |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave de serviço, exclusivamente no servidor; manter secreta |
+
+Nunca use a chave `SUPABASE_SERVICE_ROLE_KEY` em código executado no navegador, nem a publique em ficheiros, logs, commits ou documentação.
+
+## Deploy no Render
+
+O repositório inclui `render.yaml`, com um serviço Web Node.js ligado à branch `main`, deploy automático e os comandos de build e arranque. Para configurar:
+
+1. No Render, crie um **Blueprint** e seleccione este repositório.
+2. Reveja o serviço definido em `render.yaml` e confirme a região e o plano antes de aplicar.
+3. Preencha no painel do Render os valores das variáveis de ambiente indicadas acima. Os valores não são guardados no repositório.
+4. O Render executa o build e inicia a aplicação. Os pushes para `main` desencadeiam novos deploys automaticamente.
+
+O comando de arranque usa `node .output/server/index.mjs`, o artefacto de servidor produzido pelo preset Nitro `node-server` configurado em `vite.config.ts`.
+
+## Integração contínua
+
+O workflow `.github/workflows/ci.yml` executa build, verificação TypeScript, lint e testes em cada push para `main` e em pull requests. O build corre antes do typecheck porque actualiza a árvore de rotas gerada.
+
+## Documentação
+
+- [Roteiro e decisões do projecto](docs/ROADMAP.md)
+- [Termos de Utilização — rascunho](docs/legal/termos.md)
+- [Política de Privacidade — rascunho](docs/legal/privacidade.md)
