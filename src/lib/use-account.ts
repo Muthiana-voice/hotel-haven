@@ -2,6 +2,8 @@ import { createContext, createElement, useCallback, useContext, useEffect, useMe
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import type { Role } from '@/lib/auth';
+import { toast } from 'sonner';
+import { ACCOUNT_BLOCKED_MESSAGE, isAccountStatus, type AccountStatus } from '@/lib/account-status';
 import { needsPassword, needsProfileCompletion } from '@/lib/profile';
 
 export type Account = {
@@ -18,6 +20,8 @@ export type Account = {
   needsProfile: boolean;
   /** Conta criada com Google que ainda não tem palavra-passe. */
   needsPassword: boolean;
+  /** Estado da conta: só contas ativas podem usar o site. */
+  status: AccountStatus;
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
@@ -45,7 +49,7 @@ function providersOf(user: User): string[] {
 export async function loadAccount(user: User): Promise<Account> {
   const { data } = await supabase
     .from('profiles')
-    .select('role, full_name, first_name, last_name, phone')
+    .select('role, full_name, first_name, last_name, phone, account_status')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -69,6 +73,7 @@ export async function loadAccount(user: User): Promise<Account> {
     phone,
     needsProfile: needsProfileCompletion({ role, firstName, lastName, phone, ...facts }),
     needsPassword: needsPassword(facts),
+    status: isAccountStatus(data?.account_status) ? data.account_status : 'active',
   };
 }
 
@@ -91,6 +96,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       return;
     }
     const account = await loadAccount(user);
+    if (account.status !== 'active') {
+      // Conta suspensa ou bloqueada pelo administrador: termina a sessão neste navegador.
+      await supabase.auth.signOut();
+      if (active.current) {
+        setState({ loading: false, account: null });
+        toast.error(ACCOUNT_BLOCKED_MESSAGE);
+      }
+      return;
+    }
     if (active.current) setState({ loading: false, account });
   }, []);
 
