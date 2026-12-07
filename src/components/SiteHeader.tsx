@@ -1,42 +1,91 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { UserRound } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { SidebarTrigger } from '@/components/ui/sidebar';
+import { ArrowRight, CalendarCheck, Compass, Map as MapIcon, Scale, ShieldCheck, UserRound } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { useAccount } from '@/lib/use-account';
+import { compareStore, useCompare } from '@/lib/compare';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+
+const navLink = (active: boolean) =>
+  cn(
+    'inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition',
+    active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+  );
 
 export function SiteHeader() {
   const { account } = useAccount();
+  const compare = useCompare();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // Na página inicial o logótipo grande já aparece no corpo da página.
-  const isHome = pathname === '/';
+  const isHotelAdmin = account?.role === 'hotel_admin' || account?.role === 'super_admin';
+  const isSuperAdmin = account?.role === 'super_admin';
+
+  function openCompare() {
+    if (compare.length < 2) {
+      toast('Seleccione pelo menos 2 hotéis ou quartos para comparar.');
+      return;
+    }
+    compareStore.requestOpen();
+  }
 
   return (
-    <header className='sticky top-0 z-30 border-b bg-background/85 backdrop-blur-xl'>
-      <div className='grid h-16 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center gap-2 px-3 md:px-6'>
-        <SidebarTrigger className='md:invisible' aria-label='Abrir menu' />
-        {isHome ? (
-          <span aria-hidden='true' />
-        ) : (
-          <Link to='/' search={{}} title='LUV CONECT — O mundo mais perto de si' className='justify-self-center'>
-            <Logo size={34} />
+    <header className='sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl'>
+      <div className='mx-auto flex h-[70px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8'>
+        <Link to='/' search={{}} aria-label='LUV CONECT — página inicial' className='flex shrink-0 items-center'>
+          <Logo size={36} />
+        </Link>
+
+        <nav aria-label='Navegação principal' className='hidden items-center gap-1 lg:flex'>
+          <Link to='/' search={{}} className={navLink(pathname === '/' || pathname.startsWith('/hotel/'))}>
+            <Compass className='size-4' />Explorar
           </Link>
-        )}
-        {account ? (
-          <Link
-            to='/perfil'
-            aria-label={'O meu perfil — ' + account.name}
-            title={account.name}
-            className='grid size-10 place-items-center justify-self-end rounded-full bg-violet-soft text-sm font-bold text-violet-ink transition hover:opacity-80'
-          >
-            {account.initials}
+          <Link to='/mapa' className={navLink(pathname.startsWith('/mapa'))}>
+            <MapIcon className='size-4' />Mapa
           </Link>
-        ) : (
-          <Button asChild variant='ghost' size='icon' className='justify-self-end rounded-full' aria-label='Entrar / Conta'>
-            <Link to='/auth'><UserRound /></Link>
-          </Button>
-        )}
+          <button type='button' onClick={openCompare} className={navLink(false)}>
+            <Scale className='size-4' />Comparar
+            {compare.length > 0 && <span className='grid min-w-5 place-items-center rounded-full bg-violet px-1.5 text-[10px] font-extrabold leading-5 text-violet-foreground'>{compare.length}</span>}
+          </button>
+          {account && (
+            <Link to='/reservas' className={navLink(pathname.startsWith('/reservas'))}>
+              <CalendarCheck className='size-4' />Reservas
+            </Link>
+          )}
+        </nav>
+
+        <div className='flex shrink-0 items-center gap-2'>
+          {isHotelAdmin && (
+            <Link
+              to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'}
+              className='hidden h-10 items-center gap-2 rounded-full border border-violet/20 bg-violet-soft px-3.5 text-xs font-bold text-violet-ink transition hover:border-violet/40 sm:inline-flex'
+            >
+              {isSuperAdmin ? <ShieldCheck className='size-4' /> : <Compass className='size-4' />}
+              <span className='hidden xl:inline'>{isSuperAdmin ? 'Administração' : 'Painel do hotel'}</span>
+              <span className='xl:hidden'>Painel</span>
+            </Link>
+          )}
+          {account ? (
+            <Link
+              to='/perfil'
+              aria-label={'O meu perfil — ' + account.name}
+              title={account.name}
+              className='inline-flex h-10 items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3 text-sm font-bold text-foreground shadow-sm transition hover:border-primary/30 hover:shadow-soft'
+            >
+              <span className='grid size-8 place-items-center rounded-full bg-primary text-xs font-extrabold text-primary-foreground'>{account.initials}</span>
+              <span className='hidden max-w-28 truncate sm:inline'>{account.name.split(' ')[0]}</span>
+            </Link>
+          ) : (
+            <Link
+              to='/auth'
+              className='inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90'
+            >
+              <UserRound className='size-4' />
+              <span className='hidden sm:inline'>Entrar</span>
+              <ArrowRight className='hidden size-3.5 sm:inline' />
+            </Link>
+          )}
+        </div>
       </div>
+      <div className='h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent' />
     </header>
   );
 }
