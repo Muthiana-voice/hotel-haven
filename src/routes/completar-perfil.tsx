@@ -15,7 +15,7 @@ export const Route = createFileRoute('/completar-perfil')({
   component: CompleteProfilePage,
 });
 
-const input = 'mt-1.5 h-11 w-full rounded-xl border bg-muted/60 px-3 text-[15px] outline-none transition focus:border-primary focus:bg-card focus:ring-2 focus:ring-ring/30';
+const input = 'mt-1.5 h-12 w-full rounded-2xl border border-input bg-background px-4 text-[15px] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
 
 function CompleteProfilePage() {
   const { next } = Route.useSearch();
@@ -89,8 +89,16 @@ function CompleteProfilePage() {
   }
 
   return (
-    <main className='mx-auto max-w-md px-4 py-8'>
-      <h1 className='font-display text-3xl font-extrabold tracking-tight'>Complete o seu perfil</h1>
+    <main className='mx-auto w-full max-w-3xl px-4 py-8 pb-28 sm:py-12 md:pb-14'>
+      <section className='relative isolate overflow-hidden rounded-[2rem] border bg-hero p-6 shadow-soft sm:p-9'>
+        <div aria-hidden='true' className='pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-primary/10 blur-3xl' />
+        <div className='relative'>
+          <p className='text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary'>A sua conta LUV CONECT</p>
+          <h1 className='mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl'>Complete o seu perfil</h1>
+          <p className='mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground'>Só precisamos de alguns dados para facilitar a confirmação das suas reservas.</p>
+        </div>
+      </section>
+      <section className='mt-5 rounded-[2rem] border bg-card p-5 shadow-soft sm:p-8'>
       {loading ? (
         <p className='mt-6 text-muted-foreground'>A carregar…</p>
       ) : !account ? (
@@ -99,7 +107,7 @@ function CompleteProfilePage() {
           <Button asChild className='rounded-full'><Link to='/auth'>Entrar ou criar conta</Link></Button>
         </div>
       ) : (
-        <form onSubmit={submit} className='mt-4 space-y-4'>
+        <form onSubmit={submit} className='space-y-5'>
           <p className='text-sm text-muted-foreground'>
             Precisamos do seu nome e do seu WhatsApp para que o hotel possa confirmar a reserva.
             {account.needsPassword && ' Como entrou com o Google, crie também uma palavra-passe para poder entrar com o e-mail.'}
@@ -135,6 +143,7 @@ function CompleteProfilePage() {
           </Button>
         </form>
       )}
+      </section>
     </main>
   );
 }
