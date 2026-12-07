@@ -14,13 +14,17 @@ export function InfoPage({ eyebrow, title, intro, updated, sections }: {
   sections: InfoSection[];
 }) {
   return (
-    <main className='mx-auto w-full max-w-4xl px-4 py-8 md:px-6 md:py-14'>
+    <main className='mx-auto w-full max-w-5xl space-y-5 px-4 py-8 pb-28 sm:px-6 md:py-12 md:pb-12'>
+      <header className='relative isolate overflow-hidden rounded-[2rem] border bg-hero p-6 shadow-soft sm:p-10'>
+        <div aria-hidden='true' className='pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-primary/10 blur-3xl' />
+        <div className='relative'>
+          <p className='text-[11px] font-extrabold uppercase tracking-[0.18em] text-primary'>{eyebrow}</p>
+          <h1 className='mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl'>{title}</h1>
+          <p className='mt-4 max-w-2xl text-base leading-7 text-muted-foreground'>{intro}</p>
+          <p className='mt-4 text-xs font-semibold text-muted-foreground'>Última actualização: {updated}</p>
+        </div>
+      </header>
       <div className='rounded-[2rem] border bg-card p-6 shadow-soft sm:p-10'>
-        <p className='text-xs font-extrabold uppercase tracking-[0.18em] text-primary'>{eyebrow}</p>
-        <h1 className='mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl'>{title}</h1>
-        <p className='mt-4 max-w-2xl text-base leading-7 text-muted-foreground'>{intro}</p>
-        <p className='mt-4 text-xs font-semibold text-muted-foreground'>Última actualização: {updated}</p>
-        <div className='my-8 h-px bg-border' />
         <div className='space-y-8'>
           {sections.map((section, index) => (
             <section key={section.title} className='space-y-3'>
@@ -34,7 +38,7 @@ export function InfoPage({ eyebrow, title, intro, updated, sections }: {
             </section>
           ))}
         </div>
-        <div className='mt-10 rounded-2xl bg-secondary/70 p-5'>
+        <div className='mt-10 rounded-[1.5rem] border bg-muted/30 p-5 sm:p-6'>
           <p className='text-sm font-semibold'>Precisa de esclarecimentos?</p>
           <p className='mt-1 text-sm text-muted-foreground'>Consulte a página de ajuda ou regresse à pesquisa de hotéis.</p>
           <div className='mt-4 flex flex-wrap gap-3'>
