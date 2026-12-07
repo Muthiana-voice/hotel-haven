@@ -222,14 +222,14 @@ function HotelAdminPage() {
       description="Actualize os dados da unidade, gira quartos e fotografias e acompanhe as reservas num único espaço."
     />
     {role==="super_admin" && <div className="rounded-xl border bg-muted/40 p-3 text-sm">Está a aceder como administrador geral. Pode seleccionar qualquer hotel para prestar assistência.</div>}
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="flex flex-wrap items-end gap-3 rounded-3xl border bg-card p-4 shadow-soft sm:p-5">
     {hotels.length>0 && <label className="block min-w-0 max-w-xl flex-1 text-sm font-medium">Hotel a gerir
       <select value={hotelId} onChange={async e=>{const id=e.target.value;setHotelId(id);setMainPhoto(null);resetRoomForm();const h=hotels.find(x=>x.id===id);if(h)fillHotel(h);await loadHotelData(id);}} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3">
         {hotels.map(h=><option key={h.id} value={h.id}>{h.name} · {h.city}</option>)}
       </select>
     </label>}
-    {hotelId && <Button asChild variant="outline"><Link to="/hotel/$id" params={{id:hotelId}} search={{}}><Eye className="mr-2 size-4"/>Pré-visualizar</Link></Button>}
-    {hotelId && <Button type="button" variant="outline" onClick={startNewHotel}><Plus className="mr-2 size-4"/>Novo hotel</Button>}
+    {hotelId && <Button asChild variant="outline" className="rounded-full"><Link to="/hotel/$id" params={{id:hotelId}} search={{}}><Eye className="mr-2 size-4"/>Pré-visualizar</Link></Button>}
+    {hotelId && <Button type="button" variant="outline" className="rounded-full" onClick={startNewHotel}><Plus className="mr-2 size-4"/>Novo hotel</Button>}
     </div>
     <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -237,11 +237,11 @@ function HotelAdminPage() {
         {selectedHotel && <span className="rounded-full border bg-muted/50 px-3 py-1 text-xs font-semibold text-muted-foreground">{selectedHotel.approved?"Aprovado":"Pendente"} · {selectedHotel.paused?"Pausado":"Publicado"}</span>}
       </div>
       <form onSubmit={saveHotel} className="grid gap-4 md:grid-cols-2">
-        <label className="text-sm font-medium">Nome do hotel<input required value={name} onChange={e=>setName(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        <label className="text-sm font-medium">Província<input value={province} onChange={e=>setProvince(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        <label className="text-sm font-medium">Cidade / Distrito<input required value={city} onChange={e=>setCity(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        <label className="text-sm font-medium">Endereço<input value={address} onChange={e=>setAddress(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        <label className="text-sm font-medium md:col-span-2">Descrição<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border bg-background p-3"/></label>
+        <label className="text-sm font-medium">Nome do hotel<input required value={name} onChange={e=>setName(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium">Província<input value={province} onChange={e=>setProvince(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium">Cidade / Distrito<input required value={city} onChange={e=>setCity(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium">Endereço<input value={address} onChange={e=>setAddress(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium md:col-span-2">Descrição<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} className="mt-1 w-full rounded-2xl border bg-background p-3"/></label>
         <div className="space-y-3 rounded-2xl border bg-muted/20 p-4 md:col-span-2">
           <div>
             <p className="text-sm font-bold">Fotografia principal do hotel</p>
@@ -275,7 +275,7 @@ function HotelAdminPage() {
         <div className="space-y-3 md:col-span-2"><h3 className="font-medium">Localização exacta no mapa</h3><p className="text-xs text-muted-foreground">Clique no mapa ou arraste o marcador para definir as coordenadas do hotel.</p>
           <LocationPickerMap latitude={Number(lat)||-25.9692} longitude={Number(lng)||32.5732} onChange={(a,b)=>{setLat(a.toFixed(7));setLng(b.toFixed(7));}}/>
         </div>
-        <label className="text-sm font-medium">Latitude<input type="number" step="any" required value={lat} onChange={e=>setLat(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
+        <label className="text-sm font-medium">Latitude<input type="number" step="any" required value={lat} onChange={e=>setLat(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
         <label className="text-sm font-medium">Longitude<input type="number" step="any" required value={lng} onChange={e=>setLng(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
         <label className="flex cursor-pointer items-center gap-3 rounded-2xl border bg-muted/20 p-4 text-sm md:col-span-2">
           <input type="checkbox" checked={payAtHotel} onChange={e=>setPayAtHotel(e.target.checked)} className="size-4 accent-primary"/>
@@ -291,18 +291,18 @@ function HotelAdminPage() {
           {room.images?.[0] ? <img src={room.images[0]} alt="" className="size-16 shrink-0 rounded-xl border object-cover"/> : <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><ImageIcon className="size-6"/></span>}
           <div className="min-w-0"><h3 className="truncate font-bold">{room.name}</h3><p className="text-sm text-muted-foreground">{formatMZN(Number(room.price_per_night))}/noite · {room.capacity} pessoa(s)</p><p className="truncate text-xs text-muted-foreground">{room.amenities?.join(", ")}</p><p className="mt-1 text-[11px] text-muted-foreground">{room.images?.length ?? 0} fotografia(s)</p></div>
         </div>
-        <div className="flex gap-2"><Button size="sm" variant="outline" onClick={()=>{setRoomId(room.id);setRoomName(room.name);setPrice(String(room.price_per_night));setCapacity(String(room.capacity));setAmenities(room.amenities?.join(", ")??"");setRoomDescription(room.description??"");setRoomImages(room.images ?? []);setRemovedImages([]);setRoomPhotos(null);}}>Editar</Button><Button size="icon" variant="destructive" onClick={()=>void deleteRoom(room.id)} aria-label="Eliminar quarto"><Trash2 className="size-4"/></Button></div>
+        <div className="flex gap-2"><Button size="sm" variant="outline" className="rounded-full" onClick={()=>{setRoomId(room.id);setRoomName(room.name);setPrice(String(room.price_per_night));setCapacity(String(room.capacity));setAmenities(room.amenities?.join(", ")??"");setRoomDescription(room.description??"");setRoomImages(room.images ?? []);setRemovedImages([]);setRoomPhotos(null);}}>Editar</Button><Button size="icon" variant="destructive" className="rounded-full" onClick={()=>void deleteRoom(room.id)} aria-label="Eliminar quarto"><Trash2 className="size-4"/></Button></div>
       </article>)}</div>
       <form onSubmit={saveRoom} className="mt-6 grid gap-4 rounded-2xl border-t bg-muted/10 pt-6 md:grid-cols-2">
         <h3 className="font-semibold md:col-span-2">{roomId?"Editar quarto":"Adicionar quarto"}</h3>
-        <label className="text-sm font-medium">Nome<input required value={roomName} onChange={e=>setRoomName(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        <label className="text-sm font-medium">Preço por noite (MZN)<input type="number" min="0" step="0.01" required value={price} onChange={e=>setPrice(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        <label className="text-sm font-medium">Capacidade<input type="number" min="1" step="1" required value={capacity} onChange={e=>setCapacity(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        <label className="text-sm font-medium">Comodidades (separadas por vírgulas)<input value={amenities} onChange={e=>setAmenities(e.target.value)} placeholder="Wi-Fi, Ar condicionado, TV" className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        <label className="text-sm font-medium md:col-span-2">Descrição<textarea value={roomDescription} onChange={e=>setRoomDescription(e.target.value)} rows={2} className="mt-1 w-full rounded-lg border bg-background p-3"/></label>
+        <label className="text-sm font-medium">Nome<input required value={roomName} onChange={e=>setRoomName(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium">Preço por noite (MZN)<input type="number" min="0" step="0.01" required value={price} onChange={e=>setPrice(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium">Capacidade<input type="number" min="1" step="1" required value={capacity} onChange={e=>setCapacity(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium">Comodidades (separadas por vírgulas)<input value={amenities} onChange={e=>setAmenities(e.target.value)} placeholder="Wi-Fi, Ar condicionado, TV" className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium md:col-span-2">Descrição<textarea value={roomDescription} onChange={e=>setRoomDescription(e.target.value)} rows={2} className="mt-1 w-full rounded-2xl border bg-background p-3"/></label>
         {roomImages.length>0 && <div className="md:col-span-2"><p className="text-sm font-medium">Fotos actuais</p><div className="mt-2 flex flex-wrap gap-3">{roomImages.map(url=><div key={url} className="relative"><img src={url} alt="Foto do quarto" loading="lazy" className="h-20 w-28 rounded-lg border object-cover"/><button type="button" aria-label="Remover foto" onClick={()=>{setRoomImages(list=>list.filter(x=>x!==url));setRemovedImages(list=>[...list,url]);}} className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-destructive text-destructive-foreground shadow"><X className="size-3.5"/></button></div>)}</div><p className="mt-1 text-xs text-muted-foreground">As fotos removidas só são apagadas quando guardar o quarto.</p></div>}
         <label className="text-sm font-medium md:col-span-2">Adicionar fotos (JPEG, PNG ou WebP, até 8 MB cada)<input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e=>setRoomPhotos(e.target.files)} className="mt-1 block w-full text-sm"/></label>
-        <div className="flex flex-wrap gap-2 md:col-span-2"><Button type="submit" disabled={busy||!hotelId}><Plus className="mr-2 size-4"/>Guardar quarto</Button>{roomId&&<Button type="button" variant="outline" onClick={resetRoomForm}>Cancelar edição</Button>}</div>
+        <div className="flex flex-wrap gap-2 md:col-span-2"><Button type="submit" disabled={busy||!hotelId} className="rounded-full"><Plus className="mr-2 size-4"/>Guardar quarto</Button>{roomId&&<Button type="button" variant="outline" className="rounded-full" onClick={resetRoomForm}>Cancelar edição</Button>}</div>
       </form>
     </section>
     {hotelId && <HotelBookingsPanel bookings={bookings} onChanged={()=>loadHotelData(hotelId)}/>}
