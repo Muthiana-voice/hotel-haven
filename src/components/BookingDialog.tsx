@@ -94,7 +94,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
   // Datas já ocupadas deste quarto (só datas): avisa antes de enviar e evita um erro do servidor.
   const busyQuery = useQuery({
     ...unavailableRangesQuery(room?.id ?? ''),
-    enabled: open && !!room,
+    enabled: open && !!room && !!account && !account.needsProfile,
     staleTime: 0,
     refetchOnMount: 'always',
   });
