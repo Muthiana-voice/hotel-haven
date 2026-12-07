@@ -14,21 +14,28 @@ export const Route = createFileRoute('/perfil')({
   component: ProfilePage,
 });
 
-const input = 'mt-1.5 h-11 w-full rounded-xl border bg-muted/60 px-3 text-[15px] outline-none transition focus:border-primary focus:bg-card focus:ring-2 focus:ring-ring/30';
+const input = 'mt-1.5 h-12 w-full rounded-2xl border border-input bg-background px-4 text-[15px] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
 
 function ProfilePage() {
   const { loading, account, refresh } = useAccount();
   const signOut = useSignOut();
 
   return (
-    <main className='mx-auto max-w-md px-4 py-8'>
-      <h1 className='font-display text-3xl font-extrabold tracking-tight'>O meu perfil</h1>
+    <main className='mx-auto w-full max-w-3xl px-4 py-8 pb-28 sm:px-6 sm:py-12 md:pb-14'>
+      <header className='relative isolate overflow-hidden rounded-[2rem] border bg-hero p-6 shadow-soft sm:p-9'>
+        <div aria-hidden='true' className='pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-primary/10 blur-3xl' />
+        <div className='relative'>
+          <p className='text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary'>A sua conta LUV CONECT</p>
+          <h1 className='mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl'>O meu perfil</h1>
+          <p className='mt-2 text-sm text-muted-foreground'>Gira os seus dados pessoais, contactos e segurança da conta.</p>
+        </div>
+      </header>
       {loading ? (
         <p className='mt-6 text-muted-foreground'>A carregar…</p>
       ) : account ? (
-        <div className='mt-6 space-y-6'>
+        <div className='mt-5 space-y-5'>
           <div className='flex flex-col items-center gap-3 text-center'>
-            <span className='grid size-24 place-items-center rounded-full bg-violet-soft text-3xl font-extrabold text-violet-ink'>{account.initials}</span>
+            <span className='grid size-20 place-items-center rounded-[1.6rem] border-4 border-card bg-primary text-2xl font-extrabold text-primary-foreground shadow-lift'>{account.initials}</span>
             <div>
               <p className='text-lg font-bold'>{account.name}</p>
               {account.email && <p className='text-sm text-muted-foreground'>{account.email}</p>}
@@ -36,7 +43,7 @@ function ProfilePage() {
             </div>
           </div>
           {account.needsProfile && (
-            <p className='rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground'>
+            <p className='rounded-2xl border border-primary/10 bg-primary/5 p-4 text-sm text-foreground'>
               Falta completar o perfil para poder reservar.{' '}
               <Link to='/completar-perfil' search={{}} className='font-semibold underline'>Completar agora</Link>
             </p>
@@ -98,7 +105,7 @@ function PersonalDataForm({ account, onSaved }: { account: Account; onSaved: () 
   }
 
   return (
-    <form onSubmit={submit} className='space-y-4 rounded-3xl border bg-card p-4'>
+    <form onSubmit={submit} className='space-y-4 rounded-[1.6rem] border bg-card p-5 shadow-soft sm:p-6'>
       <h2 className='font-display text-lg font-extrabold'>Dados pessoais</h2>
       <div className='grid grid-cols-2 gap-3'>
         <label className='block text-sm font-medium'>Nome
