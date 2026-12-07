@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { CalendarDays, Loader2 } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -27,9 +29,33 @@ function localToday(): string {
   return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
+function parseLocalDate(value: string): Date | undefined {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return undefined;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return undefined;
+  return date;
+}
+
+function toISODate(date: Date): string {
+  const year = String(date.getFullYear()).padStart(4, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return year + '-' + month + '-' + day;
+}
+
+function displayDate(value: string): string {
+  const date = parseLocalDate(value);
+  return date ? date.toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Escolher data';
+}
+
 function nightsBetween(checkin: string, checkout: string): number {
-  if (!checkin || !checkout) return 0;
-  return Math.round((Date.parse(checkout) - Date.parse(checkin)) / 86400000);
+  const start = parseLocalDate(checkin);
+  const end = parseLocalDate(checkout);
+  if (!start || !end) return 0;
+  const startUtc = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+  const endUtc = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+  return Math.round((endUtc - startUtc) / 86400000);
 }
 
 // Traduz mensagens técnicas do servidor para algo que o hóspede entende.
@@ -51,6 +77,8 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
+  const [checkinCalendarOpen, setCheckinCalendarOpen] = useState(false);
+  const [checkoutCalendarOpen, setCheckoutCalendarOpen] = useState(false);
 
   // Cada vez que o diálogo abre, recomeça com as datas da pesquisa e os dados da conta.
   useEffect(() => {
@@ -68,14 +96,20 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
   const busyRanges = busyQuery.data ?? [];
   const conflict = firstConflict(busyRanges, checkin, checkout);
 
+  const todayDate = parseLocalDate(localToday()) ?? new Date();
+  const checkinDate = parseLocalDate(checkin);
+  const checkoutMin = checkinDate
+    ? new Date(checkinDate.getFullYear(), checkinDate.getMonth(), checkinDate.getDate() + 1)
+    : todayDate;
   const nights = nightsBetween(checkin, checkout);
   const total = room && nights > 0 ? nights * Number(room.price_per_night) : 0;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!room) return;
+    if (!parseLocalDate(checkin) || !parseLocalDate(checkout)) { toast.error('Seleccione datas válidas para a entrada e a saída.'); return; }
     if (checkin < localToday()) { toast.error('A data de entrada não pode ser no passado.'); return; }
-    if (nights < 1) { toast.error('A saída tem de ser depois da entrada.'); return; }
+    if (nights < 1) { toast.error('A saída tem de ser pelo menos um dia depois da entrada.'); return; }
     if (conflict) { toast.error('Este quarto já está reservado entre ' + formatDatePt(conflict.check_in) + ' e ' + formatDatePt(conflict.check_out) + '.'); return; }
     if (guests < 1 || guests > room.capacity) { toast.error('Este quarto aceita até ' + room.capacity + ' hóspedes.'); return; }
     setBusy(true);
@@ -130,12 +164,70 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
         ) : (
           <form onSubmit={submit} className='space-y-4'>
             <div className='grid grid-cols-2 gap-3'>
-              <label className='block text-sm font-medium'>Entrada
-                <input type='date' required min={localToday()} value={checkin} onChange={(e) => setCheckin(e.target.value)} className={input} />
-              </label>
-              <label className='block text-sm font-medium'>Saída
-                <input type='date' required min={checkin || localToday()} value={checkout} onChange={(e) => setCheckout(e.target.value)} className={input} />
-              </label>
+              <div className='space-y-1.5'>
+                <span className='block text-sm font-medium'>Entrada</span>
+                <Popover open={checkinCalendarOpen} onOpenChange={setCheckinCalendarOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      aria-label={'Data de entrada: ' + displayDate(checkin)}
+                      className='h-11 w-full justify-start rounded-xl border bg-muted/60 px-3 text-left font-normal hover:bg-muted'
+                    >
+                      <CalendarDays className='mr-2 size-4 text-muted-foreground' />
+                      <span className={checkin ? 'text-foreground' : 'text-muted-foreground'}>{displayDate(checkin)}</span>
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent align='start' className='w-auto p-2'>
+                    <Calendar
+                      mode='single'
+                      selected={checkinDate}
+                      onSelect={(date) => {
+                        if (!date) return;
+                        const next = toISODate(date);
+                        setCheckin(next);
+                        if (checkout && checkout <= next) setCheckout('');
+                        setCheckinCalendarOpen(false);
+                      }}
+                      disabled={{ before: todayDate }}
+                      captionLayout='dropdown'
+                      startMonth={todayDate}
+                      endMonth={new Date(todayDate.getFullYear() + 5, 11, 1)}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className='space-y-1.5'>
+                <span className='block text-sm font-medium'>Saída</span>
+                <Popover open={checkoutCalendarOpen} onOpenChange={setCheckoutCalendarOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      aria-label={'Data de saída: ' + displayDate(checkout)}
+                      className='h-11 w-full justify-start rounded-xl border bg-muted/60 px-3 text-left font-normal hover:bg-muted'
+                    >
+                      <CalendarDays className='mr-2 size-4 text-muted-foreground' />
+                      <span className={checkout ? 'text-foreground' : 'text-muted-foreground'}>{displayDate(checkout)}</span>
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent align='start' className='w-auto p-2'>
+                    <Calendar
+                      mode='single'
+                      selected={parseLocalDate(checkout)}
+                      onSelect={(date) => {
+                        if (!date) return;
+                        setCheckout(toISODate(date));
+                        setCheckoutCalendarOpen(false);
+                      }}
+                      disabled={{ before: checkoutMin }}
+                      captionLayout='dropdown'
+                      startMonth={checkinDate ?? todayDate}
+                      endMonth={new Date(Math.max(todayDate.getFullYear(), checkinDate?.getFullYear() ?? todayDate.getFullYear()) + 5, 11, 1)}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
             </div>
             {conflict && (
               <p role='alert' className='rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
