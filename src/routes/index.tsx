@@ -201,6 +201,11 @@ function Home() {
       const pos = current.position;
       setUserPos(pos);
       setUserAccuracy(current.accuracy);
+      if (!current.accuracy) {
+        toast.warning('Localização encontrada, mas o dispositivo não indicou a margem de precisão.');
+      } else if (current.accuracy > 300) {
+        toast.warning('A precisão indicada é de ±' + Math.round(current.accuracy) + ' m. Active o GPS para melhorar a leitura.');
+      }
       setCity(undefined);
       cityTouched.current = true;
       patch({ nearby: true });
