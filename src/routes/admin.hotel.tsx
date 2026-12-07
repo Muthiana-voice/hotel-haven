@@ -228,7 +228,7 @@ function HotelAdminPage() {
       showGeneral={role==="super_admin"}
       eyebrow="LUV CONECT · Área reservada"
       title="Painel do Hotel"
-      description="Actualize os dados da unidade, gira quartos e fotografias e acompanhe as reservas num único espaço."
+      description="Actualize os dados da unidade, gere quartos e fotografias e acompanhe as reservas num único espaço."
     />
     <AdminSectionNav items={[
       { id: "overview", label: "Unidade seleccionada" },
