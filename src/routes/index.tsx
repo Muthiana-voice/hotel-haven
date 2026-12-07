@@ -15,7 +15,7 @@ import { LocationWelcome } from '@/components/LocationWelcome';
 import { RouteError, friendlyErrorMessage } from '@/components/RouteError';
 import { hotelsQuery } from '@/lib/hotels';
 import { availableRoomsQuery, formatDatePt, validStay } from '@/lib/availability';
-import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, hasAmenity, isBeach, matchesPriceRange, normalizeText, toHotelView } from '@/lib/hotel-utils';
+import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, getAvailableRoomPrices, hasAmenity, isBeach, matchesPriceRange, normalizeText, toHotelView } from '@/lib/hotel-utils';
 import { formatMZN } from '@/lib/format';
 import { useFavorites } from '@/lib/favorites';
 import { getCurrentPosition } from '@/lib/route';
@@ -126,7 +126,17 @@ function Home() {
   }, [userPos, views, data]);
 
   const visible = useMemo(() => {
-    const list = views.filter((h) => {
+    // Com datas seleccionadas, preço e filtro usam os mesmos quartos que a consulta confirmou livres.
+    const list = views.map((hotel) => {
+      const prices = availability.data
+        ? getAvailableRoomPrices(hotel.roomPrices, availability.data.roomIds)
+        : hotel.prices;
+      return {
+        ...hotel,
+        prices,
+        minPrice: prices.length > 0 ? prices[0] : null,
+      };
+    }).filter((h) => {
       if (city && !normalizeText(h.city + ' ' + (h.province ?? '')).includes(normalizeText(city))) return false;
       if (filters.province && h.province !== filters.province) return false;
       if (!matchesPriceRange(h.prices, filters.minPrice, filters.maxPrice)) return false;
