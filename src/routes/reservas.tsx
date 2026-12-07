@@ -61,42 +61,49 @@ function ReservationsPage() {
   }
 
   return (
-    <main className='mx-auto max-w-2xl px-4 py-8'>
-      <h1 className='font-display text-3xl font-extrabold tracking-tight'>Minhas reservas</h1>
+    <main className='mx-auto w-full max-w-5xl px-4 py-8 pb-28 sm:px-6 sm:py-12 md:pb-14'>
+      <header className='relative isolate overflow-hidden rounded-[2rem] border bg-hero p-6 shadow-soft sm:p-9'>
+        <div aria-hidden='true' className='pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-primary/10 blur-3xl' />
+        <div className='relative'>
+          <p className='text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary'>A sua viagem, sempre consigo</p>
+          <h1 className='mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl'>Minhas reservas</h1>
+          <p className='mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground'>Consulte os detalhes, acompanhe confirmações e gira os seus pedidos de alojamento.</p>
+        </div>
+      </header>
 
       {loading ? (
         <p className='mt-6 text-muted-foreground'>A carregar…</p>
       ) : !account ? (
-        <div className='mt-6 grid place-items-center gap-3 rounded-3xl border border-dashed bg-card px-6 py-16 text-center'>
+        <div className='mt-5 grid place-items-center gap-3 rounded-[1.75rem] border border-dashed bg-card px-6 py-16 text-center shadow-soft'>
           <CalendarCheck className='size-10 text-primary' />
           <p className='font-semibold'>Entre para acompanhar as suas reservas</p>
           <p className='text-sm text-muted-foreground'>Com a conta guarda os códigos de reserva e os recibos num só lugar.</p>
           <Button asChild className='mt-2 rounded-full'><Link to='/auth'>Entrar ou criar conta</Link></Button>
         </div>
       ) : isPending ? (
-        <div role='status' className='mt-6 space-y-3'>
+        <div role='status' className='mt-5 space-y-3'>
           {[0, 1, 2].map((i) => <div key={i} className='h-28 animate-pulse rounded-2xl border bg-muted/50' />)}
           <span className='sr-only'>A carregar reservas…</span>
         </div>
       ) : isError ? (
-        <div role='alert' className='mt-6 grid place-items-center gap-3 rounded-3xl border border-dashed px-6 py-14 text-center'>
+        <div role='alert' className='mt-5 grid place-items-center gap-3 rounded-[1.75rem] border border-dashed bg-card px-6 py-14 text-center shadow-soft'>
           <p className='text-muted-foreground'>Não foi possível carregar as suas reservas.</p>
           <Button className='rounded-full' onClick={() => void refetch()}>Tentar novamente</Button>
         </div>
       ) : bookings.length === 0 ? (
-        <div className='mt-6 grid place-items-center gap-3 rounded-3xl border border-dashed bg-card px-6 py-16 text-center'>
+        <div className='mt-5 grid place-items-center gap-3 rounded-[1.75rem] border border-dashed bg-card px-6 py-16 text-center shadow-soft'>
           <CalendarCheck className='size-10 text-primary' />
           <p className='font-semibold'>Ainda não tem reservas</p>
           <p className='text-sm text-muted-foreground'>As suas reservas e códigos vão aparecer aqui.</p>
           <Button asChild className='mt-2 rounded-full'><Link to='/' search={{}}>Explorar hotéis</Link></Button>
         </div>
       ) : (
-        <ul className='mt-6 space-y-3'>
+        <ul className='mt-5 space-y-3'>
           {bookings.map((b) => {
             const status = STATUS[b.status as BookingStatus] ?? STATUS.pending;
             const canCancel = b.status === 'pending' || b.status === 'confirmed';
             return (
-              <li key={b.id} className='rounded-2xl border bg-card p-4 shadow-soft'>
+              <li key={b.id} className='rounded-[1.5rem] border bg-card p-4 shadow-soft sm:p-5'>
                 <div className='flex flex-wrap items-start justify-between gap-2'>
                   <div className='min-w-0'>
                     <p className='truncate font-bold'>{b.hotels?.name ?? 'Hotel'}</p>
