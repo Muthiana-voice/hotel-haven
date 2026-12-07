@@ -81,7 +81,10 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
           <div className='flex items-center gap-1.5'>
             <Popover open={checkinOpen} onOpenChange={setCheckinOpen}>
               <PopoverTrigger asChild>
-                <button type='button' aria-label={'Entrada: ' + displayDate(v.checkin)} className={input + ' min-w-0 text-left'}>{displayDate(v.checkin)}</button>
+                <button type='button' aria-label={'Entrada: ' + displayDate(v.checkin)} className='inline-flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-transparent px-2 py-2 text-left transition hover:border-border hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+                  <CalendarDays className='size-4 shrink-0 text-muted-foreground' />
+                  <span className='min-w-0'><span className='block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'>Entrada</span><span className='block truncate text-xs font-bold sm:text-sm'>{displayDate(v.checkin)}</span></span>
+                </button>
               </PopoverTrigger>
               <PopoverContent align='start' className='w-auto p-2'>
                 <Calendar mode='single' selected={checkinDate} onSelect={(date) => {
@@ -95,7 +98,10 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
             <span className='shrink-0 text-muted-foreground'>–</span>
             <Popover open={checkoutOpen} onOpenChange={setCheckoutOpen}>
               <PopoverTrigger asChild>
-                <button type='button' aria-label={'Saída: ' + displayDate(v.checkout)} className={input + ' min-w-0 text-left'}>{displayDate(v.checkout)}</button>
+                <button type='button' aria-label={'Saída: ' + displayDate(v.checkout)} className='inline-flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-transparent px-2 py-2 text-left transition hover:border-border hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+                  <CalendarDays className='size-4 shrink-0 text-muted-foreground' />
+                  <span className='min-w-0'><span className='block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'>Saída</span><span className='block truncate text-xs font-bold sm:text-sm'>{displayDate(v.checkout)}</span></span>
+                </button>
               </PopoverTrigger>
               <PopoverContent align='end' className='w-auto p-2'>
                 <Calendar mode='single' selected={checkoutDate} onSelect={(date) => {
