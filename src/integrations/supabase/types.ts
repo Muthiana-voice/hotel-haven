@@ -138,6 +138,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_status: string
           created_at: string | null
           email: string | null
           first_name: string | null
@@ -149,6 +150,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          account_status?: string
           created_at?: string | null
           email?: string | null
           first_name?: string | null
@@ -159,6 +161,7 @@ export type Database = {
           role?: string
         }
         Update: {
+          account_status?: string
           created_at?: string | null
           email?: string | null
           first_name?: string | null
@@ -299,6 +302,26 @@ export type Database = {
         }[]
       }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      set_account_status: {
+        Args: { p_status: string; p_user: string }
+        Returns: {
+          account_status: string
+          created_at: string | null
+          email: string | null
+          first_name: string | null
+          full_name: string | null
+          id: string
+          last_name: string | null
+          phone: string | null
+          role: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never

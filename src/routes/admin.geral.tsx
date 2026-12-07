@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { UsersPanel } from "@/components/UsersPanel";
 import { requireRole } from "@/lib/auth";
 import { toast } from "sonner";
 import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X } from "lucide-react";
@@ -24,6 +25,7 @@ function GeneralAdminPage(){
   const [invites,setInvites]=useState<Invite[]>([]);
   const [inviteEmail,setInviteEmail]=useState("");
   const [roomCount,setRoomCount]=useState(0);
+  const [meId,setMeId]=useState("");
 
   async function load(){
     const [h,p,r,i]=await Promise.all([
@@ -48,7 +50,7 @@ function GeneralAdminPage(){
         const {data:profile,error}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
         if(error) throw error;
         if(profile.role!=="super_admin"){if(active){setAllowed(false);setLoading(false);}return;}
-        if(active)setAllowed(true);
+        if(active){setAllowed(true);setMeId(session.user.id);}
         await load();
       }catch(e){toast.error(e instanceof Error?e.message:"Não foi possível carregar a administração.");}
       finally{if(active)setLoading(false);}
@@ -151,14 +153,7 @@ function GeneralAdminPage(){
       </div>}
       {acceptedInvites.length>0&&<p className="mt-4 text-xs text-muted-foreground">Convites já aceites: {acceptedInvites.length}.</p>}
     </section>
-    <section className="rounded-2xl border bg-card p-5 sm:p-7"><h2 className="mb-5 text-xl font-semibold">Utilizadores e cargos</h2>
-      {profiles.length===0?<p className="text-sm text-muted-foreground">Não existem perfis para apresentar.</p>:<div className="space-y-3">{profiles.map(p=><article key={p.id} className="flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0"><p className="truncate font-medium">{p.full_name||"Sem nome definido"}</p><p className="truncate text-sm text-muted-foreground">{p.email||p.id}</p><p className="text-xs text-muted-foreground">Registado em {p.created_at?new Date(p.created_at).toLocaleDateString("pt-MZ"):"—"}</p></div>
-        <select aria-label={"Cargo de "+(p.email??p.id)} value={p.role} disabled={busy===p.id} onChange={e=>void changeRole(p,e.target.value as Profile["role"])} className="h-10 rounded-lg border bg-background px-3 text-sm sm:min-w-48">
-          <option value="cliente">Cliente</option><option value="hotel_admin">Gestor de Hotel</option><option value="super_admin">Administrador Geral</option>
-        </select>
-      </article>)}</div>}
-    </section>
+    <UsersPanel currentUserId={meId} onChanged={load}/>
     <p className="text-xs text-muted-foreground">As alterações de cargo são validadas no Supabase. A interface não substitui as políticas de segurança da base de dados.</p>
   </main>;
 }
