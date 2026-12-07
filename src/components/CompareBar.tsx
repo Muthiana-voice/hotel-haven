@@ -110,53 +110,53 @@ export function CompareBar() {
 
           <div className='mt-2 overflow-x-auto'>
             <div className='min-w-[34rem] space-y-2'>
-            <div className='grid gap-2' style={cols}>
-              <span />
-              {items.map((i) => (
-                <div key={i.key} className='min-w-0 rounded-2xl bg-secondary p-2 text-center'>
-                  {i.image ? (
-                    <img src={i.image} alt='' className='mb-2 aspect-[4/3] w-full rounded-xl object-cover' />
-                  ) : (
-                    <div className='mb-2 grid aspect-[4/3] w-full place-items-center rounded-xl bg-card text-2xl font-extrabold text-primary'>{i.name.slice(0, 1)}</div>
-                  )}
-                  <p className='truncate text-sm font-bold'>{i.name}</p>
-                  {i.subtitle && <p className='truncate text-xs text-muted-foreground'>{i.subtitle}</p>}
-                </div>
-              ))}
-            </div>
-
-            {rows.length === 0 ? (
-              <p className='rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground'>Os itens escolhidos não têm diferenças para mostrar.</p>
-            ) : (
-              rows.map((row) => (
-                <div key={row.key} className='grid items-center gap-2' style={cols}>
-                  <span className='text-sm text-muted-foreground'>{row.label}</span>
-                  {row.cells.map((cell, idx) => (
-                    <span
-                      key={idx}
-                      className={cn('rounded-xl border px-2 py-3 text-center text-sm', isBest(row, cell) ? 'border-success/40 bg-success-soft font-bold text-success-ink' : 'bg-card')}
-                    >
-                      {cell.text}
-                    </span>
-                  ))}
-                </div>
-              ))
-            )}
-
-            {items.some((i) => i.hotelId) && (
-              <div className='sticky bottom-0 grid gap-2 border-t bg-card pt-3' style={cols}>
+              <div className='grid gap-2' style={cols}>
                 <span />
                 {items.map((i) => (
-                  <div key={i.key} className='min-w-0'>
-                    {i.hotelId ? (
-                      <Button asChild className='h-11 w-full rounded-full font-bold'>
-                        <Link to='/hotel/$id' params={{ id: i.hotelId }} search={{}} onClick={() => setOpen(false)}>Reservar</Link>
-                      </Button>
-                    ) : null}
+                  <div key={i.key} className='min-w-0 rounded-2xl bg-secondary p-2 text-center'>
+                    {i.image ? (
+                      <img src={i.image} alt='' className='mb-2 aspect-[4/3] w-full rounded-xl object-cover' />
+                    ) : (
+                      <div className='mb-2 grid aspect-[4/3] w-full place-items-center rounded-xl bg-card text-2xl font-extrabold text-primary'>{i.name.slice(0, 1)}</div>
+                    )}
+                    <p className='truncate text-sm font-bold'>{i.name}</p>
+                    {i.subtitle && <p className='truncate text-xs text-muted-foreground'>{i.subtitle}</p>}
                   </div>
                 ))}
               </div>
-            )}
+  
+              {rows.length === 0 ? (
+                <p className='rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground'>Os itens escolhidos não têm diferenças para mostrar.</p>
+              ) : (
+                rows.map((row) => (
+                  <div key={row.key} className='grid items-center gap-2' style={cols}>
+                    <span className='text-sm text-muted-foreground'>{row.label}</span>
+                    {row.cells.map((cell, idx) => (
+                      <span
+                        key={idx}
+                        className={cn('rounded-xl border px-2 py-3 text-center text-sm', isBest(row, cell) ? 'border-success/40 bg-success-soft font-bold text-success-ink' : 'bg-card')}
+                      >
+                        {cell.text}
+                      </span>
+                    ))}
+                  </div>
+                ))
+              )}
+  
+              {items.some((i) => i.hotelId) && (
+                <div className='sticky bottom-0 grid gap-2 border-t bg-card pt-3' style={cols}>
+                  <span />
+                  {items.map((i) => (
+                    <div key={i.key} className='min-w-0'>
+                      {i.hotelId ? (
+                        <Button asChild className='h-11 w-full rounded-full font-bold'>
+                          <Link to='/hotel/$id' params={{ id: i.hotelId }} search={{}} onClick={() => setOpen(false)}>Reservar</Link>
+                        </Button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              )}
               <p className='pt-1 text-xs text-muted-foreground'>O melhor valor de cada linha fica em verde.</p>
             </div>
           </div>
