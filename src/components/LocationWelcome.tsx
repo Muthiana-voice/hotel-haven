@@ -52,7 +52,7 @@ export function LocationWelcome({ loaded, hasCity, onUseLocation }: Props) {
         <DialogHeader className='text-left'>
           <DialogTitle className='font-display text-2xl font-extrabold'>Hotéis perto de si</DialogTitle>
           <DialogDescription className='text-sm leading-relaxed'>
-            Usamos a sua localização só para mostrar distâncias e hotéis próximos. Não a guardamos.
+            Usamos a sua localização para calcular distâncias, encontrar hotéis próximos e centrar o mapa. Não a guardamos.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className='flex-col gap-2 sm:flex-col sm:space-x-0'>
