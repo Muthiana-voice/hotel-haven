@@ -131,7 +131,7 @@ function RootComponent() {
   const bare = pathname === '/auth' || pathname.startsWith('/auth/');
   // Sem barra de baixo no login, nos painéis de admin e na página do hotel
   // (a página do hotel tem a sua própria barra fixa "Escolher quarto").
-  const hideBottomNav = bare || pathname.startsWith('/admin') || pathname.startsWith('/hotel/');
+  const hideBottomNav = bare || pathname === '/completar-perfil' || pathname.startsWith('/admin') || pathname.startsWith('/hotel/');
 
   return (
     <QueryClientProvider client={queryClient}>
