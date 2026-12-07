@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
 import { AdminPageHeader } from "@/components/AdminPageHeader";
+import { AdminSectionNav } from "@/components/AdminSectionNav";
 import { Button } from "@/components/ui/button";
 import { HotelBookingsPanel } from "@/components/HotelBookingsPanel";
 import { requireRole } from "@/lib/auth";
@@ -221,8 +222,14 @@ function HotelAdminPage() {
       title="Painel do Hotel"
       description="Actualize os dados da unidade, gira quartos e fotografias e acompanhe as reservas num único espaço."
     />
+    <AdminSectionNav items={[
+      { id: "overview", label: "Unidade seleccionada" },
+      { id: "hotel-details", label: "Dados do hotel" },
+      { id: "rooms", label: "Quartos e fotografias" },
+      { id: "bookings", label: "Reservas" },
+    ]} />
     {role==="super_admin" && <div className="rounded-xl border bg-muted/40 p-3 text-sm">Está a aceder como administrador geral. Pode seleccionar qualquer hotel para prestar assistência.</div>}
-    <div className="flex flex-wrap items-end gap-3 rounded-3xl border bg-card p-4 shadow-soft sm:p-5">
+    <div id="overview" className="scroll-mt-24 flex flex-wrap items-end gap-3 rounded-3xl border bg-card p-4 shadow-soft sm:p-5">
     {hotels.length>0 && <label className="block min-w-0 max-w-xl flex-1 text-sm font-medium">Hotel a gerir
       <select value={hotelId} onChange={async e=>{const id=e.target.value;setHotelId(id);setMainPhoto(null);resetRoomForm();const h=hotels.find(x=>x.id===id);if(h)fillHotel(h);await loadHotelData(id);}} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3">
         {hotels.map(h=><option key={h.id} value={h.id}>{h.name} · {h.city}</option>)}
@@ -231,7 +238,7 @@ function HotelAdminPage() {
     {hotelId && <Button asChild variant="outline" className="rounded-full"><Link to="/hotel/$id" params={{id:hotelId}} search={{}}><Eye className="mr-2 size-4"/>Pré-visualizar</Link></Button>}
     {hotelId && <Button type="button" variant="outline" className="rounded-full" onClick={startNewHotel}><Plus className="mr-2 size-4"/>Novo hotel</Button>}
     </div>
-    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+    <section id="hotel-details" className="scroll-mt-24 rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-wider text-primary">Informações principais</p><h2 className="mt-1 text-xl font-extrabold">{hotelId?"Editar hotel":"Cadastrar hotel"}</h2></div>
         {selectedHotel && <span className="rounded-full border bg-muted/50 px-3 py-1 text-xs font-semibold text-muted-foreground">{selectedHotel.approved?"Aprovado":"Pendente"} · {selectedHotel.paused?"Pausado":"Publicado"}</span>}
@@ -284,7 +291,7 @@ function HotelAdminPage() {
         <div className="md:col-span-2"><Button disabled={busy} type="submit" className="h-11 rounded-full px-6"><Save className="mr-2 size-4"/>{busy?"A guardar…":"Guardar alterações do hotel"}</Button></div>
       </form>
     </section>
-    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+    <section id="rooms" className="scroll-mt-24 rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-primary">Inventário</p><h2 className="mt-1 text-xl font-extrabold">Quartos e fotografias</h2></div><span className="rounded-full border bg-muted/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground">{rooms.length} quarto(s)</span></div>
       <div className="space-y-3">{rooms.map(room=><article key={room.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-3 sm:p-4">
         <div className="flex min-w-0 items-center gap-3">
@@ -305,7 +312,7 @@ function HotelAdminPage() {
         <div className="flex flex-wrap gap-2 md:col-span-2"><Button type="submit" disabled={busy||!hotelId} className="rounded-full"><Plus className="mr-2 size-4"/>Guardar quarto</Button>{roomId&&<Button type="button" variant="outline" className="rounded-full" onClick={resetRoomForm}>Cancelar edição</Button>}</div>
       </form>
     </section>
-    {hotelId && <HotelBookingsPanel bookings={bookings} onChanged={()=>loadHotelData(hotelId)}/>}
+    <div id="bookings" className="scroll-mt-24">{hotelId && <HotelBookingsPanel bookings={bookings} onChanged={()=>loadHotelData(hotelId)}/>}</div>
     <p className="text-xs text-muted-foreground">As imagens são guardadas no bucket público hotel-images. Novos hotéis ficam pendentes de aprovação pela administração geral.</p>
   </main>;
 }
