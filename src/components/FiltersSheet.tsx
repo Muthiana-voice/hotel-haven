@@ -1,6 +1,5 @@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { AMENITY_FILTERS, RATING_FILTER_STEPS } from '@/lib/hotel-utils';
-import { formatMZN } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /** Todos os filtros da página inicial num só objeto. */
