@@ -222,7 +222,7 @@ function HotelAdminPage() {
   if(role==="guest") return <main className="mx-auto max-w-xl p-10 text-center"><h1 className="text-2xl font-semibold">Acesso reservado</h1><p className="mt-2 text-muted-foreground">Entre na sua conta para gerir um hotel.</p><Button asChild className="mt-5"><Link to="/auth">Entrar / Conta</Link></Button></main>;
   if(!["hotel_admin","super_admin"].includes(role)) return <main className="mx-auto max-w-xl p-10 text-center"><h1 className="text-2xl font-semibold">Sem permissão</h1><p className="mt-2 text-muted-foreground">Esta área está disponível para gestores de hotel e administradores gerais.</p></main>;
 
-  return <main className="admin-panel mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+  return <main className="admin-panel mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
     <AdminPageHeader
       section="hotel"
       showGeneral={role==="super_admin"}
