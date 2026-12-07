@@ -131,7 +131,9 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // O ecrã de login ocupa a página toda, sem menu lateral nem barra inferior.
   const bare = pathname === '/auth' || pathname.startsWith('/auth/');
-  const hideBottomNav = bare || pathname.startsWith('/admin');
+  // Sem barra de baixo no login, nos painéis de admin e na página do hotel
+  // (a página do hotel tem a sua própria barra fixa "Escolher quarto").
+  const hideBottomNav = bare || pathname.startsWith('/admin') || pathname.startsWith('/hotel/');
 
   return (
     <QueryClientProvider client={queryClient}>
