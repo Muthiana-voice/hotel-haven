@@ -63,6 +63,8 @@ export type HotelView = {
   longitude: number | null;
   rating: number;
   minPrice: number | null;
+  /** Preços de todos os quartos, por ordem crescente. */
+  prices: number[];
   breakfast: boolean;
   /** Comodidades de todos os quartos, sem repetições. */
   amenities: string[];
@@ -119,6 +121,7 @@ export function toHotelView(h: HotelListRow, position: [number, number] | null):
     longitude,
     rating: num(h.rating) ?? 0,
     minPrice: prices.length > 0 ? Math.min(...prices) : null,
+    prices: [...prices].sort((a, b) => a - b),
     breakfast: amenities.some((a) => normalizeText(a).includes('pequeno')),
     amenities,
     // Campo pay_at_hotel da base: só os hotéis marcados aceitam pagamento no hotel.
@@ -143,4 +146,10 @@ export function formatDuration(minutes: number): string {
   const h = Math.floor(total / 60);
   const m = total % 60;
   return m === 0 ? h + ' h' : h + ' h ' + m + ' min';
+}
+
+/** Verifica se pelo menos um quarto tem preço dentro dos limites inclusivos. Zero significa sem limite. */
+export function matchesPriceRange(prices: number[], min: number, max: number): boolean {
+  if (min === 0 && max === 0) return true;
+  return prices.some((price) => (min === 0 || price >= min) && (max === 0 || price <= max));
 }
