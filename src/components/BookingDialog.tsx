@@ -88,8 +88,10 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     setGuests(Math.max(1, Math.min(defaults.guests ?? 1, room?.capacity ?? 1)));
     setName(account?.name ?? '');
     setEmail(account?.email ?? '');
+    setCheckinCalendarOpen(false);
+    setCheckoutCalendarOpen(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, room?.id]);
+  }, [open, room?.id, account?.id]);
 
   // Datas já ocupadas deste quarto (só datas): avisa antes de enviar e evita um erro do servidor.
   const busyQuery = useQuery({
