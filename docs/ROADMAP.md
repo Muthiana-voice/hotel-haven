@@ -130,3 +130,9 @@ Atualizar sempre que o dono decidir algo novo.
 - Revisão de leitura aos dados actuais de `hotels.latitude` e `hotels.longitude`: há coordenadas arredondadas/ aproximadas nas fichas existentes. Não foram alteradas coordenadas na base de dados; os gestores podem corrigir cada ponto no editor com GPS no próprio estabelecimento ou arrastando o marcador.
 - A posição do utilizador não é persistida na base de dados. Ao pedir uma rota, as coordenadas são transmitidas ao serviço externo de rotas; ao abrir direcções, podem ser incluídas no URL do Google Maps. Sem alterações a tabelas, políticas, Storage, Auth ou pagamentos.
 - CI: a execução 113 concluiu instalação e build com sucesso. `tsc --noEmit` continua a reportar apenas um diagnóstico anterior em `src/routes/hotel.$id.tsx(151,54)`, ficheiro protegido e fora do âmbito desta alteração. Lint e testes foram ignorados pela pipeline após essa falha.
+
+## Resultado final da CI após GPS, mapa e pesquisa por preço (7 dez 2026)
+- Execução GitHub Actions #119, commit `e335e9d`: instalação, build de produção e `tsc --noEmit` passaram.
+- O lint falhou com 2.802 erros e 12 avisos, reportados em 77 ficheiros de `src/`; os diagnósticos são predominantemente regras `prettier/prettier` de formatação, espalhadas por componentes, rotas, utilitários e integrações existentes.
+- Por causa da falha do lint, a etapa de testes foi ignorada. Não declarar os testes aprovados.
+- A falha não está limitada aos ficheiros do mapa/pesquisa; é necessário tratar a normalização Prettier do repositório como trabalho de manutenção separado, sem alterar a lógica funcional.
