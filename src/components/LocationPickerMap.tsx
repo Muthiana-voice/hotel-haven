@@ -11,6 +11,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
   const elementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
+  const initialCoordinatesRef = useRef<[number, number]>([latitude, longitude]);
   const changeRef = useRef(onChange);
   const [locating, setLocating] = useState(false);
   const [accuracy, setAccuracy] = useState<number | null>(null);
@@ -22,7 +23,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
     let map: LeafletMap | null = null;
     void import("leaflet").then((L) => {
       if (cancelled || !elementRef.current) return;
-      map = L.map(elementRef.current).setView([latitude, longitude], 15);
+      map = L.map(elementRef.current).setView(initialCoordinatesRef.current, 15);
       mapRef.current = map;
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors", maxZoom: 19,
