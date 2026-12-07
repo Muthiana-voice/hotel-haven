@@ -6,6 +6,13 @@ export type DateRange = { check_in: string; check_out: string };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+function isValidDate(value: string): boolean {
+  if (!DATE.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
 /** Estadias [entrada, saída): a saída de uma pode ser a entrada de outra. */
 export function rangesOverlap(aIn: string, aOut: string, bIn: string, bOut: string): boolean {
   return aIn < bOut && aOut > bIn;
