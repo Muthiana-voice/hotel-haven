@@ -15,9 +15,7 @@ describe("optimizeImageUrl", () => {
     const defaultWidth = new URL(optimizeImageUrl("https://images.unsplash.com/photo-123")!);
     expect(defaultWidth.searchParams.get("w")).toBe("800");
 
-    const clampedWidth = new URL(
-      optimizeImageUrl("https://images.unsplash.com/photo-123", 20)!,
-    );
+    const clampedWidth = new URL(optimizeImageUrl("https://images.unsplash.com/photo-123", 20)!);
     expect(clampedWidth.searchParams.get("w")).toBe("100");
   });
 
