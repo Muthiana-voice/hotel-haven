@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { CalendarDays, History, MapPin, Minus, Plus, Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
@@ -50,6 +50,10 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const recents = useRecentSearches();
+
+  useEffect(() => {
+    setV({ ...initial, guests: initial.guests ?? 2 });
+  }, [initial.city, initial.checkin, initial.checkout, initial.guests, initial.maxPrice]);
   const today = localToday();
   const todayDate = parseLocalDate(today) ?? new Date();
   const checkinDate = parseLocalDate(v.checkin);
@@ -157,7 +161,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
         </label>
 
         <div className='flex min-w-0 flex-col gap-1 rounded-2xl bg-secondary px-3 py-2.5 md:border-l md:bg-transparent md:py-0 md:pl-4'>
-          <span className={label}>Preço máximo / noite</span>
+          <span className={label}>Pesquisar por preço</span>
           <div className='flex h-9 items-center gap-2'>
             <button
               type='button'
