@@ -112,3 +112,9 @@ Atualizar sempre que o dono decidir algo novo.
 - Mantidas as regras e funções de pesquisa, disponibilidade, cálculo de preços, criação/gestão de reservas, permissões e autenticação. A mudança na página de detalhe do hotel foi apenas de apresentação; a lógica de disponibilidade e reserva foi preservada.
 - Sem alterações a tabelas, registos, Storage, políticas RLS, Auth, fornecedores de pagamento, liquidações ou configuração do Render. O preset de build do Render permanece `node-server`.
 - Acessibilidade: estados de foco dos formulários administrativos e respeito por `prefers-reduced-motion`; navegação por âncoras com scroll suave.
+
+## Verificação CI da reestruturação transversal (7 dez 2026)
+- GitHub Actions execução 92, associada ao commit `03ee813`: instalação de dependências e build de produção passaram; `tsc --noEmit` voltou a falhar com o conjunto de diagnósticos conhecido em `BookingDialog.tsx`, `FiltersSheet.tsx`, `SearchBar.tsx`, `availability.ts`, `hotel.$id.tsx` e `index.tsx`.
+- A lista coincide com a falha já presente na execução 53, anterior à reestruturação. Não há diagnósticos dos componentes novos de navegação, footer, cards, perfil ou páginas informativas.
+- Lint e testes foram ignorados pela pipeline após a falha de TypeScript. Não declarar esses passos aprovados.
+- A última alteração de breakpoint da navegação superior permite que esta apareça em tablets, no mesmo intervalo em que a barra inferior móvel deixa de ser apresentada.
