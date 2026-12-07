@@ -80,7 +80,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">Arraste o marcador ou clique no ponto exacto do hotel.</p>
+        <p className="text-xs text-muted-foreground">Arraste o marcador ou clique no ponto exacto. Use o GPS quando estiver no próprio hotel.</p>
         <Button type="button" variant="outline" size="sm" className="h-10 rounded-full" onClick={() => void useGps()} disabled={locating}>
           {locating ? <Loader2 className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}
           {locating ? "A obter GPS…" : "Usar GPS deste local"}
