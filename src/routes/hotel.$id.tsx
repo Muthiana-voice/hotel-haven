@@ -13,7 +13,8 @@ import { RouteError } from "@/components/RouteError";
 import { BookingDialog, type BookingRoom } from "@/components/BookingDialog";
 import { hotelQuery } from "@/lib/hotels";
 import { availableRoomsQuery, formatDatePt, validStay } from "@/lib/availability";
-import { formatMZN } from "@/lib/format";
+import { formatMZN, formatRating } from "@/lib/format";
+import { joinAddress } from "@/lib/hotel-utils";
 import { useMemo, useState } from "react";
 import { fetchDrivingRoute, getCurrentPosition, type RouteResult } from "@/lib/route";
 
@@ -95,14 +96,14 @@ function HotelPage() {
         </p>
       )}
 
-      <ImagePlaceholder src={hotel.image_url} alt={hotel.name} className="mt-4 aspect-[21/9] w-full rounded-2xl" />
+      <ImagePlaceholder src={hotel.image_url} alt={hotel.name} width={1400} eager className="mt-4 aspect-[21/9] w-full rounded-2xl" />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">
         <div>
           <h1 className="font-display text-3xl font-semibold md:text-4xl">{hotel.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><Star className="size-4 fill-accent text-accent" />{Number(hotel.rating ?? 0).toFixed(1)}</span>
-            <span className="inline-flex items-center gap-1"><MapPin className="size-4" />{[hotel.address, hotel.city].filter(Boolean).join(", ")}</span>
+            <span className="inline-flex items-center gap-1"><Star className="size-4 fill-accent text-accent" />{formatRating(hotel.rating)}</span>
+            <span className="inline-flex items-center gap-1"><MapPin className="size-4" />{joinAddress([hotel.address, hotel.city, hotel.province])}</span>
           </div>
           {hotel.description && <p className="mt-6 leading-relaxed text-foreground/80">{hotel.description}</p>}
         </div>
@@ -157,7 +158,7 @@ function HotelPage() {
               const free = !stay || !availability.data || availability.data.roomIds.includes(r.id);
               return (
                 <article key={r.id} className="grid gap-4 overflow-hidden rounded-2xl border bg-card sm:grid-cols-[220px_1fr_auto]">
-                  <ImagePlaceholder src={r.images?.[0]} alt={r.name} className="aspect-[4/3] w-full sm:aspect-auto sm:h-full" />
+                  <ImagePlaceholder src={r.images?.[0]} alt={r.name} width={500} className="aspect-[4/3] w-full sm:aspect-auto sm:h-full" />
                   <div className="space-y-2 p-4 sm:pl-0">
                     <h3 className="font-semibold">{r.name}</h3>
                     {r.description && <p className="text-sm text-muted-foreground">{r.description}</p>}
