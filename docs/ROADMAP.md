@@ -136,3 +136,8 @@ Atualizar sempre que o dono decidir algo novo.
 - O lint falhou com 2.802 erros e 12 avisos, reportados em 77 ficheiros de `src/`; os diagnósticos são predominantemente regras `prettier/prettier` de formatação, espalhadas por componentes, rotas, utilitários e integrações existentes.
 - Por causa da falha do lint, a etapa de testes foi ignorada. Não declarar os testes aprovados.
 - A falha não está limitada aos ficheiros do mapa/pesquisa; é necessário tratar a normalização Prettier do repositório como trabalho de manutenção separado, sem alterar a lógica funcional.
+
+## Verificação final após os últimos ajustes de React Hooks (7 dez 2026)
+- GitHub Actions execução #123, commit `ebe4bf7`: instalação, build e `tsc --noEmit` passaram.
+- O lint continua a falhar com 2.802 erros de Prettier e 10 avisos, reportados em 77 ficheiros do repositório. Os avisos de dependências React introduzidos nos dois componentes GPS/pesquisa foram eliminados; os avisos remanescentes são maioritariamente regras Fast Refresh e um hook pré-existente no painel de administração.
+- Os testes foram ignorados porque o lint falhou. A normalização da formatação de todo o repositório permanece como trabalho separado.
