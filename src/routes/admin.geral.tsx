@@ -129,7 +129,7 @@ function GeneralAdminPage(){
   const pendingInvites=invites.filter(i=>!i.accepted_at);
   const acceptedInvites=invites.filter(i=>i.accepted_at);
 
-  return <main className="admin-panel mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+  return <main className="admin-panel mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
     <AdminPageHeader
       section="general"
       showGeneral
