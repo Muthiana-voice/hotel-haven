@@ -57,6 +57,7 @@ function HotelAdminPage() {
   const [roomId,setRoomId] = useState(""); const [roomName,setRoomName] = useState(""); const [price,setPrice] = useState("0");
   const [capacity,setCapacity] = useState("2"); const [amenities,setAmenities] = useState(""); const [roomDescription,setRoomDescription] = useState("");
   const [roomPhotos,setRoomPhotos] = useState<FileList|null>(null);
+  const [roomPhotoPreviews,setRoomPhotoPreviews] = useState<string[]>([]);
   const [roomImages,setRoomImages] = useState<string[]>([]); const [removedImages,setRemovedImages] = useState<string[]>([]);
 
   const selectedHotel = useMemo(()=>hotels.find(h=>h.id===hotelId) ?? null,[hotels,hotelId]);
@@ -112,6 +113,13 @@ function HotelAdminPage() {
     setMainPhotoPreview(previewUrl);
     return () => URL.revokeObjectURL(previewUrl);
   }, [mainPhoto]);
+
+  useEffect(() => {
+    const files = roomPhotos ? Array.from(roomPhotos) : [];
+    const previews = files.map((file) => URL.createObjectURL(file));
+    setRoomPhotoPreviews(previews);
+    return () => previews.forEach((url) => URL.revokeObjectURL(url));
+  }, [roomPhotos]);
 
   useEffect(()=>{
     let active=true;
@@ -214,7 +222,7 @@ function HotelAdminPage() {
   if(role==="guest") return <main className="mx-auto max-w-xl p-10 text-center"><h1 className="text-2xl font-semibold">Acesso reservado</h1><p className="mt-2 text-muted-foreground">Entre na sua conta para gerir um hotel.</p><Button asChild className="mt-5"><Link to="/auth">Entrar / Conta</Link></Button></main>;
   if(!["hotel_admin","super_admin"].includes(role)) return <main className="mx-auto max-w-xl p-10 text-center"><h1 className="text-2xl font-semibold">Sem permissão</h1><p className="mt-2 text-muted-foreground">Esta área está disponível para gestores de hotel e administradores gerais.</p></main>;
 
-  return <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+  return <main className="admin-panel mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
     <AdminPageHeader
       section="hotel"
       showGeneral={role==="super_admin"}
@@ -309,6 +317,21 @@ function HotelAdminPage() {
         <label className="text-sm font-medium md:col-span-2">Descrição<textarea value={roomDescription} onChange={e=>setRoomDescription(e.target.value)} rows={2} className="mt-1 w-full rounded-2xl border bg-background p-3"/></label>
         {roomImages.length>0 && <div className="md:col-span-2"><p className="text-sm font-medium">Fotos actuais</p><div className="mt-2 flex flex-wrap gap-3">{roomImages.map(url=><div key={url} className="relative"><img src={url} alt="Foto do quarto" loading="lazy" className="h-20 w-28 rounded-lg border object-cover"/><button type="button" aria-label="Remover foto" onClick={()=>{setRoomImages(list=>list.filter(x=>x!==url));setRemovedImages(list=>[...list,url]);}} className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-destructive text-destructive-foreground shadow"><X className="size-3.5"/></button></div>)}</div><p className="mt-1 text-xs text-muted-foreground">As fotos removidas só são apagadas quando guardar o quarto.</p></div>}
         <label className="text-sm font-medium md:col-span-2">Adicionar fotos (JPEG, PNG ou WebP, até 8 MB cada)<input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e=>setRoomPhotos(e.target.files)} className="mt-1 block w-full text-sm"/></label>
+        {roomPhotoPreviews.length > 0 && (
+          <div className="rounded-2xl border bg-card p-4 md:col-span-2">
+            <p className="text-sm font-semibold">Pré-visualização das novas fotografias ({roomPhotoPreviews.length})</p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {roomPhotoPreviews.map((url,index)=>(
+                <figure key={url} className="w-28 overflow-hidden rounded-xl border bg-muted/20">
+                  <img src={url} alt={"Pré-visualização da nova fotografia "+(index+1)} className="h-20 w-full object-cover"/>
+                  <figcaption className="px-2 py-1.5 text-center text-[11px] font-medium text-muted-foreground">Foto {index+1}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">As fotografias serão carregadas quando guardar o quarto.</p>
+          </div>
+        )}
+
         <div className="flex flex-wrap gap-2 md:col-span-2"><Button type="submit" disabled={busy||!hotelId} className="rounded-full"><Plus className="mr-2 size-4"/>Guardar quarto</Button>{roomId&&<Button type="button" variant="outline" className="rounded-full" onClick={resetRoomForm}>Cancelar edição</Button>}</div>
       </form>
     </section>
