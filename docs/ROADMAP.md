@@ -48,7 +48,7 @@ Atualizar sempre que o dono decidir algo novo.
 - Verificação: o repositório tem workflow de CI para build, TypeScript, lint e testes, mas não foi devolvida nenhuma execução nem estado de checks para os commits desta sessão. Não declarar build/testes aprovados até existir confirmação.
 
 ## Apresentação de resultados e preços por disponibilidade (7 dez 2026)
-- Feito: cartões de hotel responsivos, uma coluna em ecrãs estreitos e grelha progressiva em ecrãs maiores; acções de favorito, comparação, mapa e consulta de quartos acessíveis em todos os tamanhos.
+- Feito: cartões de hotel responsivos, mantendo dois cartões por linha no telemóvel e grelha progressiva em ecrãs maiores; acções de favorito, comparação, mapa e consulta de quartos acessíveis em todos os tamanhos. Nos ecrãs mais estreitos, os controlos secundários usam ícones e a acção principal ocupa toda a largura do cartão.
 - Feito: controlo Lista/Mapa integrado na barra de resultados, removendo o botão flutuante que podia competir com a barra de comparação no telemóvel.
 - Feito: barra de comparação adaptada a duas linhas em dispositivos estreitos e tabela com deslocamento horizontal quando necessário.
 - Feito: a pesquisa carrega o ID dos quartos e cruza os preços com os IDs devolvidos pela verificação de disponibilidade. Com datas seleccionadas, o filtro, a ordenação por preço e o preço inicial dos cartões passam a considerar apenas quartos livres para o período e capacidade escolhidos.
