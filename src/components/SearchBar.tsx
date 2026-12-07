@@ -160,7 +160,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
           <input type='number' min={1} max={20} className={input} value={v.guests} onChange={(e) => setV({ ...v, guests: Math.max(1, Math.min(20, Number(e.target.value) || 1)) })} />
         </label>
 
-        <div className='flex min-w-0 flex-col gap-1 rounded-2xl bg-secondary px-3 py-2.5 md:border-l md:bg-transparent md:py-0 md:pl-4'>
+        <div className='col-span-2 flex min-w-0 flex-col gap-1 rounded-2xl bg-secondary px-3 py-2.5 md:col-span-1 md:border-l md:bg-transparent md:py-0 md:pl-4'>
           <span className={label}>Pesquisar por preço</span>
           <div className='flex h-9 items-center gap-2'>
             <button
