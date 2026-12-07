@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, List, Map as MapIcon, SlidersHorizontal } from 'lucide-react';
+import { Building2, Heart, List, Map as MapIcon, ShieldCheck, SlidersHorizontal, Wallet, Banknote } from 'lucide-react';
 import { z } from 'zod';
 import { zodValidator } from '@tanstack/zod-adapter';
 import { toast } from 'sonner';
 import { SearchBar } from '@/components/SearchBar';
 import { HotelCard } from '@/components/HotelCard';
 import { HotelsMapView } from '@/components/HotelsMapView';
-import { LogoMark } from '@/components/Logo';
+import { ImagePlaceholder } from '@/components/ImagePlaceholder';
+import { DestinationTiles } from '@/components/DestinationTiles';
+import { FiltersSheet, DEFAULT_FILTERS, countActiveFilters, type Filters } from '@/components/FiltersSheet';
 import { RouteError, friendlyErrorMessage } from '@/components/RouteError';
 import { hotelsQuery } from '@/lib/hotels';
 import { availableRoomsQuery, formatDatePt, validStay } from '@/lib/availability';
-import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, isBeach, normalizeText, toHotelView } from '@/lib/hotel-utils';
-import { formatMZN, formatRating } from '@/lib/format';
+import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, hasAmenity, isBeach, normalizeText, toHotelView } from '@/lib/hotel-utils';
+import { useFavorites } from '@/lib/favorites';
 import { getCurrentPosition } from '@/lib/route';
 import { cn } from '@/lib/utils';
 
@@ -24,19 +26,24 @@ const searchSchema = z.object({
   guests: z.coerce.number().int().min(1).optional(),
 });
 
-const POPULAR = ['Maputo', 'Beira', 'Inhambane', 'Pemba'];
-const PRICE_STEPS = [3000, 5000, 8000, 10000];
-const RATING_STEPS = [4, 4.5, 4.8];
-const DISTANCE_STEPS = [5, 10, 25, 50];
-
 type Sort = 'relevance' | 'price' | 'rating' | 'near';
 
-const select = 'h-10 rounded-full border bg-card px-4 text-sm font-medium outline-none focus:ring-2 focus:ring-ring/30 disabled:opacity-50';
-const chip = (active: boolean, tone: 'primary' | 'success' = 'primary') =>
+const SORTS: { id: Sort; label: string }[] = [
+  { id: 'relevance', label: 'Relevantes' },
+  { id: 'price', label: 'Menor preço' },
+  { id: 'rating', label: 'Melhor nota' },
+  { id: 'near', label: 'Mais perto' },
+];
+
+const chip = (active: boolean, tone: 'primary' | 'success' | 'rose' = 'primary') =>
   cn(
-    'inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition',
+    'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition',
     active
-      ? tone === 'success' ? 'border-success bg-success-soft text-success-ink' : 'border-primary bg-primary text-primary-foreground'
+      ? tone === 'success'
+        ? 'border-success bg-success-soft text-success-ink'
+        : tone === 'rose'
+          ? 'border-rose-300 bg-rose-50 text-rose-700'
+          : 'border-primary bg-primary text-primary-foreground shadow-soft'
       : 'bg-card text-foreground hover:bg-muted',
   );
 
@@ -68,6 +75,7 @@ export const Route = createFileRoute('/')({
 function Home() {
   const search = Route.useSearch();
   const { data, isPending, isError, error: loadError, refetch, isFetching } = useQuery(hotelsQuery());
+  const favorites = useFavorites();
 
   // Datas válidas na pesquisa: mostra só hotéis com pelo menos um quarto livre nesse período.
   const stay = validStay(search.checkin, search.checkout);
@@ -75,20 +83,16 @@ function Home() {
 
   const [userPos, setUserPos] = useState<[number, number] | null>(null);
   const [city, setCity] = useState<string | undefined>(search.city);
-  const [province, setProvince] = useState('');
-  const [maxPrice, setMaxPrice] = useState(0);
-  const [minRating, setMinRating] = useState(0);
-  const [maxDistance, setMaxDistance] = useState(0);
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<Sort>('relevance');
-  const [payOnly, setPayOnly] = useState(false);
-  const [beachOnly, setBeachOnly] = useState(false);
-  const [nearby, setNearby] = useState(false);
   const [view, setView] = useState<'list' | 'map'>('list');
   const [mapFocus, setMapFocus] = useState<string | null>(null);
-  const [showFilters, setShowFilters] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [message, setMessage] = useState('');
   const autoDone = useRef(false);
   const cityTouched = useRef(false);
+
+  const patch = (change: Partial<Filters>) => setFilters((current) => ({ ...current, ...change }));
 
   // A pesquisa digitada (URL) manda sobre tudo o resto.
   useEffect(() => {
@@ -100,6 +104,7 @@ function Home() {
     () => Array.from(new Set(views.map((h) => h.province).filter((p): p is string => !!p))).sort((a, b) => a.localeCompare(b, 'pt')),
     [views],
   );
+  const heroPhotos = useMemo(() => views.filter((h) => !!h.image_url).slice(0, 3), [views]);
 
   // A localização só é pedida quando a pessoa carrega em "Perto de si" (ver toggleNearby).
   // Nada disto é guardado no navegador. Se já houver localização, sugere a cidade mais próxima.
@@ -121,13 +126,15 @@ function Home() {
   const visible = useMemo(() => {
     const list = views.filter((h) => {
       if (city && !normalizeText(h.city + ' ' + (h.province ?? '')).includes(normalizeText(city))) return false;
-      if (province && h.province !== province) return false;
-      if (maxPrice && (h.minPrice == null || h.minPrice > maxPrice)) return false;
-      if (minRating && h.rating < minRating) return false;
-      if (maxDistance && (h.distanceKm == null || h.distanceKm > maxDistance)) return false;
-      if (payOnly && !h.payAtHotel) return false;
-      if (beachOnly && !isBeach(h)) return false;
-      if (nearby && (h.distanceKm == null || h.distanceKm > NEARBY_KM)) return false;
+      if (filters.province && h.province !== filters.province) return false;
+      if (filters.maxPrice && (h.minPrice == null || h.minPrice > filters.maxPrice)) return false;
+      if (filters.minRating && h.rating < filters.minRating) return false;
+      if (filters.maxDistance && (h.distanceKm == null || h.distanceKm > filters.maxDistance)) return false;
+      if (filters.payOnly && !h.payAtHotel) return false;
+      if (filters.beachOnly && !isBeach(h)) return false;
+      if (filters.nearby && (h.distanceKm == null || h.distanceKm > NEARBY_KM)) return false;
+      if (filters.favoritesOnly && !favorites.includes(h.id)) return false;
+      if (filters.amenities.length > 0 && !filters.amenities.every((id) => hasAmenity(h, id))) return false;
       if (availability.data && !availability.data.hotelIds.includes(h.id)) return false;
       return true;
     });
@@ -142,30 +149,33 @@ function Home() {
     else if (sort === 'rating' || sort === 'relevance') list.sort(byNumber((h) => h.rating, -1));
     else if (sort === 'near') list.sort(byNumber((h) => h.distanceKm, 1));
     return list;
-  }, [views, city, province, maxPrice, minRating, maxDistance, payOnly, beachOnly, nearby, sort, availability.data]);
+  }, [views, city, filters, sort, favorites, availability.data]);
 
-  const filtersActive = !!(province || maxPrice || minRating || maxDistance || payOnly || beachOnly || nearby || city);
+  const activeCount = countActiveFilters(filters);
+  const filtersActive = activeCount > 0 || !!city;
 
   function resetAll() {
     cityTouched.current = true;
-    setCity(undefined); setProvince(''); setMaxPrice(0); setMinRating(0); setMaxDistance(0);
-    setPayOnly(false); setBeachOnly(false); setNearby(false); setSort('relevance');
+    setCity(undefined);
+    setFilters(DEFAULT_FILTERS);
+    setSort('relevance');
     setMessage('A mostrar todos os hotéis.');
   }
 
   function pickCity(name: string) {
     cityTouched.current = true;
     setCity((current) => (current && normalizeText(current) === normalizeText(name) ? undefined : name));
+    setTimeout(() => document.getElementById('hoteis')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
 
   async function toggleNearby() {
-    if (nearby) { setNearby(false); return; }
+    if (filters.nearby) { patch({ nearby: false }); return; }
     try {
       const pos = userPos ?? (await getCurrentPosition());
       setUserPos(pos);
       setCity(undefined);
       cityTouched.current = true;
-      setNearby(true);
+      patch({ nearby: true });
       setSort('near');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Não foi possível obter a sua localização.');
@@ -180,114 +190,147 @@ function Home() {
   const loaded = !isPending && !isError;
 
   return (
-    <main className='pb-10'>
-      <section className='bg-hero px-4 pb-8 pt-8 md:px-6 md:pt-12'>
-        <div className='mx-auto flex max-w-6xl flex-col items-center gap-6 text-center'>
-          <div className='flex flex-col items-center'>
-            <LogoMark size={56} />
-            <h1 className='mt-3 font-display text-3xl font-extrabold tracking-tight md:text-4xl'>LUV <span className='text-primary'>CONECT</span></h1>
-            <p className='mt-1 text-muted-foreground'>O mundo mais perto de si</p>
+    <main className='pb-28 md:pb-12'>
+      {/* Topo: título à esquerda, colagem de fotos reais à direita. A pesquisa "flutua" por baixo. */}
+      <section className='relative overflow-hidden bg-hero px-4 pb-20 pt-8 md:px-6 md:pb-24 md:pt-12'>
+        <div className='mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center'>
+          <div>
+            <span className='inline-flex items-center gap-2 rounded-full bg-card/85 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-primary shadow-soft'>
+              LUV CONECT · Moçambique
+            </span>
+            <h1 className='mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-5xl lg:text-6xl'>
+              O hotel certo,<br /><span className='text-primary'>sem complicações.</span>
+            </h1>
+            <p className='mt-4 max-w-xl text-base text-muted-foreground md:text-lg'>
+              Compare os hotéis, escolha o seu quarto e reserve sem pagar agora. O pagamento é feito no hotel.
+            </p>
+            <ul className='mt-6 flex flex-wrap gap-2.5'>
+              <li className='inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-2 text-sm font-semibold shadow-soft'><Banknote className='size-4 text-primary' />Pague no hotel</li>
+              <li className='inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-2 text-sm font-semibold shadow-soft'><Wallet className='size-4 text-primary' />Preços em MZN</li>
+              <li className='inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-2 text-sm font-semibold shadow-soft'><ShieldCheck className='size-4 text-primary' />Hotéis aprovados</li>
+            </ul>
           </div>
-          <div className='w-full max-w-4xl text-left'><SearchBar initial={search} /></div>
+
+          {heroPhotos.length > 0 && (
+            <div className='hidden grid-cols-2 gap-3 lg:grid' aria-hidden='true'>
+              <ImagePlaceholder src={heroPhotos[0]?.image_url} alt='' width={700} eager className='row-span-2 h-full min-h-[22rem] w-full rounded-[2rem] shadow-lift' />
+              {heroPhotos[1] && <ImagePlaceholder src={heroPhotos[1].image_url} alt='' width={500} className='h-44 w-full rounded-[2rem] shadow-lift' />}
+              {heroPhotos[2] && <ImagePlaceholder src={heroPhotos[2].image_url} alt='' width={500} className='h-44 w-full rounded-[2rem] shadow-lift' />}
+            </div>
+          )}
         </div>
       </section>
 
-      <section id='hoteis' className='mx-auto max-w-6xl scroll-mt-20 space-y-4 px-4 pt-6 md:px-6'>
-        <div className='flex items-center gap-2 overflow-x-auto pb-1'>
-          <button type='button' className={chip(nearby)} aria-pressed={nearby} onClick={() => void toggleNearby()}>Perto de si</button>
-          <button type='button' className={chip(payOnly, 'success')} aria-pressed={payOnly} onClick={() => setPayOnly((v) => !v)}>Dinheiro no hotel</button>
-          <button type='button' className={chip(beachOnly)} aria-pressed={beachOnly} onClick={() => setBeachOnly((v) => !v)}>Praia</button>
-          <button type='button' className={cn(chip(showFilters), 'md:hidden')} aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>
-            <SlidersHorizontal className='mr-1.5 size-4' />Filtros
-          </button>
-          <div role='group' aria-label='Alternar vista' className='ml-auto flex shrink-0 rounded-full border bg-card p-1'>
-            <button type='button' aria-pressed={view === 'list'} onClick={() => setView('list')} className={cn('inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold', view === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}><List className='size-4' />Lista</button>
-            <button type='button' aria-pressed={view === 'map'} onClick={() => setView('map')} className={cn('inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold', view === 'map' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}><MapIcon className='size-4' />Mapa</button>
-          </div>
-        </div>
+      <div className='relative z-10 mx-auto -mt-12 max-w-5xl px-4 md:-mt-14 md:px-6'>
+        <SearchBar initial={search} />
+      </div>
 
-        <div>
-          <h2 className='mb-2 text-sm font-bold'>Destinos populares</h2>
-          <div className='flex gap-2 overflow-x-auto pb-1'>
-            {POPULAR.map((name) => (
-              <button key={name} type='button' className={chip(!!city && normalizeText(city) === normalizeText(name))} onClick={() => pickCity(name)}>{name}</button>
-            ))}
-          </div>
-        </div>
+      <div className='mx-auto mt-10 max-w-6xl space-y-10 px-4 md:px-6'>
+        {loaded && <DestinationTiles hotels={views} active={city} onPick={pickCity} />}
 
-        <div className={cn('flex-wrap items-center gap-2', showFilters ? 'flex' : 'hidden', 'md:flex')}>
-          <select aria-label='Província' className={select} value={province} onChange={(e) => setProvince(e.target.value)}>
-            <option value=''>Província</option>
-            {provinces.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
-          <select aria-label='Preço máximo (MZN)' className={select} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))}>
-            <option value={0}>Preço (MZN)</option>
-            {PRICE_STEPS.map((p) => <option key={p} value={p}>Até {formatMZN(p)}</option>)}
-          </select>
-          <select aria-label='Nota mínima' className={select} value={minRating} onChange={(e) => setMinRating(Number(e.target.value))}>
-            <option value={0}>Nota</option>
-            {RATING_STEPS.map((r) => <option key={r} value={r}>{formatRating(r)}+</option>)}
-          </select>
-          <select aria-label='Distância máxima' className={select} value={maxDistance} disabled={!userPos} title={userPos ? undefined : 'Ative a localização para filtrar por distância'} onChange={(e) => setMaxDistance(Number(e.target.value))}>
-            <option value={0}>Distância</option>
-            {DISTANCE_STEPS.map((d) => <option key={d} value={d}>Até {d} km</option>)}
-          </select>
-          <select aria-label='Ordenar' className={cn(select, 'md:ml-auto')} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value='relevance'>Ordenar: Mais relevantes</option>
-            <option value='price'>Menor preço</option>
-            <option value='rating'>Melhor nota</option>
-            <option value='near' disabled={!userPos}>Mais perto</option>
-          </select>
-        </div>
-
-        {loaded && (
-          <div className='flex flex-wrap items-center justify-between gap-2'>
-            <p className='text-sm text-muted-foreground' aria-live='polite'>
-              <span className='font-semibold text-foreground'>{visible.length} resultado(s)</span>
-              {city ? ' em “' + city + '”' : ''}
-              {stay && availability.isPending ? ' · A verificar disponibilidade…' : ''}
-              {stay && availability.data ? ' · Com vaga de ' + formatDatePt(stay.checkIn) + ' a ' + formatDatePt(stay.checkOut) : ''}
-              {stay && availability.isError ? ' · Não foi possível verificar a disponibilidade; a mostrar todos.' : ''}
-              {message ? ' · ' + message : ''}
-            </p>
-            {filtersActive && <button type='button' onClick={resetAll} className='text-sm font-semibold text-primary underline'>Limpar filtros</button>}
-          </div>
-        )}
-
-        {isPending ? (
-          <div role='status' aria-live='polite' className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4'>
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className='h-64 animate-pulse rounded-3xl border bg-muted/50' />
-            ))}
-            <span className='sr-only'>A carregar hotéis…</span>
-          </div>
-        ) : isError ? (
-          <div role='alert' className='grid place-items-center gap-3 rounded-3xl border border-dashed py-16 text-center'>
-            <Building2 className='size-10 text-muted-foreground' />
-            <p className='max-w-md text-muted-foreground'>{friendlyErrorMessage(loadError)}</p>
-            <button
-              type='button'
-              disabled={isFetching}
-              onClick={() => void refetch()}
-              className='inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60'
-            >
-              {isFetching ? 'A tentar…' : 'Tentar novamente'}
+        <section id='hoteis' className='scroll-mt-20 space-y-5'>
+          {/* Filtros rápidos em fila; os restantes ficam na gaveta. */}
+          <div className='-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0'>
+            <button type='button' className={chip(filters.nearby)} aria-pressed={filters.nearby} onClick={() => void toggleNearby()}>Perto de si</button>
+            <button type='button' className={chip(filters.payOnly, 'success')} aria-pressed={filters.payOnly} onClick={() => patch({ payOnly: !filters.payOnly })}>Pagar no hotel</button>
+            <button type='button' className={chip(filters.beachOnly)} aria-pressed={filters.beachOnly} onClick={() => patch({ beachOnly: !filters.beachOnly })}>Praia</button>
+            <button type='button' className={chip(filters.favoritesOnly, 'rose')} aria-pressed={filters.favoritesOnly} onClick={() => patch({ favoritesOnly: !filters.favoritesOnly })}>
+              <Heart className={cn('size-4', filters.favoritesOnly && 'fill-rose-500 text-rose-500')} />Favoritos{favorites.length > 0 ? ' (' + favorites.length + ')' : ''}
+            </button>
+            <button type='button' className={cn(chip(activeCount > 0), 'ml-auto')} onClick={() => setFiltersOpen(true)}>
+              <SlidersHorizontal className='size-4' />Filtros{activeCount > 0 ? ' (' + activeCount + ')' : ''}
             </button>
           </div>
-        ) : view === 'map' ? (
-          <HotelsMapView hotels={visible} focusId={mapFocus} userPos={userPos} className='h-[calc(100dvh-12rem)] min-h-[480px]' />
-        ) : visible.length === 0 ? (
-          <div className='grid place-items-center gap-3 rounded-3xl border border-dashed py-20 text-center text-muted-foreground'>
-            <Building2 className='size-10' />
-            <p>Nenhum hotel encontrado com estes filtros.</p>
-            <button type='button' onClick={resetAll} className='text-sm font-semibold text-primary underline'>Ver todos os hotéis</button>
-          </div>
-        ) : (
-          <div className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4'>
-            {visible.map((h) => <HotelCard key={h.id} hotel={h} search={search} onShowMap={showOnMap} />)}
-          </div>
-        )}
-      </section>
+
+          {loaded && (
+            <div className='flex flex-wrap items-end justify-between gap-3'>
+              <div className='min-w-0'>
+                <h2 className='font-display text-xl font-extrabold tracking-tight md:text-2xl'>{city ? 'Hotéis em ' + city : 'Todos os hotéis'}</h2>
+                <p className='mt-0.5 text-sm text-muted-foreground' aria-live='polite'>
+                  <span className='font-semibold text-foreground'>{visible.length} resultado(s)</span>
+                  {stay && availability.isPending ? ' · A verificar disponibilidade…' : ''}
+                  {stay && availability.data ? ' · Com vaga de ' + formatDatePt(stay.checkIn) + ' a ' + formatDatePt(stay.checkOut) : ''}
+                  {stay && availability.isError ? ' · Não foi possível verificar a disponibilidade; a mostrar todos.' : ''}
+                  {message ? ' · ' + message : ''}
+                </p>
+                {filtersActive && <button type='button' onClick={resetAll} className='mt-1 text-sm font-semibold text-primary underline'>Limpar filtros</button>}
+              </div>
+              <div role='group' aria-label='Ordenar' className='flex max-w-full gap-1 overflow-x-auto rounded-full border bg-card p-1 shadow-soft'>
+                {SORTS.map((s) => (
+                  <button
+                    key={s.id}
+                    type='button'
+                    aria-pressed={sort === s.id}
+                    disabled={s.id === 'near' && !userPos}
+                    title={s.id === 'near' && !userPos ? 'Toque em "Perto de si" para ativar a localização' : undefined}
+                    onClick={() => setSort(s.id)}
+                    className={cn('h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40', sort === s.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {isPending ? (
+            <div role='status' aria-live='polite' className='grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4'>
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className='h-72 animate-pulse rounded-3xl border bg-muted/50' />
+              ))}
+              <span className='sr-only'>A carregar hotéis…</span>
+            </div>
+          ) : isError ? (
+            <div role='alert' className='grid place-items-center gap-3 rounded-3xl border border-dashed py-16 text-center'>
+              <Building2 className='size-10 text-muted-foreground' />
+              <p className='max-w-md text-muted-foreground'>{friendlyErrorMessage(loadError)}</p>
+              <button
+                type='button'
+                disabled={isFetching}
+                onClick={() => void refetch()}
+                className='inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-60'
+              >
+                {isFetching ? 'A tentar…' : 'Tentar novamente'}
+              </button>
+            </div>
+          ) : view === 'map' ? (
+            <HotelsMapView hotels={visible} focusId={mapFocus} userPos={userPos} className='h-[calc(100dvh-12rem)] min-h-[480px]' />
+          ) : visible.length === 0 ? (
+            <div className='grid place-items-center gap-3 rounded-3xl border border-dashed py-20 text-center text-muted-foreground'>
+              <Building2 className='size-10' />
+              <p>Nenhum hotel encontrado com estes filtros.</p>
+              <button type='button' onClick={resetAll} className='text-sm font-semibold text-primary underline'>Ver todos os hotéis</button>
+            </div>
+          ) : (
+            <div className='grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4'>
+              {visible.map((h) => <HotelCard key={h.id} hotel={h} search={search} onShowMap={showOnMap} />)}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Botão flutuante Mapa/Lista: sempre à mão, no telemóvel e no computador. */}
+      {loaded && (
+        <div className='pointer-events-none fixed inset-x-0 bottom-24 z-40 flex justify-center md:bottom-8'>
+          <button
+            type='button'
+            onClick={() => setView((v) => (v === 'list' ? 'map' : 'list'))}
+            className='pointer-events-auto inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-bold text-background shadow-lift transition hover:scale-105'
+          >
+            {view === 'list' ? <><MapIcon className='size-4' />Ver no mapa</> : <><List className='size-4' />Ver lista</>}
+          </button>
+        </div>
+      )}
+
+      <FiltersSheet
+        open={filtersOpen}
+        onOpenChange={setFiltersOpen}
+        filters={filters}
+        onChange={setFilters}
+        provinces={provinces}
+        hasPosition={!!userPos}
+        resultCount={visible.length}
+      />
     </main>
   );
 }
