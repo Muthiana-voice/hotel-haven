@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 const navLink = (active: boolean) =>
   cn(
-    'inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition',
+    'inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition xl:gap-2 xl:px-3.5 xl:text-sm',
     active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
   );
 
@@ -34,7 +34,7 @@ export function SiteHeader() {
           <Logo size={36} />
         </Link>
 
-        <nav aria-label='Navegação principal' className='hidden items-center gap-1 lg:flex'>
+        <nav aria-label='Navegação principal' className='hidden items-center gap-0.5 md:flex xl:gap-1'>
           <Link to='/' search={{}} className={navLink(pathname === '/' || pathname.startsWith('/hotel/'))}>
             <Compass className='size-4' />Explorar
           </Link>
