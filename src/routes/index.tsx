@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Building2, Heart, List, Map as MapIcon, ShieldCheck, SlidersHorizontal, Wallet, Banknote } from 'lucide-react';
 import { z } from 'zod';
@@ -18,7 +18,7 @@ import { availableRoomsQuery, formatDatePt, validStay } from '@/lib/availability
 import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, getAvailableRoomPrices, hasAmenity, isBeach, matchesPriceRange, normalizeText, toHotelView } from '@/lib/hotel-utils';
 import { formatMZN } from '@/lib/format';
 import { useFavorites } from '@/lib/favorites';
-import { getCurrentPosition } from '@/lib/route';
+import { getCurrentLocation } from '@/lib/route';
 import { cn } from '@/lib/utils';
 
 const searchSchema = z.object({
@@ -26,6 +26,7 @@ const searchSchema = z.object({
   checkin: z.string().optional(),
   checkout: z.string().optional(),
   guests: z.coerce.number().int().min(1).optional(),
+  maxPrice: z.coerce.number().int().min(500).max(100000).optional(),
 });
 
 type Sort = 'relevance' | 'price' | 'rating' | 'near';
@@ -76,6 +77,7 @@ export const Route = createFileRoute('/')({
 
 function Home() {
   const search = Route.useSearch();
+  const navigate = useNavigate();
   const { data, isPending, isError, error: loadError, refetch, isFetching } = useQuery(hotelsQuery());
   const favorites = useFavorites();
 
@@ -84,6 +86,7 @@ function Home() {
   const availability = useQuery({ ...availableRoomsQuery(stay?.checkIn ?? '', stay?.checkOut ?? '', search.guests ?? 1), enabled: !!stay });
 
   const [userPos, setUserPos] = useState<[number, number] | null>(null);
+  const [userAccuracy, setUserAccuracy] = useState<number | null>(null);
   const [city, setCity] = useState<string | undefined>(search.city);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<Sort>('relevance');
@@ -140,6 +143,7 @@ function Home() {
       if (city && !normalizeText(h.city + ' ' + (h.province ?? '')).includes(normalizeText(city))) return false;
       if (filters.province && h.province !== filters.province) return false;
       if (!matchesPriceRange(h.prices, filters.minPrice, filters.maxPrice)) return false;
+      if (search.maxPrice && !matchesPriceRange(h.prices, 0, search.maxPrice)) return false;
       if (filters.minRating && h.rating < filters.minRating) return false;
       if (filters.maxDistance && (h.distanceKm == null || h.distanceKm > filters.maxDistance)) return false;
       if (filters.payOnly && !h.payAtHotel) return false;
@@ -161,16 +165,19 @@ function Home() {
     else if (sort === 'rating' || sort === 'relevance') list.sort(byNumber((h) => h.rating, -1));
     else if (sort === 'near') list.sort(byNumber((h) => h.distanceKm, 1));
     return list;
-  }, [views, city, filters, sort, favorites, availability.data]);
+  }, [views, city, filters, sort, favorites, availability.data, search.maxPrice]);
 
   const activeCount = countActiveFilters(filters);
-  const priceFilterActive = filters.minPrice > 0 || filters.maxPrice > 0;
-  const priceSummary = filters.minPrice > 0 && filters.maxPrice > 0
-    ? formatMZN(filters.minPrice) + ' a ' + formatMZN(filters.maxPrice)
-    : filters.minPrice > 0
-      ? 'Desde ' + formatMZN(filters.minPrice)
-      : filters.maxPrice > 0 ? 'Até ' + formatMZN(filters.maxPrice) : '';
-  const filtersActive = activeCount > 0 || !!city;
+  const priceFilterActive = !!search.maxPrice || filters.minPrice > 0 || filters.maxPrice > 0;
+  const priceSummary = [
+    search.maxPrice ? 'Até ' + formatMZN(search.maxPrice) : '',
+    filters.minPrice > 0 && filters.maxPrice > 0
+      ? formatMZN(filters.minPrice) + ' a ' + formatMZN(filters.maxPrice)
+      : filters.minPrice > 0
+        ? 'Desde ' + formatMZN(filters.minPrice)
+        : filters.maxPrice > 0 ? 'Até ' + formatMZN(filters.maxPrice) : '',
+  ].filter(Boolean).join(' · ');
+  const filtersActive = activeCount > 0 || !!city || !!search.maxPrice;
 
   function resetAll() {
     cityTouched.current = true;
@@ -178,6 +185,7 @@ function Home() {
     setFilters(DEFAULT_FILTERS);
     setSort('relevance');
     setMessage('A mostrar todos os hotéis.');
+    void navigate({ to: '/', search: (current) => ({ ...current, city: undefined, maxPrice: undefined }) });
   }
 
   function pickCity(name: string) {
@@ -189,8 +197,10 @@ function Home() {
   async function toggleNearby() {
     if (filters.nearby) { patch({ nearby: false }); return; }
     try {
-      const pos = userPos ?? (await getCurrentPosition());
+      const current = await getCurrentLocation();
+      const pos = current.position;
       setUserPos(pos);
+      setUserAccuracy(current.accuracy);
       setCity(undefined);
       cityTouched.current = true;
       patch({ nearby: true });
@@ -351,7 +361,7 @@ function Home() {
               </button>
             </div>
           ) : view === 'map' ? (
-            <HotelsMapView hotels={visible} focusId={mapFocus} userPos={userPos} className='h-[calc(100dvh-12rem)] min-h-[480px]' />
+            <HotelsMapView hotels={visible} focusId={mapFocus} userPos={userPos} userAccuracy={userAccuracy} className='h-[calc(100dvh-12rem)] min-h-[480px]' />
           ) : visible.length === 0 ? (
             <div className='grid place-items-center gap-3 rounded-3xl border border-dashed py-20 text-center text-muted-foreground'>
               <Building2 className='size-10' />
