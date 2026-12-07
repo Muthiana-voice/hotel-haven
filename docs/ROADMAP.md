@@ -94,3 +94,9 @@ Atualizar sempre que o dono decidir algo novo.
 - Os formulários administrativos receberam estados de foco consistentes e um selector de ficheiros alinhado com a identidade visual. O editor de quartos mostra pré-visualizações das fotografias novas antes de guardar.
 - Mantidas as funcionalidades existentes e o layout global da área pública. Sem alterações a tabelas, dados, Storage, políticas RLS, Auth, pagamentos ou ficheiros protegidos.
 - Os atalhos usam navegação por âncoras e deslocamento horizontal em ecrãs estreitos. A verificação final de CI/build/TypeScript ainda depende de uma execução confirmada do GitHub Actions.
+
+## Resultado da verificação após as melhorias administrativas (7 dez 2026)
+- GitHub Actions (execuções 64 a 66): instalação de dependências e build de produção concluídos com sucesso; a etapa `tsc --noEmit` falhou.
+- A falha contém os mesmos diagnósticos que já apareciam na execução 53, anterior a estas alterações: `BookingDialog.tsx`, `FiltersSheet.tsx`, `SearchBar.tsx`, `availability.ts`, `hotel.$id.tsx` e `index.tsx`. Nenhum dos ficheiros alterados nesta continuação surge na lista de erros.
+- Confirma-se, por isso, que a falha de TypeScript é preexistente e não foi introduzida pela uniformização visual. Lint e testes não foram executados pela pipeline, porque o passo de TypeScript terminou com erro.
+- Não foram modificados os ficheiros com esses diagnósticos, por estarem fora do âmbito desta tarefa; em particular, não houve nova alteração ao ficheiro protegido `src/routes/hotel.$id.tsx`.
