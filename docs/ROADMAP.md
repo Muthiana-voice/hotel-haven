@@ -141,3 +141,8 @@ Atualizar sempre que o dono decidir algo novo.
 - GitHub Actions execução #123, commit `ebe4bf7`: instalação, build e `tsc --noEmit` passaram.
 - O lint continua a falhar com 2.802 erros de Prettier e 10 avisos, reportados em 77 ficheiros do repositório. Os avisos de dependências React introduzidos nos dois componentes GPS/pesquisa foram eliminados; os avisos remanescentes são maioritariamente regras Fast Refresh e um hook pré-existente no painel de administração.
 - Os testes foram ignorados porque o lint falhou. A normalização da formatação de todo o repositório permanece como trabalho separado.
+
+## Verificação da pesquisa por preço com incremento uniforme (7 dez 2026)
+- GitHub Actions execução #125, commit `a09a575`: instalação, build e TypeScript passaram.
+- O incremento do preço foi uniformizado: cada toque em `+` ou `−` altera o limite em 500 MZN; o estado inicial é “Sem limite”.
+- O lint continua a falhar com 2.802 erros e 10 avisos em 77 ficheiros, sobretudo Prettier. Os testes são ignorados depois do lint; não declarar testes aprovados.
