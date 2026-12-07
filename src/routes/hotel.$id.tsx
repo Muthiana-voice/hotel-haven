@@ -145,7 +145,7 @@ function HotelPage() {
                     {r.description && <p className="text-sm text-muted-foreground">{r.description}</p>}
                     <p className="inline-flex items-center gap-1 text-sm"><Users className="size-4" />Até {r.capacity} hóspedes</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {r.amenities?.map((a) => <Badge key={a} variant="secondary">{a}</Badge>)}
+                      {r.amenities?.map((a: string) => <Badge key={a} variant="secondary">{a}</Badge>)}
                     </div>
                     <CompareToggle item={{ key: `room-${r.id}`, kind: "room", hotelId: hotel.id, name: r.name, subtitle: hotel.name, price: Number(r.price_per_night), capacity: r.capacity, amenities: r.amenities }} />
                   </div>

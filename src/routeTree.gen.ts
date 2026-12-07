@@ -10,18 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as HotelIdRouteImport } from './routes/hotel.$id'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as MapaRouteImport } from './routes/mapa'
+import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as ReservasRouteImport } from './routes/reservas'
+import { Route as AdminGeralRouteImport } from './routes/admin.geral'
+import { Route as AdminHotelRouteImport } from './routes/admin.hotel'
+import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
+import { Route as HotelIdRouteImport } from './routes/hotel.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HotelIdRoute = HotelIdRouteImport.update({
-  id: '/hotel/$id',
-  path: '/hotel/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -29,44 +29,122 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MapaRoute = MapaRouteImport.update({
+  id: '/mapa',
+  path: '/mapa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReservasRoute = ReservasRouteImport.update({
+  id: '/reservas',
+  path: '/reservas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminGeralRoute = AdminGeralRouteImport.update({
+  id: '/admin/geral',
+  path: '/admin/geral',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminHotelRoute = AdminHotelRouteImport.update({
+  id: '/admin/hotel',
+  path: '/admin/hotel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: '/auth/callback',
+  id: '/auth_/callback',
   path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HotelIdRoute = HotelIdRouteImport.update({
+  id: '/hotel/$id',
+  path: '/hotel/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/hotel/$id': typeof HotelIdRoute
   '/auth': typeof AuthRoute
+  '/mapa': typeof MapaRoute
+  '/perfil': typeof PerfilRoute
+  '/reservas': typeof ReservasRoute
+  '/admin/geral': typeof AdminGeralRoute
+  '/admin/hotel': typeof AdminHotelRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/hotel/$id': typeof HotelIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/hotel/$id': typeof HotelIdRoute
   '/auth': typeof AuthRoute
+  '/mapa': typeof MapaRoute
+  '/perfil': typeof PerfilRoute
+  '/reservas': typeof ReservasRoute
+  '/admin/geral': typeof AdminGeralRoute
+  '/admin/hotel': typeof AdminHotelRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/hotel/$id': typeof HotelIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/hotel/$id': typeof HotelIdRoute
   '/auth': typeof AuthRoute
-  '/auth/callback': typeof AuthCallbackRoute
+  '/mapa': typeof MapaRoute
+  '/perfil': typeof PerfilRoute
+  '/reservas': typeof ReservasRoute
+  '/admin/geral': typeof AdminGeralRoute
+  '/admin/hotel': typeof AdminHotelRoute
+  '/auth_/callback': typeof AuthCallbackRoute
+  '/hotel/$id': typeof HotelIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/hotel/$id' | '/auth' | '/auth/callback'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/mapa'
+    | '/perfil'
+    | '/reservas'
+    | '/admin/geral'
+    | '/admin/hotel'
+    | '/auth/callback'
+    | '/hotel/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/hotel/$id' | '/auth' | '/auth/callback'
-  id: '__root__' | '/' | '/hotel/$id' | '/auth' | '/auth/callback'
+  to:
+    | '/'
+    | '/auth'
+    | '/mapa'
+    | '/perfil'
+    | '/reservas'
+    | '/admin/geral'
+    | '/admin/hotel'
+    | '/auth/callback'
+    | '/hotel/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/mapa'
+    | '/perfil'
+    | '/reservas'
+    | '/admin/geral'
+    | '/admin/hotel'
+    | '/auth_/callback'
+    | '/hotel/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  HotelIdRoute: typeof HotelIdRoute
   AuthRoute: typeof AuthRoute
+  MapaRoute: typeof MapaRoute
+  PerfilRoute: typeof PerfilRoute
+  ReservasRoute: typeof ReservasRoute
+  AdminGeralRoute: typeof AdminGeralRoute
+  AdminHotelRoute: typeof AdminHotelRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  HotelIdRoute: typeof HotelIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,13 +156,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/hotel/$id': {
-      id: '/hotel/$id'
-      path: '/hotel/$id'
-      fullPath: '/hotel/$id'
-      preLoaderRoute: typeof HotelIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -92,11 +163,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/callback': {
-      id: '/auth/callback'
+    '/mapa': {
+      id: '/mapa'
+      path: '/mapa'
+      fullPath: '/mapa'
+      preLoaderRoute: typeof MapaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reservas': {
+      id: '/reservas'
+      path: '/reservas'
+      fullPath: '/reservas'
+      preLoaderRoute: typeof ReservasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/geral': {
+      id: '/admin/geral'
+      path: '/admin/geral'
+      fullPath: '/admin/geral'
+      preLoaderRoute: typeof AdminGeralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/hotel': {
+      id: '/admin/hotel'
+      path: '/admin/hotel'
+      fullPath: '/admin/hotel'
+      preLoaderRoute: typeof AdminHotelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth_/callback': {
+      id: '/auth_/callback'
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hotel/$id': {
+      id: '/hotel/$id'
+      path: '/hotel/$id'
+      fullPath: '/hotel/$id'
+      preLoaderRoute: typeof HotelIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -104,9 +217,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  HotelIdRoute: HotelIdRoute,
   AuthRoute: AuthRoute,
+  MapaRoute: MapaRoute,
+  PerfilRoute: PerfilRoute,
+  ReservasRoute: ReservasRoute,
+  AdminGeralRoute: AdminGeralRoute,
+  AdminHotelRoute: AdminHotelRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  HotelIdRoute: HotelIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
