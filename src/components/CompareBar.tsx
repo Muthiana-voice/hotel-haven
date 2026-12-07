@@ -58,29 +58,34 @@ export function CompareBar() {
     <>
       {/* No mobile fica acima da barra inferior de navegação. */}
       <div className='fixed inset-x-3 bottom-[4.75rem] z-40 rounded-2xl border bg-card/95 shadow-lift backdrop-blur md:bottom-3 md:left-[calc(var(--sidebar-width)+0.75rem)]'>
-        <div className='mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3'>
-          <span className='text-sm font-semibold text-muted-foreground'>
-            {items.length} de {MAX_COMPARE} selecionados
-          </span>
-          <div className='flex flex-1 flex-wrap gap-2'>
+        <div className='mx-auto flex max-w-5xl flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-3'>
+          <div className='flex items-center justify-between gap-2 sm:shrink-0'>
+            <span className='text-xs font-bold text-muted-foreground sm:text-sm'>
+              {items.length} de {MAX_COMPARE} hotéis
+            </span>
+            <span className='text-[11px] font-semibold text-muted-foreground sm:hidden'>Comparação</span>
+          </div>
+          <div className='flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0'>
             {items.map((i) => (
-              <span key={i.key} className='inline-flex items-center gap-2 rounded-full bg-violet-soft py-1 pl-1 pr-3 text-sm font-medium text-violet-ink'>
+              <span key={i.key} className='inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-violet-soft py-1 pl-1 pr-1.5 text-xs font-semibold text-violet-ink sm:pr-2'>
                 {i.image ? (
                   <img src={i.image} alt='' className='size-7 rounded-full object-cover' />
                 ) : (
                   <span className='grid size-7 place-items-center rounded-full bg-card text-xs font-bold'>{i.name.slice(0, 1)}</span>
                 )}
                 <span className='max-w-28 truncate'>{i.name}</span>
-                <button aria-label={'Remover ' + i.name} onClick={() => compareStore.toggle(i)}>
+                <button type='button' aria-label={'Remover ' + i.name} title='Remover da comparação' className='grid size-7 place-items-center rounded-full transition hover:bg-violet/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' onClick={() => compareStore.toggle(i)}>
                   <X className='size-3.5' />
                 </button>
               </span>
             ))}
           </div>
-          <Button variant='ghost' size='sm' onClick={() => compareStore.clear()}>Limpar</Button>
-          <Button size='sm' className='rounded-full' disabled={items.length < 2} onClick={() => setOpen(true)}>
-            <Scale /> Comparar agora
-          </Button>
+          <div className='grid grid-cols-2 gap-2 sm:flex sm:shrink-0'>
+            <Button type='button' variant='ghost' size='sm' className='h-9 rounded-full' onClick={() => compareStore.clear()}>Limpar</Button>
+            <Button type='button' size='sm' className='h-9 rounded-full' disabled={items.length < 2} onClick={() => setOpen(true)}>
+              <Scale /> Comparar
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -103,7 +108,8 @@ export function CompareBar() {
             </Button>
           </div>
 
-          <div className='mt-2 space-y-2'>
+          <div className='mt-2 overflow-x-auto'>
+            <div className='min-w-[34rem] space-y-2'>
             <div className='grid gap-2' style={cols}>
               <span />
               {items.map((i) => (
@@ -151,7 +157,8 @@ export function CompareBar() {
                 ))}
               </div>
             )}
-            <p className='pt-1 text-xs text-muted-foreground'>O melhor valor de cada linha fica em verde.</p>
+              <p className='pt-1 text-xs text-muted-foreground'>O melhor valor de cada linha fica em verde.</p>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
