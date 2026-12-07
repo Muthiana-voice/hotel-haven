@@ -21,6 +21,7 @@ describe('firstConflict', () => {
     expect(firstConflict(busy, '2026-12-25', '2026-12-27')).toBeNull();
     expect(firstConflict(busy, '', '')).toBeNull();
     expect(firstConflict(busy, '2026-12-24', '2026-12-23')).toBeNull();
+    expect(firstConflict(busy, '2026-02-30', '2026-03-02')).toBeNull();
   });
 });
 
@@ -30,6 +31,8 @@ describe('validStay / formatDatePt', () => {
     expect(validStay('2099-01-05', '2099-01-02')).toBeNull();
     expect(validStay('2000-01-01', '2000-01-03')).toBeNull();
     expect(validStay('abc', 'def')).toBeNull();
+    expect(validStay('2026-02-30', '2026-03-02')).toBeNull();
+    expect(validStay('2026-12-10', '2026-13-01')).toBeNull();
   });
   it('aceita datas futuras válidas', () => {
     expect(validStay('2099-01-01', '2099-01-03')).toEqual({ checkIn: '2099-01-01', checkOut: '2099-01-03' });
