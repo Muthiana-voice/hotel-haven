@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Crosshair, ExternalLink, Loader2, LocateFixed, X } from 'lucide-react';
+import { ExternalLink, Loader2, LocateFixed, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ImagePlaceholder } from '@/components/ImagePlaceholder';
@@ -44,7 +44,11 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
     Number.isFinite(h.latitude) && Number.isFinite(h.longitude) &&
     h.latitude >= -90 && h.latitude <= 90 && h.longitude >= -180 && h.longitude <= 180
   ), [hotels]);
-  const hasTarget = selected != null && selected.latitude != null && selected.longitude != null;
+  const hasTarget = selected != null &&
+    selected.latitude != null && selected.longitude != null &&
+    Number.isFinite(selected.latitude) && Number.isFinite(selected.longitude) &&
+    selected.latitude >= -90 && selected.latitude <= 90 &&
+    selected.longitude >= -180 && selected.longitude <= 180;
 
   const straightKm = me && hasTarget ? haversineKm(me, [selected.latitude as number, selected.longitude as number]) : null;
   const addressLine = selected ? [selected.address, selected.city].filter(Boolean).join(', ') : '';
@@ -60,7 +64,9 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
       setMe(current.position);
       setAccuracy(current.accuracy);
       setRoute(null);
-      if (current.accuracy > 300) {
+      if (!current.accuracy) {
+        toast.warning('Localização encontrada, mas o dispositivo não indicou a margem de precisão.');
+      } else if (current.accuracy > 300) {
         toast.warning('Localização encontrada, mas o dispositivo indica uma margem de ±' + Math.round(current.accuracy) + ' m. Active o GPS ou tente junto a uma janela.');
       } else {
         toast.success('Localização actualizada. Precisão indicada: ±' + Math.round(current.accuracy) + ' m.');
