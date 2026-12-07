@@ -265,7 +265,16 @@ function Home() {
                 </p>
                 {filtersActive && <button type='button' onClick={resetAll} className='mt-1 text-sm font-semibold text-primary underline'>Limpar filtros</button>}
               </div>
-              <div role='group' aria-label='Ordenar' className='flex max-w-full gap-1 overflow-x-auto rounded-full border bg-card p-1 shadow-soft'>
+              <div className='flex max-w-full flex-wrap items-center justify-end gap-2'>
+                <div role='group' aria-label='Modo de visualização' className='flex shrink-0 gap-1 rounded-full border bg-card p-1 shadow-soft'>
+                  <button type='button' aria-pressed={view === 'list'} onClick={() => setView('list')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'list' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+                    <List className='size-4' />Lista
+                  </button>
+                  <button type='button' aria-pressed={view === 'map'} onClick={() => setView('map')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'map' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+                    <MapIcon className='size-4' />Mapa
+                  </button>
+                </div>
+                <div role='group' aria-label='Ordenar' className='flex max-w-full gap-1 overflow-x-auto rounded-full border bg-card p-1 shadow-soft'>
                 {SORTS.map((s) => (
                   <button
                     key={s.id}
@@ -279,6 +288,7 @@ function Home() {
                     {s.label}
                   </button>
                 ))}
+                </div>
               </div>
             </div>
           )}
@@ -318,19 +328,6 @@ function Home() {
           )}
         </section>
       </div>
-
-      {/* Botão flutuante Mapa/Lista: sempre à mão, no telemóvel e no computador. */}
-      {loaded && (
-        <div className='pointer-events-none fixed inset-x-0 bottom-24 z-40 flex justify-center md:bottom-8'>
-          <button
-            type='button'
-            onClick={() => setView((v) => (v === 'list' ? 'map' : 'list'))}
-            className='pointer-events-auto inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-bold text-background shadow-lift transition hover:scale-105'
-          >
-            {view === 'list' ? <><MapIcon className='size-4' />Ver no mapa</> : <><List className='size-4' />Ver lista</>}
-          </button>
-        </div>
-      )}
 
       <FiltersSheet
         open={filtersOpen}
