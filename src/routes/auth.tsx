@@ -15,13 +15,13 @@ export const Route = createFileRoute('/auth')({ component: AuthPage });
 
 // Estilo neumórfico: aplicado só nesta página, com valores fixos (sem alterar o tema global).
 // Textos escuros sobre fundo claro para manter bom contraste; ações principais em azul sólido.
-const RAISED = 'shadow-[8px_8px_16px_#C5CCDB,-8px_-8px_16px_#FFFFFF]';
-const SOFT = 'shadow-[5px_5px_10px_#C5CCDB,-5px_-5px_10px_#FFFFFF]';
-const INSET = 'shadow-[inset_5px_5px_10px_#C5CCDB,inset_-5px_-5px_10px_#FFFFFF]';
+const RAISED = 'shadow-soft';
+const SOFT = 'shadow-sm';
+const INSET = 'shadow-inner';
 
-const field = 'mt-2 h-12 w-full rounded-2xl border-0 bg-[#E8EDF5] px-4 text-[15px] text-[#1F2A44] outline-none transition focus:ring-2 focus:ring-[#2447C7]/40 ' + INSET;
-const primaryBtn = 'h-12 w-full rounded-full bg-[#2447C7] text-base font-bold text-white shadow-[0_8px_18px_rgba(36,71,199,0.35)] transition hover:bg-[#1D3AA8] disabled:cursor-not-allowed disabled:opacity-60';
-const softBtn = 'flex h-12 w-full items-center justify-center gap-3 rounded-full bg-[#E8EDF5] px-4 text-[15px] font-semibold text-[#1F2A44] transition active:shadow-[inset_5px_5px_10px_#C5CCDB,inset_-5px_-5px_10px_#FFFFFF] disabled:cursor-not-allowed disabled:opacity-60 ' + SOFT;
+const field = 'mt-2 h-12 w-full rounded-2xl border border-input bg-background px-4 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
+const primaryBtn = 'h-12 w-full rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lift transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60';
+const softBtn = 'flex h-12 w-full items-center justify-center gap-3 rounded-full border bg-card px-4 text-[15px] font-semibold text-foreground transition hover:border-primary/30 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60 ' + SOFT;
 
 function GoogleGlyph() {
   return (
@@ -185,49 +185,55 @@ function AuthPage() {
   }
 
   return (
-    <main className='grid min-h-screen bg-[#E8EDF5] text-[#1F2A44] lg:grid-cols-2'>
-      <aside className='relative hidden overflow-hidden bg-[#E8EDF5] p-12 lg:flex lg:flex-col lg:justify-between'>
+    <main className='grid min-h-screen bg-background text-foreground lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]'>
+      <aside className='relative hidden min-h-screen overflow-hidden bg-[#111C3B] p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16'>
         <Link to='/' search={{}} aria-label='Voltar à página inicial'><Logo size={44} /></Link>
-        <div className='max-w-md'>
-          <h2 className='font-display text-4xl font-extrabold leading-tight tracking-tight'>O mundo mais perto de si.</h2>
-          <p className='mt-4 text-lg text-[#4A5675]'>Descubra, compare e reserve hotéis em Moçambique. Reserve em segundos e pague no hotel.</p>
+        <div className='relative z-10 max-w-lg'>
+          <p className='mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-[#9AB4FF]'>LUV CONECT · Moçambique</p>
+          <h2 className='font-display text-5xl font-extrabold leading-[1.04] tracking-tight xl:text-6xl'>O mundo mais perto de si.</h2>
+          <p className='mt-5 max-w-md text-lg leading-relaxed text-white/70'>Descubra alojamentos, compare opções e organize a sua estadia em Moçambique com uma experiência simples e transparente.</p>
+          <div className='mt-8 flex flex-wrap gap-2 text-xs font-bold'>
+            <span className='rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-white/85'>Pague no hotel</span>
+            <span className='rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-white/85'>Preços em MZN</span>
+            <span className='rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-white/85'>Hotéis aprovados</span>
+          </div>
         </div>
-        <div aria-hidden='true' className={'pointer-events-none absolute -bottom-24 -right-24 size-96 rounded-full bg-[#E8EDF5] ' + RAISED} />
-        <div aria-hidden='true' className={'pointer-events-none absolute bottom-24 right-24 size-16 rounded-full bg-[#E8EDF5] ' + INSET} />
-        <p className='relative text-sm text-[#4A5675]'>Reservas simples, em qualquer lugar.</p>
+        <div aria-hidden='true' className='pointer-events-none absolute -bottom-24 -right-24 size-[30rem] rounded-full bg-primary/20 blur-3xl' />
+        <div aria-hidden='true' className='pointer-events-none absolute right-20 top-1/4 size-24 rounded-full bg-violet/25 blur-2xl' />
+        <p className='relative z-10 text-sm text-white/45'>Reservas simples, em qualquer lugar.</p>
       </aside>
 
       <section className='flex flex-col justify-center px-5 py-10 sm:px-10'>
         <div className='mx-auto w-full max-w-md'>
-          <Link to='/' search={{}} className='mb-6 inline-flex items-center gap-1.5 text-sm text-[#4A5675] hover:text-[#1F2A44]'>
+          <Link to='/' search={{}} className='mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground'>
             <ArrowLeft className='size-4' />Voltar ao início
           </Link>
 
           <div className='mb-6 flex flex-col items-center text-center lg:hidden'>
             <LogoMark size={64} />
-            <p className='mt-3 font-display text-2xl font-extrabold tracking-tight'>LUV <span className='text-[#2447C7]'>CONECT</span></p>
-            <p className='mt-1 text-sm text-[#4A5675]'>Entre para reservar e acompanhar as suas reservas.</p>
+            <p className='mt-3 font-display text-2xl font-extrabold tracking-tight'>LUV <span className='text-primary'>CONECT</span></p>
+            <p className='mt-1 text-sm text-muted-foreground'>Entre para reservar e acompanhar as suas reservas.</p>
           </div>
 
-          <div className={'rounded-[32px] bg-[#E8EDF5] p-6 sm:p-8 ' + RAISED}>
+          <div className='rounded-[2rem] border bg-card p-6 shadow-lift sm:p-8'>
             {recovering ? (
               <form onSubmit={saveNewPassword} className='space-y-4'>
                 <h1 className='font-display text-3xl font-extrabold tracking-tight'>Nova palavra-passe</h1>
                 <label className='block text-sm font-medium'>Nova palavra-passe
                   <input type={showPassword ? 'text' : 'password'} required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={field} autoComplete='new-password' />
-                  <span className='mt-1.5 block text-xs text-[#4A5675]'>Mínimo de 8 caracteres, com letras e pelo menos um número.</span>
+                  <span className='mt-1.5 block text-xs text-muted-foreground'>Mínimo de 8 caracteres, com letras e pelo menos um número.</span>
                 </label>
                 <label className='block text-sm font-medium'>Confirmar nova palavra-passe
                   <input type={showPassword ? 'text' : 'password'} required minLength={8} value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} className={field} autoComplete='new-password' />
                 </label>
-                <button type='button' onClick={() => setShowPassword((v) => !v)} className='inline-flex items-center gap-1.5 text-sm font-medium text-[#2447C7] hover:underline'>
+                <button type='button' onClick={() => setShowPassword((v) => !v)} className='inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline'>
                   {showPassword ? <EyeOff className='size-4' /> : <Eye className='size-4' />}{showPassword ? 'Ocultar' : 'Mostrar'} palavra-passe
                 </button>
                 <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A guardar…' : 'Guardar palavra-passe'}</button>
               </form>
             ) : (
               <>
-                <div role='tablist' aria-label='Entrar ou criar conta' className={'grid grid-cols-2 gap-1.5 rounded-full bg-[#E8EDF5] p-1.5 ' + INSET}>
+                <div role='tablist' aria-label='Entrar ou criar conta' className='grid grid-cols-2 gap-1.5 rounded-full bg-muted p-1.5'>
                   {(['login', 'register'] as const).map((m) => (
                     <button
                       key={m}
@@ -237,7 +243,7 @@ function AuthPage() {
                       onClick={() => setMode(m)}
                       className={cn(
                         'h-10 rounded-full text-sm font-semibold transition',
-                        mode === m ? 'bg-[#E8EDF5] text-[#2447C7] ' + SOFT : 'text-[#4A5675] hover:text-[#1F2A44]',
+                        mode === m ? 'bg-card text-primary shadow-soft' : 'text-muted-foreground hover:text-foreground',
                       )}
                     >
                       {m === 'login' ? 'Entrar' : 'Criar conta'}
@@ -251,8 +257,8 @@ function AuthPage() {
                   <GoogleGlyph />{isRegister ? 'Criar conta com Google' : 'Continuar com Google'}
                 </button>
 
-                <div className='my-5 flex items-center gap-3 text-xs text-[#4A5675]'>
-                  <span className='h-px flex-1 bg-[#C5CCDB]' /><span>ou com e-mail</span><span className='h-px flex-1 bg-[#C5CCDB]' />
+                <div className='my-5 flex items-center gap-3 text-xs text-muted-foreground'>
+                  <span className='h-px flex-1 bg-border' /><span>ou com e-mail</span><span className='h-px flex-1 bg-border' />
                 </div>
 
                 <form onSubmit={submitEmail} className='space-y-4'>
@@ -268,7 +274,7 @@ function AuthPage() {
                       </div>
                       <label className='block text-sm font-medium'>WhatsApp
                         <input type='tel' inputMode='tel' required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder='84 123 4567' className={field} autoComplete='tel' />
-                        <span className='mt-1.5 block text-xs text-[#4A5675]'>Número de Moçambique (+258). O hotel usa-o para confirmar a sua reserva.</span>
+                        <span className='mt-1.5 block text-xs text-muted-foreground'>Número de Moçambique (+258). O hotel usa-o para confirmar a sua reserva.</span>
                       </label>
                     </>
                   )}
@@ -277,29 +283,29 @@ function AuthPage() {
                   </label>
                   <label className='block text-sm font-medium'>{isRegister ? 'Escolha uma palavra-passe' : 'Palavra-passe'}
                     <input type={showPassword ? 'text' : 'password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={field} autoComplete={isRegister ? 'new-password' : 'current-password'} />
-                    {isRegister && <span className='mt-1.5 block text-xs text-[#4A5675]'>Mínimo de 8 caracteres, com letras e pelo menos um número.</span>}
+                    {isRegister && <span className='mt-1.5 block text-xs text-muted-foreground'>Mínimo de 8 caracteres, com letras e pelo menos um número.</span>}
                   </label>
                   {isRegister && (
                     <label className='block text-sm font-medium'>Confirmar palavra-passe
                       <input type={showPassword ? 'text' : 'password'} required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={field} autoComplete='new-password' />
                     </label>
                   )}
-                  <button type='button' onClick={() => setShowPassword((v) => !v)} className='inline-flex items-center gap-1.5 text-sm font-medium text-[#2447C7] hover:underline'>
+                  <button type='button' onClick={() => setShowPassword((v) => !v)} className='inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline'>
                     {showPassword ? <EyeOff className='size-4' /> : <Eye className='size-4' />}{showPassword ? 'Ocultar' : 'Mostrar'} palavra-passe
                   </button>
                   {!isRegister && (
                     <div className='text-right'>
-                      <button type='button' onClick={forgotPassword} className='text-sm font-medium text-[#2447C7] hover:underline'>Esqueci a palavra-passe</button>
+                      <button type='button' onClick={forgotPassword} className='text-sm font-medium text-primary hover:underline'>Esqueci a palavra-passe</button>
                     </div>
                   )}
                   <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A processar…' : isRegister ? 'Criar conta' : 'Entrar'}</button>
                 </form>
 
-                <button type='button' className={'mt-5 ' + softBtn + ' font-bold text-[#2447C7]'} onClick={() => void navigate({ to: '/', search: {} })}>
+                <button type='button' className={'mt-5 ' + softBtn + ' font-bold text-primary'} onClick={() => void navigate({ to: '/', search: {} })}>
                   Continuar como convidado
                 </button>
 
-                <p className='mt-6 text-center text-xs text-[#4A5675]'>Ao continuar, aceita os Termos e a Política de Privacidade.</p>
+                <p className='mt-6 text-center text-xs text-muted-foreground'>Ao continuar, aceita os Termos e a Política de Privacidade.</p>
               </>
             )}
           </div>
