@@ -28,7 +28,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors", maxZoom: 19,
       }).addTo(map);
-      markerRef.current = L.marker([latitude, longitude], { draggable: true }).addTo(map);
+      markerRef.current = L.marker(initialCoordinatesRef.current, { draggable: true }).addTo(map);
       map.on("click", (event: LeafletMouseEvent) => {
         const { lat, lng } = event.latlng;
         markerRef.current?.setLatLng([lat, lng]);
