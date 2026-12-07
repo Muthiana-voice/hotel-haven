@@ -156,7 +156,7 @@ function HotelPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-32 pt-5 sm:px-6">
+    <main className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-5 sm:px-6 lg:px-8">
       {/* Navegação de regresso */}
       <div className="mb-4 flex items-center justify-between">
         <Link
@@ -179,13 +179,13 @@ function HotelPage() {
 
       {/* Galeria de fotos */}
       <section className="space-y-3">
-        <div className="relative overflow-hidden rounded-3xl border bg-muted/40 shadow-soft">
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-muted/40 shadow-lift">
           <ImagePlaceholder
             src={mainImage}
             alt={hotel.name}
             width={1400}
             eager
-            className="aspect-[16/9] w-full object-cover transition-all duration-300 md:aspect-[21/9]"
+            className="aspect-[16/9] w-full object-cover transition-all duration-300 md:aspect-[2.15/1]"
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
           <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
@@ -235,7 +235,7 @@ function HotelPage() {
 
       {/* Resumo e mapa */}
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <div className="space-y-4 rounded-3xl border bg-card p-6 shadow-soft">
+        <div className="space-y-4 rounded-[1.75rem] border bg-card p-5 shadow-soft sm:p-7">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
               {hotel.name}
@@ -265,7 +265,7 @@ function HotelPage() {
           </div>
         </div>
 
-        <div className="space-y-3 rounded-3xl border bg-card p-5 shadow-soft">
+        <div className="space-y-3 rounded-[1.75rem] border bg-card p-5 shadow-soft sm:p-6">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-foreground">Localização no mapa</h3>
             {hotel.city && <span className="text-xs text-muted-foreground">{hotel.city}</span>}
@@ -328,10 +328,10 @@ function HotelPage() {
       </div>
 
       {/* Quartos */}
-      <section id="quartos" className="mt-10 scroll-mt-20">
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b pb-3">
+      <section id="quartos" className="mt-10 scroll-mt-24">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-4">
           <div>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Quartos disponíveis</h2>
+            <div><p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">A sua estadia</p><h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Quartos disponíveis</h2></div>
             <p className="text-xs text-muted-foreground">Escolha a opção ideal para a sua estadia</p>
           </div>
           {stay && (
@@ -379,14 +379,14 @@ function HotelPage() {
               return (
                 <article
                   key={r.id}
-                  className="group grid gap-4 overflow-hidden rounded-3xl border bg-card p-4 shadow-soft transition duration-200 hover:shadow-lift sm:grid-cols-[220px_1fr_auto] sm:p-5"
+                  className="group grid gap-4 overflow-hidden rounded-[1.65rem] border bg-card p-3.5 shadow-soft transition duration-200 hover:border-primary/25 hover:shadow-lift sm:grid-cols-[240px_1fr_auto] sm:p-5"
                 >
-                  <div className="relative overflow-hidden rounded-2xl">
+                  <div className="relative overflow-hidden rounded-[1.35rem] bg-muted">
                     <ImagePlaceholder
                       src={r.images?.[0]}
                       alt={r.name}
                       width={500}
-                      className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-105 sm:h-full"
+                      className="aspect-[5/4] w-full object-cover transition duration-300 group-hover:scale-105 sm:h-full"
                     />
                   </div>
 
@@ -468,7 +468,7 @@ function HotelPage() {
 
       {/* Barra fixa no telemóvel (a barra de navegação de baixo fica escondida nesta página) */}
       {lowestPrice != null && (
-        <aside aria-label="Reserva rápida" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 p-3.5 shadow-lift backdrop-blur-md sm:hidden">
+        <aside aria-label="Reserva rápida" className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-card/95 p-3.5 shadow-lift backdrop-blur-xl sm:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-3">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">A partir de</span>
