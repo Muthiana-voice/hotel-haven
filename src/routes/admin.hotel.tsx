@@ -136,6 +136,7 @@ function HotelAdminPage() {
     setBusy(true);
     const previousPhoto = imageUrl;
     let uploadedPhoto: string | null = null;
+    let savedToDatabase = false;
     try {
       let photo = imageUrl;
       if (mainPhoto) {
@@ -161,6 +162,7 @@ function HotelAdminPage() {
         ? await supabase.from("hotels").update(payload).eq("id",hotelId).select("*").single()
         : await supabase.from("hotels").insert({...payload,approved:false,paused:false}).select("*").single();
       if (request.error) throw request.error;
+      savedToDatabase = true;
       const saved = request.data as Hotel;
       if (previousPhoto && previousPhoto !== saved.image_url) {
         await removeStoredImages([previousPhoto],userId);
@@ -172,7 +174,7 @@ function HotelAdminPage() {
       fillHotel(saved);
       toast.success("Dados do hotel guardados.");
     } catch(e) {
-      if (uploadedPhoto) await removeStoredImages([uploadedPhoto],userId);
+      if (uploadedPhoto && !savedToDatabase) await removeStoredImages([uploadedPhoto],userId);
       toast.error(e instanceof Error?e.message:"Não foi possível guardar o hotel.");
     } finally {
       setBusy(false);
