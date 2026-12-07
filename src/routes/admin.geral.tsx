@@ -168,16 +168,16 @@ function GeneralAdminPage(){
         </div>
       </article>)}</div>}
     </section>
-    <section className="rounded-2xl border bg-card p-5 sm:p-7">
-      <h2 className="text-xl font-semibold">Convidar gestor de hotel</h2>
+    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+      <p className="text-xs font-bold uppercase tracking-wider text-primary">Acesso e permissões</p><h2 className="mt-1 text-xl font-extrabold">Convidar gestor de hotel</h2>
       <p className="mt-1 text-sm text-muted-foreground">Indique o e-mail da pessoa. Se já tiver conta, passa a Gestor de Hotel de imediato; caso contrário o cargo é aplicado quando entrar no LUV CONECT com esse e-mail.</p>
       <form onSubmit={inviteHotelAdmin} className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <input type="email" required value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="gestor@hotel.co.mz" aria-label="E-mail do gestor de hotel" className="h-11 w-full rounded-lg border bg-background px-3 sm:max-w-sm" autoComplete="off"/>
+        <input type="email" required value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="gestor@hotel.co.mz" aria-label="E-mail do gestor de hotel" className="h-11 w-full rounded-2xl border bg-background px-3 sm:max-w-sm" autoComplete="off"/>
         <Button type="submit" disabled={busy==="invite"}><MailPlus className="mr-2 size-4"/>{busy==="invite"?"A registar…":"Convidar"}</Button>
       </form>
       {pendingInvites.length>0&&<div className="mt-5 space-y-2">
         <h3 className="text-sm font-medium">Convites pendentes ({pendingInvites.length})</h3>
-        {pendingInvites.map(i=><article key={i.email} className="flex items-center justify-between gap-3 rounded-xl border p-3 text-sm">
+        {pendingInvites.map(i=><article key={i.email} className="flex items-center justify-between gap-3 rounded-2xl border p-3 text-sm">
           <div className="min-w-0"><p className="truncate font-medium">{i.email}</p><p className="text-xs text-muted-foreground">Convidado em {new Date(i.created_at).toLocaleDateString("pt-MZ")} · aguarda a primeira entrada</p></div>
           <Button size="icon" variant="ghost" aria-label={"Cancelar convite de "+i.email} disabled={busy==="invite:"+i.email} onClick={()=>void cancelInvite(i.email)}><X className="size-4"/></Button>
         </article>)}
