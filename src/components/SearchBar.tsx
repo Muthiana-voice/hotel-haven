@@ -35,7 +35,7 @@ function displayDate(value?: string): string {
 
 export function SearchBar({ initial }: { initial: SearchValues }) {
   const navigate = useNavigate();
-  const [v, setV] = useState(initial);
+  const [v, setV] = useState({ ...initial, guests: initial.guests ?? 2 });
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const recents = useRecentSearches();
@@ -46,8 +46,8 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
   const checkoutMin = checkinDate ? new Date(checkinDate.getFullYear(), checkinDate.getMonth(), checkinDate.getDate() + 1) : todayDate;
 
   function go(values: SearchValues) {
-    void navigate({ to: '/', search: { ...values, city: values.city?.trim() || undefined } });
-    addRecentSearch({ city: values.city, checkin: values.checkin, checkout: values.checkout, guests: values.guests });
+    void navigate({ to: '/', search: { ...values, city: values.city?.trim() || undefined, guests: values.guests ?? 2 } });
+    addRecentSearch({ city: values.city, checkin: values.checkin, checkout: values.checkout, guests: values.guests ?? 2 });
     setTimeout(() => document.getElementById('hoteis')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
 
@@ -66,6 +66,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
           const start = parseLocalDate(v.checkin);
           const end = parseLocalDate(v.checkout);
           if ((v.checkin && !start) || (v.checkout && !end)) { toast.error('Seleccione datas válidas.'); return; }
+          if (!!v.checkin !== !!v.checkout) { toast.error('Seleccione as datas de entrada e de saída.'); return; }
           if (start && v.checkin! < today) { toast.error('A data de entrada não pode ser no passado.'); return; }
           if (start && end && end <= start) { toast.error('A saída tem de ser depois da entrada.'); return; }
           go(v);
