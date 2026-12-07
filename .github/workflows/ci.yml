@@ -1,9 +1,9 @@
 name: Verificação
 
-# Corre em cada alteração para main (e em pull requests): compila, verifica tipos e corre os testes.
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
 
 jobs:
@@ -14,10 +14,12 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Instalar dependências
         run: bun install --frozen-lockfile
-      # O build regenera src/routeTree.gen.ts, por isso vem antes da verificação de tipos.
+      # O build actualiza a árvore de rotas gerada; por isso precede o typecheck.
       - name: Build
         run: bun run build
-      - name: Tipos
-        run: bun run typecheck
+      - name: TypeScript
+        run: bunx tsc --noEmit
+      - name: Lint
+        run: bun run lint
       - name: Testes
         run: bun run test
