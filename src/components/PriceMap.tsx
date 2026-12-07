@@ -7,12 +7,13 @@ type Props = {
   selectedId: string | null;
   onSelect: (id: string) => void;
   userLocation: [number, number] | null;
+  userAccuracy?: number | null;
   route: [number, number][] | null;
   className?: string;
 };
 
 /** Mapa Leaflet com pins de preço (MZN 6.5k), posição do utilizador e rota. */
-export function PriceMap({ hotels, selectedId, onSelect, userLocation, route, className = '' }: Props) {
+export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccuracy = null, route, className = '' }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const leafletRef = useRef<any>(null);
@@ -62,7 +63,9 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, route, cl
     layer.clearLayers();
     const points: [number, number][] = [];
     hotels.forEach((h) => {
-      if (h.latitude == null || h.longitude == null) return;
+      if (h.latitude == null || h.longitude == null ||
+          !Number.isFinite(h.latitude) || !Number.isFinite(h.longitude) ||
+          h.latitude < -90 || h.latitude > 90 || h.longitude < -180 || h.longitude > 180) return;
       points.push([h.latitude, h.longitude]);
       const selected = h.id === selectedId;
       const icon = L.divIcon({
@@ -75,7 +78,7 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, route, cl
       marker.on('click', () => onSelectRef.current(h.id));
       marker.addTo(layer);
     });
-    const key = hotels.map((h) => h.id).join(',');
+    const key = hotels.map((h) => h.id + ':' + h.latitude + ':' + h.longitude).join(',');
     if (points.length > 0 && fittedRef.current !== key) {
       fittedRef.current = key;
       if (points.length === 1) map.setView(points[0], 13);
@@ -96,17 +99,27 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, route, cl
     const group = L.layerGroup().addTo(map);
     overlayRef.current = group;
     if (route && route.length > 1) {
-      const line = L.polyline(route, { color: '#3F59D9', weight: 5, opacity: 0.85 }).addTo(group);
+      const line = L.polyline(route, { color: '#3158D8', weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(group);
       map.fitBounds(line.getBounds(), { padding: [48, 48] });
     } else if (userLocation) {
-      map.setView(userLocation, Math.max(map.getZoom(), 12));
+      const accuracy = userAccuracy && userAccuracy > 0 ? userAccuracy : 100;
+      const zoom = accuracy <= 50 ? 17 : accuracy <= 150 ? 16 : 15;
+      map.flyTo(userLocation, zoom, { duration: 0.7 });
+      L.circle(userLocation, {
+        radius: accuracy,
+        color: '#3158D8',
+        weight: 1.5,
+        opacity: 0.8,
+        fillColor: '#4F72E8',
+        fillOpacity: 0.14,
+      }).addTo(group);
     }
     if (userLocation) {
-      L.circleMarker(userLocation, { radius: 9, color: '#ffffff', weight: 3, fillColor: '#8B6CF0', fillOpacity: 1 })
+      L.circleMarker(userLocation, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#7049D8', fillOpacity: 1 })
         .addTo(group)
-        .bindTooltip('Você está aqui', { permanent: true, direction: 'bottom', offset: [0, 8], className: 'price-user-label' });
+        .bindTooltip('A sua localização', { permanent: true, direction: 'bottom', offset: [0, 8], className: 'price-user-label' });
     }
-  }, [ready, userLocation, route]);
+  }, [ready, userLocation, userAccuracy, route]);
 
   return <div ref={containerRef} className={'price-map ' + className} role='region' aria-label='Mapa dos hotéis' />;
 }
