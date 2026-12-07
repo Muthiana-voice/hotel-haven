@@ -81,11 +81,7 @@ export function FiltersSheet({ open, onOpenChange, filters, onChange, provinces,
     const parsed = value === '' ? 0 : Math.max(0, Math.floor(Number(value) || 0));
     set({ [key]: parsed });
   };
-  const normalizePriceRange = () => {
-    if (filters.minPrice > filters.maxPrice && filters.maxPrice > 0) {
-      set({ minPrice: filters.maxPrice, maxPrice: filters.minPrice });
-    }
-  };
+  const priceRangeInvalid = filters.maxPrice > 0 && filters.minPrice > filters.maxPrice;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -99,13 +95,14 @@ export function FiltersSheet({ open, onOpenChange, filters, onChange, provinces,
             <div className='grid w-full grid-cols-2 gap-3'>
               <label className='space-y-1 text-xs font-semibold text-muted-foreground'>
                 Mínimo (MZN)
-                <input type='number' inputMode='numeric' min={0} step={100} value={filters.minPrice || ''} onChange={(e) => setPrice('minPrice', e.target.value)} onBlur={normalizePriceRange} placeholder='Sem mínimo' className='h-11 w-full rounded-xl border bg-background px-3 text-sm font-medium text-foreground' />
+                <input type='number' inputMode='numeric' min={0} step={100} aria-label='Preço mínimo por noite em MZN' aria-invalid={priceRangeInvalid} value={filters.minPrice || ''} onChange={(e) => setPrice('minPrice', e.target.value)} placeholder='Sem mínimo' className='h-11 w-full rounded-xl border bg-background px-3 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/20 aria-[invalid=true]:border-destructive' />
               </label>
               <label className='space-y-1 text-xs font-semibold text-muted-foreground'>
                 Máximo (MZN)
-                <input type='number' inputMode='numeric' min={0} step={100} value={filters.maxPrice || ''} onChange={(e) => setPrice('maxPrice', e.target.value)} onBlur={normalizePriceRange} placeholder='Sem máximo' className='h-11 w-full rounded-xl border bg-background px-3 text-sm font-medium text-foreground' />
+                <input type='number' inputMode='numeric' min={0} step={100} aria-label='Preço máximo por noite em MZN' aria-invalid={priceRangeInvalid} value={filters.maxPrice || ''} onChange={(e) => setPrice('maxPrice', e.target.value)} placeholder='Sem máximo' className='h-11 w-full rounded-xl border bg-background px-3 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/20 aria-[invalid=true]:border-destructive' />
               </label>
             </div>
+            {priceRangeInvalid && <p role='alert' className='text-xs font-semibold text-destructive'>O preço mínimo não pode ser superior ao preço máximo.</p>}
             <button type='button' className={pill(filters.minPrice === 0 && filters.maxPrice === 0)} onClick={() => set({ minPrice: 0, maxPrice: 0 })}>Qualquer</button>
             <button type='button' className={pill(filters.minPrice === 0 && filters.maxPrice === 3000)} onClick={() => set({ minPrice: 0, maxPrice: 3000 })}>Até {formatMZN(3000)}</button>
             <button type='button' className={pill(filters.minPrice === 3000 && filters.maxPrice === 6000)} onClick={() => set({ minPrice: 3000, maxPrice: 6000 })}>{formatMZN(3000)} a {formatMZN(6000)}</button>
@@ -151,7 +148,7 @@ export function FiltersSheet({ open, onOpenChange, filters, onChange, provinces,
           <button type='button' className='h-12 rounded-full px-5 text-sm font-bold text-muted-foreground underline-offset-4 hover:underline' onClick={() => onChange({ ...DEFAULT_FILTERS })}>
             Limpar tudo
           </button>
-          <button type='button' className='h-12 flex-1 rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lift transition hover:opacity-95' onClick={() => onOpenChange(false)}>
+          <button type='button' disabled={priceRangeInvalid} className='h-12 flex-1 rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lift transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50' onClick={() => onOpenChange(false)}>
             Ver {resultCount} {resultCount === 1 ? 'hotel' : 'hotéis'}
           </button>
         </div>
