@@ -34,7 +34,7 @@ function ProfilePage() {
         <p className='mt-6 text-muted-foreground'>A carregar…</p>
       ) : account ? (
         <div className='mt-5 space-y-5'>
-          <div className='flex flex-col items-center gap-3 text-center'>
+          <div className='flex flex-col items-center gap-3 rounded-[1.6rem] border bg-card p-6 text-center shadow-soft'>
             <span className='grid size-20 place-items-center rounded-[1.6rem] border-4 border-card bg-primary text-2xl font-extrabold text-primary-foreground shadow-lift'>{account.initials}</span>
             <div>
               <p className='text-lg font-bold'>{account.name}</p>
@@ -50,7 +50,7 @@ function ProfilePage() {
           )}
           <PersonalDataForm account={account} onSaved={refresh} />
           <PasswordForm account={account} onSaved={refresh} />
-          <p className='rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground'>Idioma e moeda: PT · MZN</p>
+          <p className='rounded-2xl border bg-card p-4 text-sm font-semibold text-muted-foreground shadow-sm'>Idioma e moeda: PT · MZN</p>
           <Button type='button' variant='outline' className='h-12 w-full rounded-full' onClick={() => void signOut()}>
             <LogOut />Terminar sessão
           </Button>
@@ -154,7 +154,7 @@ function PasswordForm({ account, onSaved }: { account: Account; onSaved: () => P
   }
 
   return (
-    <form onSubmit={submit} className='space-y-4 rounded-3xl border bg-card p-4'>
+    <form onSubmit={submit} className='space-y-4 rounded-[1.6rem] border bg-card p-5 shadow-soft sm:p-6'>
       <h2 className='font-display text-lg font-extrabold'>{title}</h2>
       <label className='block text-sm font-medium'>Nova palavra-passe
         <input type={show ? 'text' : 'password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={input} autoComplete='new-password' />
