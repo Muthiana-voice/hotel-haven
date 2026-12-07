@@ -3,7 +3,7 @@ import { createLocalStore } from '@/lib/local-store';
 
 // Pesquisas recentes: as últimas 5, guardadas só neste telemóvel/computador.
 
-export type RecentSearch = { city?: string; checkin?: string; checkout?: string; guests?: number };
+export type RecentSearch = { city?: string | undefined; checkin?: string | undefined; checkout?: string | undefined; guests?: number | undefined; maxPrice?: number | undefined };
 
 const EMPTY: RecentSearch[] = [];
 
@@ -15,7 +15,8 @@ function clean(raw: unknown): RecentSearch | null {
   if (typeof o['checkin'] === 'string' && o['checkin']) item.checkin = o['checkin'];
   if (typeof o['checkout'] === 'string' && o['checkout']) item.checkout = o['checkout'];
   if (typeof o['guests'] === 'number' && Number.isFinite(o['guests']) && o['guests'] >= 1) item.guests = Math.round(o['guests']);
-  return item.city || item.checkin ? item : null;
+  if (typeof o['maxPrice'] === 'number' && Number.isFinite(o['maxPrice']) && o['maxPrice'] >= 500) item.maxPrice = Math.min(100000, Math.round(o['maxPrice']));
+  return item.city || item.checkin || item.maxPrice ? item : null;
 }
 
 const store = createLocalStore<RecentSearch[]>('luvconect:pesquisas', EMPTY, (raw) =>
@@ -52,5 +53,6 @@ export function describeSearch(s: RecentSearch): string {
   if (s.checkin && s.checkout) parts.push(shortDate(s.checkin) + ' – ' + shortDate(s.checkout));
   else if (s.checkin) parts.push('a partir de ' + shortDate(s.checkin));
   if (s.guests) parts.push(s.guests + (s.guests === 1 ? ' hóspede' : ' hóspedes'));
+  if (s.maxPrice) parts.push('Até ' + new Intl.NumberFormat('pt-MZ').format(s.maxPrice) + ' MZN/noite');
   return parts.join(' · ');
 }
