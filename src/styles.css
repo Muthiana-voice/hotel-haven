@@ -204,3 +204,39 @@
   box-shadow: 0 2px 8px rgb(20 30 80 / 22%);
 }
 .price-user-label::before { display: none; }
+
+/* Controlos coerentes nos painéis de administração. */
+@layer components {
+  .admin-panel :is(input:not([type="checkbox"]):not([type="file"]), select, textarea) {
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .admin-panel :is(input:not([type="checkbox"]):not([type="file"]), select, textarea):focus-visible {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 15%, transparent);
+  }
+
+  .admin-panel input[type="file"] {
+    max-width: 100%;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+
+  .admin-panel input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary);
+    padding: 0.55rem 0.9rem;
+    color: var(--primary-foreground);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 150ms ease;
+  }
+
+  .admin-panel input[type="file"]::file-selector-button:hover {
+    opacity: 0.88;
+  }
+}
