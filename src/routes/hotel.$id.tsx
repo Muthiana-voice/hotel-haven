@@ -1,6 +1,18 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, Loader2, MapPin, Navigation, Route as RouteIcon, Star, Users, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ExternalLink,
+  Loader2,
+  MapPin,
+  Navigation,
+  Route as RouteIcon,
+  ShieldCheck,
+  Star,
+  Users,
+  X,
+} from "lucide-react";
 import { z } from "zod";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { toast } from "sonner";
@@ -42,9 +54,11 @@ export const Route = createFileRoute("/hotel/$id")({
   }),
   errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,
   notFoundComponent: () => (
-    <div className="p-8">
-      <p>Hotel não encontrado.</p>
-      <Link to="/" search={{}} className="text-primary underline">Voltar</Link>
+    <div className="mx-auto max-w-lg p-12 text-center">
+      <p className="font-semibold text-foreground">Hotel não encontrado.</p>
+      <Link to="/" search={{}} className="mt-2 inline-block text-sm font-medium text-primary underline">
+        Voltar à página inicial
+      </Link>
     </div>
   ),
   component: HotelPage,
@@ -58,14 +72,51 @@ function HotelPage() {
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [loadingRoute, setLoadingRoute] = useState(false);
   const [booking, setBooking] = useState<BookingRoom | null>(null);
+  const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+
   // Se a pesquisa trouxe datas válidas, vê quais quartos têm vaga (só afecta a apresentação;
   // a reserva é sempre validada no servidor).
   const stay = validStay(search.checkin, search.checkout);
-  const availability = useQuery({ ...availableRoomsQuery(stay?.checkIn ?? "", stay?.checkOut ?? "", search.guests ?? 1), enabled: !!stay });
-  const mapHotels = useMemo(() => hotel ? [{
-    id: hotel.id, name: hotel.name, city: hotel.city, address: hotel.address,
-    latitude: hotel.latitude, longitude: hotel.longitude,
-  }] : [], [hotel]);
+  const availability = useQuery({
+    ...availableRoomsQuery(stay?.checkIn ?? "", stay?.checkOut ?? "", search.guests ?? 1),
+    enabled: !!stay,
+  });
+
+  const mapHotels = useMemo(
+    () =>
+      hotel
+        ? [
+            {
+              id: hotel.id,
+              name: hotel.name,
+              city: hotel.city,
+              address: hotel.address,
+              latitude: hotel.latitude,
+              longitude: hotel.longitude,
+            },
+          ]
+        : [],
+    [hotel],
+  );
+
+  // Todos os hooks ficam antes do "return" antecipado (regra dos hooks do React).
+  const rooms = useMemo(
+    () => [...(hotel?.rooms ?? [])].sort((a, b) => Number(a.price_per_night) - Number(b.price_per_night)),
+    [hotel],
+  );
+
+  // Fotos do hotel e dos quartos, sem repetições (no máximo 5 miniaturas).
+  const galleryThumbnails = useMemo(() => {
+    const list: string[] = [];
+    if (hotel?.image_url) list.push(hotel.image_url);
+    for (const r of rooms) {
+      for (const img of r.images ?? []) {
+        if (img && !list.includes(img) && list.length < 5) list.push(img);
+      }
+    }
+    return list;
+  }, [hotel?.image_url, rooms]);
+
   if (!hotel) return null;
 
   async function traceRoute() {
@@ -81,104 +132,273 @@ function HotelPage() {
       setLoadingRoute(false);
     }
   }
+
   const guests = search.guests ?? 1;
-  const rooms = [...(hotel.rooms ?? [])].sort((a, b) => Number(a.price_per_night) - Number(b.price_per_night));
+  const lowestPrice = rooms.length > 0 ? Number(rooms[0].price_per_night) : null;
+  const mainImage = selectedPhoto ?? hotel.image_url;
+
+  function scrollToRooms() {
+    document.getElementById("quartos")?.scrollIntoView({ behavior: "smooth" });
+  }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-28 pt-6">
-      <Link to="/" search={search} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Voltar aos resultados
-      </Link>
+    <main className="mx-auto max-w-6xl px-4 pb-32 pt-5 sm:px-6">
+      {/* Navegação de regresso */}
+      <div className="mb-4 flex items-center justify-between">
+        <Link
+          to="/"
+          search={search}
+          className="inline-flex items-center gap-1.5 rounded-full border bg-card/80 px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-soft transition hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" /> Voltar aos resultados
+        </Link>
+      </div>
 
       {(!hotel.approved || hotel.paused) && (
-        <p role="status" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Pré-visualização: {hotel.paused ? "este hotel está pausado" : "este hotel ainda aguarda aprovação"} e não aparece aos visitantes.
-        </p>
+        <div role="status" className="mb-6 rounded-2xl border border-amber-300 bg-amber-50/90 p-4 text-sm text-amber-950 shadow-soft">
+          <p className="font-semibold">Modo de pré-visualização</p>
+          <p className="text-xs text-amber-900/80">
+            {hotel.paused ? "Este hotel está pausado" : "Este hotel aguarda aprovação"} e não está visível para os visitantes públicos.
+          </p>
+        </div>
       )}
 
-      <ImagePlaceholder src={hotel.image_url} alt={hotel.name} width={1400} eager className="mt-4 aspect-[21/9] w-full rounded-2xl" />
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">
-        <div>
-          <h1 className="font-display text-3xl font-semibold md:text-4xl">{hotel.name}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><Star className="size-4 fill-accent text-accent" />{formatRating(hotel.rating)}</span>
-            <span className="inline-flex items-center gap-1"><MapPin className="size-4" />{joinAddress([hotel.address, hotel.city, hotel.province])}</span>
+      {/* Galeria de fotos */}
+      <section className="space-y-3">
+        <div className="relative overflow-hidden rounded-3xl border bg-muted/40 shadow-soft">
+          <ImagePlaceholder
+            src={mainImage}
+            alt={hotel.name}
+            width={1400}
+            eager
+            className="aspect-[16/9] w-full object-cover transition-all duration-300 md:aspect-[21/9]"
+          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1 text-xs font-semibold backdrop-blur-md">
+              <Star className="size-3.5 fill-amber-400 text-amber-400" />
+              <span>{formatRating(hotel.rating)}</span>
+              <span className="text-white/70">· Nota de 0 a 5</span>
+            </div>
+            {lowestPrice != null && (
+              <div className="hidden rounded-2xl bg-black/50 px-3.5 py-1.5 text-right backdrop-blur-md sm:block">
+                <span className="text-[11px] text-white/80">A partir de</span>
+                <p className="text-lg font-extrabold text-white">{formatMZN(lowestPrice)}<span className="text-xs font-normal"> / noite</span></p>
+              </div>
+            )}
           </div>
-          {hotel.description && <p className="mt-6 leading-relaxed text-foreground/80">{hotel.description}</p>}
         </div>
-        <div className="min-w-0">
+
+        {galleryThumbnails.length > 1 && (
+          <div className="flex gap-2.5 overflow-x-auto pb-1">
+            {galleryThumbnails.map((img, idx) => (
+              <button
+                key={img}
+                type="button"
+                aria-label={`Ver foto ${idx + 1}`}
+                aria-pressed={mainImage === img}
+                onClick={() => setSelectedPhoto(img)}
+                className={`relative shrink-0 overflow-hidden rounded-2xl border transition ${
+                  mainImage === img ? "ring-2 ring-primary ring-offset-2" : "opacity-75 hover:opacity-100"
+                }`}
+              >
+                <ImagePlaceholder src={img} alt={`Foto ${idx + 1}`} width={140} className="size-16 object-cover sm:size-20" />
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Resumo e mapa */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-4 rounded-3xl border bg-card p-6 shadow-soft">
+          <div>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+              {hotel.name}
+            </h1>
+            <div className="mt-2.5 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                <MapPin className="size-4 text-primary" />
+                {joinAddress([hotel.address, hotel.city, hotel.province])}
+              </span>
+              {hotel.approved && (
+                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                  <ShieldCheck className="size-3.5 text-emerald-600" /> Hotel aprovado
+                </span>
+              )}
+            </div>
+          </div>
+
+          {hotel.description && (
+            <p className="border-t pt-4 text-sm leading-relaxed text-muted-foreground">{hotel.description}</p>
+          )}
+
+          <div className="flex flex-wrap gap-2 pt-2">
+            <Button onClick={scrollToRooms} className="h-10 rounded-full font-semibold shadow-soft">
+              Ver quartos e tarifas
+              <ChevronDown className="ml-1.5 size-4" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="space-y-3 rounded-3xl border bg-card p-5 shadow-soft">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-foreground">Localização no mapa</h3>
+            {hotel.city && <span className="text-xs text-muted-foreground">{hotel.city}</span>}
+          </div>
+
           {hotel.latitude != null && hotel.longitude != null ? (
             <div className="space-y-3">
-              <HotelMap singleHotel className="h-[320px] sm:h-[380px]" hotels={mapHotels} userLocation={me} route={route?.points ?? null} />
+              <div className="overflow-hidden rounded-2xl border shadow-inner">
+                <HotelMap
+                  singleHotel
+                  className="h-[220px] sm:h-[260px]"
+                  hotels={mapHotels}
+                  userLocation={me}
+                  route={route?.points ?? null}
+                />
+              </div>
+
               {route && (
-                <div className="flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border bg-muted/40 px-3.5 py-2.5 text-xs">
                   <div>
-                    <div className="font-semibold">{route.distanceKm.toFixed(1)} km · {Math.round(route.durationMin)} min</div>
-                    <div className="text-xs text-muted-foreground">Rota de carro a partir da sua localização</div>
+                    <span className="font-bold text-foreground">{route.distanceKm.toFixed(1)} km</span>
+                    <span className="text-muted-foreground"> ({Math.round(route.durationMin)} min de carro)</span>
                   </div>
-                  <Button variant="ghost" size="icon" aria-label="Limpar rota" onClick={() => { setRoute(null); setMe(null); }}><X /></Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 rounded-full"
+                    aria-label="Limpar rota"
+                    onClick={() => {
+                      setRoute(null);
+                      setMe(null);
+                    }}
+                  >
+                    <X className="size-3.5" />
+                  </Button>
                 </div>
               )}
-              <Button className="min-h-11 w-full rounded-xl" onClick={traceRoute} disabled={loadingRoute}>
-                {loadingRoute ? <Loader2 className="animate-spin" /> : <RouteIcon />}
-                {route ? "Atualizar rota" : "Traçar rota no mapa"}
-              </Button>
-              <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${hotel.latitude},${hotel.longitude}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 text-sm font-medium text-primary hover:underline"
-              >
-                <Navigation className="size-4" /> Abrir no Google Maps <ExternalLink className="size-3.5" />
-              </a>
+
+              <div className="flex flex-col gap-2">
+                <Button variant="outline" className="h-10 w-full rounded-full text-xs font-semibold" onClick={traceRoute} disabled={loadingRoute}>
+                  {loadingRoute ? <Loader2 className="mr-1.5 size-3.5 animate-spin" /> : <RouteIcon className="mr-1.5 size-3.5" />}
+                  {route ? "Atualizar rota no mapa" : "Traçar rota da minha localização"}
+                </Button>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${hotel.latitude},${hotel.longitude}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                >
+                  <Navigation className="size-3.5" /> Abrir no Google Maps <ExternalLink className="size-3" />
+                </a>
+              </div>
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-              A localização deste hotel ainda não está disponível no mapa.
+            <p className="rounded-2xl border border-dashed bg-muted/30 p-6 text-center text-xs text-muted-foreground">
+              A localização geográfica deste hotel ainda não está registada.
             </p>
           )}
         </div>
       </div>
 
-      <section className="mt-12">
-        <h2 className="mb-4 font-display text-2xl font-semibold">Quartos disponíveis</h2>
-        {stay && (
-          <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
-            {availability.isPending ? "A verificar disponibilidade…" : `Disponibilidade de ${formatDatePt(stay.checkIn)} a ${formatDatePt(stay.checkOut)}.`}
-          </p>
-        )}
+      {/* Quartos */}
+      <section id="quartos" className="mt-10 scroll-mt-20">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b pb-3">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Quartos disponíveis</h2>
+            <p className="text-xs text-muted-foreground">Escolha a opção ideal para a sua estadia</p>
+          </div>
+          {stay && (
+            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground" aria-live="polite">
+              {availability.isPending ? "A verificar disponibilidade…" : `${formatDatePt(stay.checkIn)} até ${formatDatePt(stay.checkOut)}`}
+            </span>
+          )}
+        </div>
+
         {rooms.length === 0 ? (
-          <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">Nenhum quarto cadastrado.</p>
+          <div className="rounded-3xl border border-dashed bg-card p-12 text-center text-sm text-muted-foreground shadow-soft">
+            Nenhum quarto registado de momento para este hotel.
+          </div>
         ) : (
           <div className="space-y-4">
             {rooms.map((r) => {
               const fits = r.capacity >= guests;
               // Só marca como indisponível quando a resposta chegou e o quarto não vem na lista de vagas.
               const free = !stay || !availability.data || availability.data.roomIds.includes(r.id);
+
               return (
-                <article key={r.id} className="grid gap-4 overflow-hidden rounded-2xl border bg-card sm:grid-cols-[220px_1fr_auto]">
-                  <ImagePlaceholder src={r.images?.[0]} alt={r.name} width={500} className="aspect-[4/3] w-full sm:aspect-auto sm:h-full" />
-                  <div className="space-y-2 p-4 sm:pl-0">
-                    <h3 className="font-semibold">{r.name}</h3>
-                    {r.description && <p className="text-sm text-muted-foreground">{r.description}</p>}
-                    <p className="inline-flex items-center gap-1 text-sm"><Users className="size-4" />Até {r.capacity} hóspedes</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {r.amenities?.map((a) => <Badge key={a} variant="secondary">{a}</Badge>)}
-                    </div>
-                    <CompareToggle item={{ key: `room-${r.id}`, kind: "room", hotelId: hotel.id, name: r.name, subtitle: hotel.name, price: Number(r.price_per_night), capacity: r.capacity, amenities: r.amenities }} />
+                <article
+                  key={r.id}
+                  className="group grid gap-4 overflow-hidden rounded-3xl border bg-card p-4 shadow-soft transition duration-200 hover:shadow-lift sm:grid-cols-[220px_1fr_auto] sm:p-5"
+                >
+                  <div className="relative overflow-hidden rounded-2xl">
+                    <ImagePlaceholder
+                      src={r.images?.[0]}
+                      alt={r.name}
+                      width={500}
+                      className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-105 sm:h-full"
+                    />
                   </div>
-                  <div className="flex flex-col items-start justify-between gap-3 border-t p-4 sm:items-end sm:border-l sm:border-t-0">
-                    <div className="sm:text-right">
-                      <div className="text-2xl font-semibold text-primary">{formatMZN(Number(r.price_per_night))}</div>
-                      <div className="text-xs text-muted-foreground">por noite</div>
+
+                  <div className="flex flex-col justify-between space-y-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-lg font-bold text-foreground">{r.name}</h3>
+                        {!free && fits && <Badge variant="destructive" className="rounded-full text-[10px]">Indisponível</Badge>}
+                      </div>
+
+                      {r.description && (
+                        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{r.description}</p>
+                      )}
+
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                        <Users className="size-3.5 text-muted-foreground" />
+                        Até {r.capacity} {r.capacity === 1 ? "hóspede" : "hóspedes"}
+                      </div>
                     </div>
-                    {!free && fits && <Badge variant="destructive">Indisponível nestas datas</Badge>}
+
+                    {r.amenities && r.amenities.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {r.amenities.map((a: string) => (
+                          <Badge key={a} variant="secondary" className="rounded-full px-2.5 py-0.5 text-[11px] font-medium">
+                            {a}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="pt-1">
+                      <CompareToggle
+                        item={{
+                          key: `room-${r.id}`,
+                          kind: "room",
+                          hotelId: hotel.id,
+                          name: r.name,
+                          subtitle: hotel.name,
+                          price: Number(r.price_per_night),
+                          capacity: r.capacity,
+                          amenities: r.amenities,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start justify-between gap-3 border-t pt-4 sm:min-w-[190px] sm:items-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+                    <div className="sm:text-right">
+                      <div className="font-display text-2xl font-extrabold text-primary">{formatMZN(Number(r.price_per_night))}</div>
+                      <div className="text-[11px] text-muted-foreground">por noite</div>
+                    </div>
+
                     <Button
+                      className="h-11 w-full rounded-full font-bold shadow-soft transition hover:shadow-lift sm:w-auto"
                       disabled={!fits || !free}
-                      onClick={() => setBooking({ id: r.id, name: r.name, capacity: r.capacity, price_per_night: r.price_per_night })}
+                      onClick={() =>
+                        setBooking({ id: r.id, name: r.name, capacity: r.capacity, price_per_night: r.price_per_night })
+                      }
                     >
-                      {!fits ? `Só aceita até ${r.capacity} hóspedes` : !free ? "Sem vaga nestas datas" : "Reservar este quarto"}
+                      {!fits ? `Máx. ${r.capacity} hóspedes` : !free ? "Sem vaga" : "Reservar quarto"}
                     </Button>
                   </div>
                 </article>
@@ -188,9 +408,29 @@ function HotelPage() {
         )}
       </section>
 
+      {/* Barra fixa no telemóvel (a barra de navegação de baixo fica escondida nesta página) */}
+      {lowestPrice != null && (
+        <aside aria-label="Reserva rápida" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 p-3.5 shadow-lift backdrop-blur-md sm:hidden">
+          <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">A partir de</span>
+              <p className="font-display text-lg font-extrabold leading-tight text-primary">
+                {formatMZN(lowestPrice)}
+                <span className="text-[11px] font-normal text-muted-foreground"> / noite</span>
+              </p>
+            </div>
+            <Button className="h-11 rounded-full px-6 font-bold shadow-soft" onClick={scrollToRooms}>
+              Escolher quarto
+            </Button>
+          </div>
+        </aside>
+      )}
+
       <BookingDialog
         open={booking !== null}
-        onOpenChange={(open) => { if (!open) setBooking(null); }}
+        onOpenChange={(open) => {
+          if (!open) setBooking(null);
+        }}
         hotelName={hotel.name}
         room={booking}
         defaults={{ checkin: search.checkin, checkout: search.checkout, guests: search.guests }}
