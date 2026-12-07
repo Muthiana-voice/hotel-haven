@@ -222,7 +222,7 @@ function HotelAdminPage() {
     {role==="super_admin" && <div className="rounded-xl border bg-muted/40 p-3 text-sm">Está a aceder como administrador geral. Pode seleccionar qualquer hotel para prestar assistência.</div>}
     <div className="flex flex-wrap items-end gap-3">
     {hotels.length>0 && <label className="block min-w-0 max-w-xl flex-1 text-sm font-medium">Hotel a gerir
-      <select value={hotelId} onChange={async e=>{const id=e.target.value;setHotelId(id);const h=hotels.find(x=>x.id===id);if(h)fillHotel(h);await loadHotelData(id);}} className="mt-1 h-11 w-full rounded-lg border bg-background px-3">
+      <select value={hotelId} onChange={async e=>{const id=e.target.value;setHotelId(id);setMainPhoto(null);resetRoomForm();const h=hotels.find(x=>x.id===id);if(h)fillHotel(h);await loadHotelData(id);}} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3">
         {hotels.map(h=><option key={h.id} value={h.id}>{h.name} · {h.city}</option>)}
       </select>
     </label>}
