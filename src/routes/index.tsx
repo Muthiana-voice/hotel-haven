@@ -11,10 +11,12 @@ import { HotelsMapView } from '@/components/HotelsMapView';
 import { ImagePlaceholder } from '@/components/ImagePlaceholder';
 import { DestinationTiles } from '@/components/DestinationTiles';
 import { FiltersSheet, DEFAULT_FILTERS, countActiveFilters, type Filters } from '@/components/FiltersSheet';
+import { LocationWelcome } from '@/components/LocationWelcome';
 import { RouteError, friendlyErrorMessage } from '@/components/RouteError';
 import { hotelsQuery } from '@/lib/hotels';
 import { availableRoomsQuery, formatDatePt, validStay } from '@/lib/availability';
-import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, hasAmenity, isBeach, normalizeText, toHotelView } from '@/lib/hotel-utils';
+import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, hasAmenity, isBeach, matchesPriceRange, normalizeText, toHotelView } from '@/lib/hotel-utils';
+import { formatMZN } from '@/lib/format';
 import { useFavorites } from '@/lib/favorites';
 import { getCurrentPosition } from '@/lib/route';
 import { cn } from '@/lib/utils';
@@ -127,7 +129,7 @@ function Home() {
     const list = views.filter((h) => {
       if (city && !normalizeText(h.city + ' ' + (h.province ?? '')).includes(normalizeText(city))) return false;
       if (filters.province && h.province !== filters.province) return false;
-      if (filters.maxPrice && (h.minPrice == null || h.minPrice > filters.maxPrice)) return false;
+      if (!matchesPriceRange(h.prices, filters.minPrice, filters.maxPrice)) return false;
       if (filters.minRating && h.rating < filters.minRating) return false;
       if (filters.maxDistance && (h.distanceKm == null || h.distanceKm > filters.maxDistance)) return false;
       if (filters.payOnly && !h.payAtHotel) return false;
@@ -152,6 +154,12 @@ function Home() {
   }, [views, city, filters, sort, favorites, availability.data]);
 
   const activeCount = countActiveFilters(filters);
+  const priceFilterActive = filters.minPrice > 0 || filters.maxPrice > 0;
+  const priceSummary = filters.minPrice > 0 && filters.maxPrice > 0
+    ? formatMZN(filters.minPrice) + ' a ' + formatMZN(filters.maxPrice)
+    : filters.minPrice > 0
+      ? 'Desde ' + formatMZN(filters.minPrice)
+      : filters.maxPrice > 0 ? 'Até ' + formatMZN(filters.maxPrice) : '';
   const filtersActive = activeCount > 0 || !!city;
 
   function resetAll() {
@@ -191,6 +199,7 @@ function Home() {
 
   return (
     <main className='pb-28 md:pb-12'>
+      <LocationWelcome loaded={loaded} hasCity={search.city !== undefined} onUseLocation={() => void toggleNearby()} />
       {/* Topo: título à esquerda, colagem de fotos reais à direita. A pesquisa "flutua" por baixo. */}
       <section className='relative overflow-hidden bg-hero px-4 pb-20 pt-8 md:px-6 md:pb-24 md:pt-12'>
         <div className='mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center'>
@@ -234,6 +243,7 @@ function Home() {
             <button type='button' className={chip(filters.nearby)} aria-pressed={filters.nearby} onClick={() => void toggleNearby()}>Perto de si</button>
             <button type='button' className={chip(filters.payOnly, 'success')} aria-pressed={filters.payOnly} onClick={() => patch({ payOnly: !filters.payOnly })}>Pagar no hotel</button>
             <button type='button' className={chip(filters.beachOnly)} aria-pressed={filters.beachOnly} onClick={() => patch({ beachOnly: !filters.beachOnly })}>Praia</button>
+            <button type='button' className={chip(priceFilterActive)} aria-pressed={priceFilterActive} onClick={() => setFiltersOpen(true)}>Preço{priceFilterActive ? ' · ' + priceSummary : ''}</button>
             <button type='button' className={chip(filters.favoritesOnly, 'rose')} aria-pressed={filters.favoritesOnly} onClick={() => patch({ favoritesOnly: !filters.favoritesOnly })}>
               <Heart className={cn('size-4', filters.favoritesOnly && 'fill-rose-500 text-rose-500')} />Favoritos{favorites.length > 0 ? ' (' + favorites.length + ')' : ''}
             </button>
