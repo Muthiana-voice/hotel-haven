@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: 'LUV CONECT — O mundo mais perto de si' },
-      { name: 'description', content: 'Descubra, compare e reserve hotéis em Moçambique. Pague online ou em dinheiro no hotel.' },
+      { name: 'description', content: 'Descubra, compare e reserve hotéis em Moçambique. Reserve em segundos e pague no hotel.' },
       { name: 'theme-color', content: '#3F59D9' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary_large_image' },
