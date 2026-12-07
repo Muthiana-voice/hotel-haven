@@ -53,7 +53,7 @@ const pill = (active: boolean) =>
     active ? 'border-primary bg-primary text-primary-foreground shadow-soft' : 'bg-card text-foreground hover:bg-muted',
   );
 
-function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Group({ title, hint, children }: { title: string; hint?: string | undefined; children: React.ReactNode }) {
   return (
     <section>
       <h3 className='text-sm font-extrabold'>{title}</h3>
@@ -103,11 +103,6 @@ export function FiltersSheet({ open, onOpenChange, filters, onChange, provinces,
               </label>
             </div>
             {priceRangeInvalid && <p role='alert' className='text-xs font-semibold text-destructive'>O preço mínimo não pode ser superior ao preço máximo.</p>}
-            <button type='button' className={pill(filters.minPrice === 0 && filters.maxPrice === 0)} onClick={() => set({ minPrice: 0, maxPrice: 0 })}>Qualquer</button>
-            <button type='button' className={pill(filters.minPrice === 0 && filters.maxPrice === 3000)} onClick={() => set({ minPrice: 0, maxPrice: 3000 })}>Até {formatMZN(3000)}</button>
-            <button type='button' className={pill(filters.minPrice === 3000 && filters.maxPrice === 6000)} onClick={() => set({ minPrice: 3000, maxPrice: 6000 })}>{formatMZN(3000)} a {formatMZN(6000)}</button>
-            <button type='button' className={pill(filters.minPrice === 6000 && filters.maxPrice === 10000)} onClick={() => set({ minPrice: 6000, maxPrice: 10000 })}>{formatMZN(6000)} a {formatMZN(10000)}</button>
-            <button type='button' className={pill(filters.minPrice === 10001 && filters.maxPrice === 0)} onClick={() => set({ minPrice: 10001, maxPrice: 0 })}>Mais de {formatMZN(10000)}</button>
           </Group>
 
           <Group title='Nota dos hóspedes' hint='De 0 a 5'>
