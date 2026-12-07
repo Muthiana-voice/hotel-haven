@@ -91,7 +91,7 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
 
       <div className='flex flex-1 flex-col gap-2.5 p-3 sm:gap-3 sm:p-5'>
         <div className='min-w-0'>
-          <Link to='/hotel/$id' params={{ id: hotel.id }} search={search} className='line-clamp-1 text-lg font-extrabold tracking-tight transition-colors hover:text-primary'>
+          <Link to='/hotel/$id' params={{ id: hotel.id }} search={search} className='line-clamp-1 text-base font-extrabold tracking-tight sm:text-lg transition-colors hover:text-primary'>
             {hotel.name}
           </Link>
           <p className='mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground'>
@@ -121,7 +121,7 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
             )}
           >
             {selected ? <Check className='size-4 shrink-0' /> : <Plus className='size-4 shrink-0' />}
-            <span className='hidden min-[380px]:inline'>{selected ? 'Na comparação' : 'Comparar'}</span>
+            <span className='hidden sm:inline'>{selected ? 'Na comparação' : 'Comparar'}</span>
           </button>
           <button
             type='button'
