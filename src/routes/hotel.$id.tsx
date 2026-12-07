@@ -81,6 +81,13 @@ function HotelPage() {
     ...availableRoomsQuery(stay?.checkIn ?? "", stay?.checkOut ?? "", search.guests ?? 1),
     enabled: !!stay,
   });
+  const availabilityChecking = !!stay && (availability.isPending || availability.isFetching);
+  const availabilityFailed =
+    !!stay &&
+    (availability.isError ||
+      (!availability.isPending && !availability.isFetching && !availability.data));
+  const availabilityConfirmed =
+    !!stay && !availabilityChecking && !availabilityFailed && !!availability.data;
 
   const mapHotels = useMemo(
     () =>
@@ -134,7 +141,14 @@ function HotelPage() {
   }
 
   const guests = search.guests ?? 1;
-  const lowestPrice = rooms.length > 0 ? Number(rooms[0].price_per_night) : null;
+  // O preço anunciado respeita a capacidade pedida e, havendo datas, só considera
+  // quartos cuja disponibilidade foi confirmada pelo servidor.
+  const priceRooms = rooms.filter(
+    (room) =>
+      room.capacity >= guests &&
+      (!stay || (availabilityConfirmed && availability.data?.roomIds.includes(room.id))),
+  );
+  const lowestPrice = priceRooms.length > 0 ? Number(priceRooms[0].price_per_night) : null;
   const mainImage = selectedPhoto ?? hotel.image_url;
 
   function scrollToRooms() {
@@ -180,12 +194,22 @@ function HotelPage() {
               <span>{formatRating(hotel.rating)}</span>
               <span className="text-white/70">· Nota de 0 a 5</span>
             </div>
-            {lowestPrice != null && (
+            {lowestPrice != null ? (
               <div className="hidden rounded-2xl bg-black/50 px-3.5 py-1.5 text-right backdrop-blur-md sm:block">
                 <span className="text-[11px] text-white/80">A partir de</span>
                 <p className="text-lg font-extrabold text-white">{formatMZN(lowestPrice)}<span className="text-xs font-normal"> / noite</span></p>
               </div>
-            )}
+            ) : stay ? (
+              <div className="hidden rounded-2xl bg-black/50 px-3.5 py-1.5 text-right backdrop-blur-md sm:block">
+                <span className="text-[11px] text-white/80">
+                  {availabilityChecking
+                    ? "A verificar tarifa…"
+                    : availabilityFailed
+                      ? "Tarifa por confirmar"
+                      : "Sem quartos para estas condições"}
+                </span>
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -312,7 +336,11 @@ function HotelPage() {
           </div>
           {stay && (
             <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground" aria-live="polite">
-              {availability.isPending ? "A verificar disponibilidade…" : `${formatDatePt(stay.checkIn)} até ${formatDatePt(stay.checkOut)}`}
+              {availabilityChecking
+                ? "A verificar disponibilidade…"
+                : availabilityFailed
+                  ? "Disponibilidade por confirmar"
+                  : `${formatDatePt(stay.checkIn)} até ${formatDatePt(stay.checkOut)}`}
             </span>
           )}
         </div>
@@ -323,10 +351,30 @@ function HotelPage() {
           </div>
         ) : (
           <div className="space-y-4">
+            {stay && availabilityFailed && (
+              <div
+                role="alert"
+                className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <p>
+                  Não foi possível confirmar a disponibilidade destes quartos. Por segurança, as reservas
+                  ficam temporariamente desactivadas até a verificação ser concluída.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="shrink-0 rounded-full border-amber-400 bg-white"
+                  disabled={availability.isFetching}
+                  onClick={() => void availability.refetch()}
+                >
+                  {availability.isFetching ? "A verificar…" : "Tentar novamente"}
+                </Button>
+              </div>
+            )}
             {rooms.map((r) => {
               const fits = r.capacity >= guests;
-              // Só marca como indisponível quando a resposta chegou e o quarto não vem na lista de vagas.
-              const free = !stay || !availability.data || availability.data.roomIds.includes(r.id);
+              const free = !stay || (availabilityConfirmed && !!availability.data?.roomIds.includes(r.id));
+              const unavailable = !!stay && availabilityConfirmed && !free;
 
               return (
                 <article
@@ -346,7 +394,7 @@ function HotelPage() {
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         <h3 className="text-lg font-bold text-foreground">{r.name}</h3>
-                        {!free && fits && <Badge variant="destructive" className="rounded-full text-[10px]">Indisponível</Badge>}
+                        {unavailable && fits && <Badge variant="destructive" className="rounded-full text-[10px]">Indisponível</Badge>}
                       </div>
 
                       {r.description && (
@@ -393,12 +441,22 @@ function HotelPage() {
 
                     <Button
                       className="h-11 w-full rounded-full font-bold shadow-soft transition hover:shadow-lift sm:w-auto"
-                      disabled={!fits || !free}
+                      disabled={!fits || (!!stay && !availabilityConfirmed) || (!!stay && !free)}
                       onClick={() =>
                         setBooking({ id: r.id, name: r.name, capacity: r.capacity, price_per_night: r.price_per_night })
                       }
                     >
-                      {!fits ? `Máx. ${r.capacity} hóspedes` : !free ? "Sem vaga" : "Reservar quarto"}
+                      {!fits
+                        ? `Máx. ${r.capacity} hóspedes`
+                        : !stay
+                          ? "Reservar quarto"
+                          : availabilityChecking
+                            ? "A verificar…"
+                            : availabilityFailed
+                              ? "Por confirmar"
+                              : !free
+                                ? "Sem vaga"
+                                : "Reservar quarto"}
                     </Button>
                   </div>
                 </article>
