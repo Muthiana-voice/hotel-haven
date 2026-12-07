@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 /** Todos os filtros da página inicial num só objeto. */
 export type Filters = {
   province: string;
+  minPrice: number;
   maxPrice: number;
   minRating: number;
   maxDistance: number;
@@ -18,6 +19,7 @@ export type Filters = {
 
 export const DEFAULT_FILTERS: Filters = {
   province: '',
+  minPrice: 0,
   maxPrice: 0,
   minRating: 0,
   maxDistance: 0,
@@ -32,7 +34,7 @@ export const DEFAULT_FILTERS: Filters = {
 export function countActiveFilters(f: Filters): number {
   return (
     (f.province ? 1 : 0) +
-    (f.maxPrice ? 1 : 0) +
+    (f.minPrice || f.maxPrice ? 1 : 0) +
     (f.minRating ? 1 : 0) +
     (f.maxDistance ? 1 : 0) +
     (f.payOnly ? 1 : 0) +
@@ -43,7 +45,6 @@ export function countActiveFilters(f: Filters): number {
   );
 }
 
-const PRICE_STEPS = [3000, 5000, 8000, 10000];
 const DISTANCE_STEPS = [5, 10, 25, 50];
 
 const pill = (active: boolean) =>
@@ -76,6 +77,15 @@ export function FiltersSheet({ open, onOpenChange, filters, onChange, provinces,
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch });
   const toggleAmenity = (id: string) =>
     set({ amenities: filters.amenities.includes(id) ? filters.amenities.filter((a) => a !== id) : [...filters.amenities, id] });
+  const setPrice = (key: 'minPrice' | 'maxPrice', value: string) => {
+    const parsed = value === '' ? 0 : Math.max(0, Math.floor(Number(value) || 0));
+    set({ [key]: parsed });
+  };
+  const normalizePriceRange = () => {
+    if (filters.minPrice > filters.maxPrice && filters.maxPrice > 0) {
+      set({ minPrice: filters.maxPrice, maxPrice: filters.minPrice });
+    }
+  };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -85,11 +95,22 @@ export function FiltersSheet({ open, onOpenChange, filters, onChange, provinces,
         </SheetHeader>
 
         <div className='flex-1 space-y-7 px-6 py-6'>
-          <Group title='Preço por noite' hint='Até quanto quer pagar'>
-            <button type='button' className={pill(filters.maxPrice === 0)} onClick={() => set({ maxPrice: 0 })}>Qualquer</button>
-            {PRICE_STEPS.map((p) => (
-              <button key={p} type='button' className={pill(filters.maxPrice === p)} onClick={() => set({ maxPrice: p })}>Até {formatMZN(p)}</button>
-            ))}
+          <Group title='Preço por noite' hint='Mostra hotéis com pelo menos um quarto nesta faixa.'>
+            <div className='grid w-full grid-cols-2 gap-3'>
+              <label className='space-y-1 text-xs font-semibold text-muted-foreground'>
+                Mínimo (MZN)
+                <input type='number' inputMode='numeric' min={0} step={100} value={filters.minPrice || ''} onChange={(e) => setPrice('minPrice', e.target.value)} onBlur={normalizePriceRange} placeholder='Sem mínimo' className='h-11 w-full rounded-xl border bg-background px-3 text-sm font-medium text-foreground' />
+              </label>
+              <label className='space-y-1 text-xs font-semibold text-muted-foreground'>
+                Máximo (MZN)
+                <input type='number' inputMode='numeric' min={0} step={100} value={filters.maxPrice || ''} onChange={(e) => setPrice('maxPrice', e.target.value)} onBlur={normalizePriceRange} placeholder='Sem máximo' className='h-11 w-full rounded-xl border bg-background px-3 text-sm font-medium text-foreground' />
+              </label>
+            </div>
+            <button type='button' className={pill(filters.minPrice === 0 && filters.maxPrice === 0)} onClick={() => set({ minPrice: 0, maxPrice: 0 })}>Qualquer</button>
+            <button type='button' className={pill(filters.minPrice === 0 && filters.maxPrice === 3000)} onClick={() => set({ minPrice: 0, maxPrice: 3000 })}>Até {formatMZN(3000)}</button>
+            <button type='button' className={pill(filters.minPrice === 3000 && filters.maxPrice === 6000)} onClick={() => set({ minPrice: 3000, maxPrice: 6000 })}>{formatMZN(3000)} a {formatMZN(6000)}</button>
+            <button type='button' className={pill(filters.minPrice === 6000 && filters.maxPrice === 10000)} onClick={() => set({ minPrice: 6000, maxPrice: 10000 })}>{formatMZN(6000)} a {formatMZN(10000)}</button>
+            <button type='button' className={pill(filters.minPrice === 10001 && filters.maxPrice === 0)} onClick={() => set({ minPrice: 10001, maxPrice: 0 })}>Mais de {formatMZN(10000)}</button>
           </Group>
 
           <Group title='Nota dos hóspedes' hint='De 0 a 5'>
