@@ -13,13 +13,13 @@ export function rangesOverlap(aIn: string, aOut: string, bIn: string, bOut: stri
 
 /** Primeira estadia ocupada que choca com as datas pedidas (ou null). */
 export function firstConflict(ranges: readonly DateRange[], checkIn: string, checkOut: string): DateRange | null {
-  if (!DATE.test(checkIn) || !DATE.test(checkOut) || checkOut <= checkIn) return null;
+  if (!isValidDate(checkIn) || !isValidDate(checkOut) || checkOut <= checkIn) return null;
   return ranges.find((r) => rangesOverlap(checkIn, checkOut, r.check_in, r.check_out)) ?? null;
 }
 
 /** Datas válidas para pesquisar disponibilidade (entrada hoje ou depois, saída depois da entrada). */
 export function validStay(checkIn?: string, checkOut?: string): { checkIn: string; checkOut: string } | null {
-  if (!checkIn || !checkOut || !DATE.test(checkIn) || !DATE.test(checkOut)) return null;
+  if (!checkIn || !checkOut || !isValidDate(checkIn) || !isValidDate(checkOut)) return null;
   if (checkOut <= checkIn || checkIn < localToday()) return null;
   return { checkIn, checkOut };
 }
