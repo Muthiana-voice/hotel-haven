@@ -15,9 +15,7 @@ export const Route = createFileRoute('/auth')({ component: AuthPage });
 
 // Estilo neumórfico: aplicado só nesta página, com valores fixos (sem alterar o tema global).
 // Textos escuros sobre fundo claro para manter bom contraste; ações principais em azul sólido.
-const RAISED = 'shadow-soft';
 const SOFT = 'shadow-sm';
-const INSET = 'shadow-inner';
 
 const field = 'mt-2 h-12 w-full rounded-2xl border border-input bg-background px-4 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
 const primaryBtn = 'h-12 w-full rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lift transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60';
@@ -187,7 +185,7 @@ function AuthPage() {
   return (
     <main className='grid min-h-screen bg-background text-foreground lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]'>
       <aside className='relative hidden min-h-screen overflow-hidden bg-[#111C3B] p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16'>
-        <Link to='/' search={{}} aria-label='Voltar à página inicial'><Logo size={44} /></Link>
+        <Link to='/' search={{}} aria-label='Voltar à página inicial' className='inline-flex w-fit rounded-2xl bg-white px-3 py-2.5 shadow-soft'><Logo size={44} /></Link>
         <div className='relative z-10 max-w-lg'>
           <p className='mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-[#9AB4FF]'>LUV CONECT · Moçambique</p>
           <h2 className='font-display text-5xl font-extrabold leading-[1.04] tracking-tight xl:text-6xl'>O mundo mais perto de si.</h2>
