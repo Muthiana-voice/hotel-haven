@@ -11,10 +11,10 @@ function clean(raw: unknown): RecentSearch | null {
   if (!raw || typeof raw !== 'object') return null;
   const o = raw as Record<string, unknown>;
   const item: RecentSearch = {};
-  if (typeof o.city === 'string' && o.city.trim()) item.city = o.city.trim();
-  if (typeof o.checkin === 'string' && o.checkin) item.checkin = o.checkin;
-  if (typeof o.checkout === 'string' && o.checkout) item.checkout = o.checkout;
-  if (typeof o.guests === 'number' && Number.isFinite(o.guests) && o.guests >= 1) item.guests = Math.round(o.guests);
+  if (typeof o['city'] === 'string' && o['city'].trim()) item.city = o['city'].trim();
+  if (typeof o['checkin'] === 'string' && o['checkin']) item.checkin = o['checkin'];
+  if (typeof o['checkout'] === 'string' && o['checkout']) item.checkout = o['checkout'];
+  if (typeof o['guests'] === 'number' && Number.isFinite(o['guests']) && o['guests'] >= 1) item.guests = Math.round(o['guests']);
   return item.city || item.checkin ? item : null;
 }
 
