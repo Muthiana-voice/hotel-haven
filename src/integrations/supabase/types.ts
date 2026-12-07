@@ -92,7 +92,6 @@ export type Database = {
           name: string
           owner_id: string | null
           paused: boolean
-          pay_at_hotel: boolean
           province: string | null
           rating: number | null
           status: string
@@ -111,7 +110,6 @@ export type Database = {
           name: string
           owner_id?: string | null
           paused?: boolean
-          pay_at_hotel?: boolean
           province?: string | null
           rating?: number | null
           status?: string
@@ -129,7 +127,6 @@ export type Database = {
           name?: string
           owner_id?: string | null
           paused?: boolean
-          pay_at_hotel?: boolean
           province?: string | null
           rating?: number | null
           status?: string
@@ -283,6 +280,13 @@ export type Database = {
       current_profile_role: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_available_room_ids: {
+        Args: { p_check_in: string; p_check_out: string; p_guests?: number }
+        Returns: {
+          available_hotel_id: string
+          available_room_id: string
+        }[]
       }
       get_room_unavailable_ranges: {
         Args: { p_room_id: string }

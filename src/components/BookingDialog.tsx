@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
 import { formatMzPhone } from '@/lib/phone';
 import { formatMZN } from '@/lib/format';
+import { firstConflict, formatDatePt, unavailableRangesQuery } from '@/lib/availability';
 
 export type BookingRoom = { id: string; name: string; capacity: number; price_per_night: number | string };
 
@@ -62,6 +63,11 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, room?.id]);
 
+  // Datas já ocupadas deste quarto (só datas): avisa antes de enviar e evita um erro do servidor.
+  const busyQuery = useQuery({ ...unavailableRangesQuery(room?.id ?? ''), enabled: open && !!room });
+  const busyRanges = busyQuery.data ?? [];
+  const conflict = firstConflict(busyRanges, checkin, checkout);
+
   const nights = nightsBetween(checkin, checkout);
   const total = room && nights > 0 ? nights * Number(room.price_per_night) : 0;
 
@@ -70,6 +76,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     if (!room) return;
     if (checkin < localToday()) { toast.error('A data de entrada não pode ser no passado.'); return; }
     if (nights < 1) { toast.error('A saída tem de ser depois da entrada.'); return; }
+    if (conflict) { toast.error('Este quarto já está reservado entre ' + formatDatePt(conflict.check_in) + ' e ' + formatDatePt(conflict.check_out) + '.'); return; }
     if (guests < 1 || guests > room.capacity) { toast.error('Este quarto aceita até ' + room.capacity + ' hóspedes.'); return; }
     setBusy(true);
     try {
@@ -130,6 +137,17 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
                 <input type='date' required min={checkin || localToday()} value={checkout} onChange={(e) => setCheckout(e.target.value)} className={input} />
               </label>
             </div>
+            {conflict && (
+              <p role='alert' className='rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
+                Este quarto já está reservado entre {formatDatePt(conflict.check_in)} e {formatDatePt(conflict.check_out)}. Escolha outras datas.
+              </p>
+            )}
+            {busyRanges.length > 0 && (
+              <p className='text-xs text-muted-foreground'>
+                Datas ocupadas: {busyRanges.slice(0, 6).map((r) => formatDatePt(r.check_in) + ' a ' + formatDatePt(r.check_out)).join(' · ')}
+                {busyRanges.length > 6 ? ' · …' : ''}
+              </p>
+            )}
             <label className='block text-sm font-medium'>Hóspedes (máx. {room?.capacity ?? 1})
               <input type='number' required min={1} max={room?.capacity ?? 1} value={guests} onChange={(e) => setGuests(Number(e.target.value) || 1)} className={input} />
             </label>
@@ -156,7 +174,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
               )}
             </div>
 
-            <Button type='submit' className='h-12 w-full rounded-full text-base font-bold' disabled={busy}>
+            <Button type='submit' className='h-12 w-full rounded-full text-base font-bold' disabled={busy || !!conflict}>
               {busy ? <><Loader2 className='animate-spin' />A reservar…</> : 'Confirmar reserva'}
             </Button>
           </form>

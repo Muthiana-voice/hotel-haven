@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, Loader2, MapPin, Navigation, Route as RouteIcon, Star, Users, X } from "lucide-react";
 import { z } from "zod";
 import { zodValidator } from "@tanstack/zod-adapter";
@@ -12,6 +12,7 @@ import { HotelMap } from "@/components/HotelMap";
 import { RouteError } from "@/components/RouteError";
 import { BookingDialog, type BookingRoom } from "@/components/BookingDialog";
 import { hotelQuery } from "@/lib/hotels";
+import { availableRoomsQuery, formatDatePt, validStay } from "@/lib/availability";
 import { formatMZN } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { fetchDrivingRoute, getCurrentPosition, type RouteResult } from "@/lib/route";
@@ -56,6 +57,10 @@ function HotelPage() {
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [loadingRoute, setLoadingRoute] = useState(false);
   const [booking, setBooking] = useState<BookingRoom | null>(null);
+  // Se a pesquisa trouxe datas válidas, vê quais quartos têm vaga (só afecta a apresentação;
+  // a reserva é sempre validada no servidor).
+  const stay = validStay(search.checkin, search.checkout);
+  const availability = useQuery({ ...availableRoomsQuery(stay?.checkIn ?? "", stay?.checkOut ?? "", search.guests ?? 1), enabled: !!stay });
   const mapHotels = useMemo(() => hotel ? [{
     id: hotel.id, name: hotel.name, city: hotel.city, address: hotel.address,
     latitude: hotel.latitude, longitude: hotel.longitude,
@@ -137,12 +142,19 @@ function HotelPage() {
 
       <section className="mt-12">
         <h2 className="mb-4 font-display text-2xl font-semibold">Quartos disponíveis</h2>
+        {stay && (
+          <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
+            {availability.isPending ? "A verificar disponibilidade…" : `Disponibilidade de ${formatDatePt(stay.checkIn)} a ${formatDatePt(stay.checkOut)}.`}
+          </p>
+        )}
         {rooms.length === 0 ? (
           <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">Nenhum quarto cadastrado.</p>
         ) : (
           <div className="space-y-4">
             {rooms.map((r) => {
               const fits = r.capacity >= guests;
+              // Só marca como indisponível quando a resposta chegou e o quarto não vem na lista de vagas.
+              const free = !stay || !availability.data || availability.data.roomIds.includes(r.id);
               return (
                 <article key={r.id} className="grid gap-4 overflow-hidden rounded-2xl border bg-card sm:grid-cols-[220px_1fr_auto]">
                   <ImagePlaceholder src={r.images?.[0]} alt={r.name} className="aspect-[4/3] w-full sm:aspect-auto sm:h-full" />
@@ -160,11 +172,12 @@ function HotelPage() {
                       <div className="text-2xl font-semibold text-primary">{formatMZN(Number(r.price_per_night))}</div>
                       <div className="text-xs text-muted-foreground">por noite</div>
                     </div>
+                    {!free && fits && <Badge variant="destructive">Indisponível nestas datas</Badge>}
                     <Button
-                      disabled={!fits}
+                      disabled={!fits || !free}
                       onClick={() => setBooking({ id: r.id, name: r.name, capacity: r.capacity, price_per_night: r.price_per_night })}
                     >
-                      {fits ? "Reservar este quarto" : `Só aceita até ${r.capacity} hóspedes`}
+                      {!fits ? `Só aceita até ${r.capacity} hóspedes` : !free ? "Sem vaga nestas datas" : "Reservar este quarto"}
                     </Button>
                   </div>
                 </article>
