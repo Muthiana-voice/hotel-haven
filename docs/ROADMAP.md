@@ -46,3 +46,10 @@ Atualizar sempre que o dono decidir algo novo.
 - Feito: páginas informativas /termos, /privacidade, /cookies e /ajuda, ligadas no rodapé. Os textos são rascunhos operacionais e devem ser revistos juridicamente e completados com os dados oficiais de contacto e identificação da entidade responsável antes de serem considerados documentos finais.
 - Sem alterações à base de dados, aos pagamentos ou aos ficheiros protegidos.
 - Verificação: o repositório tem workflow de CI para build, TypeScript, lint e testes, mas não foi devolvida nenhuma execução nem estado de checks para os commits desta sessão. Não declarar build/testes aprovados até existir confirmação.
+
+## Apresentação de resultados e preços por disponibilidade (7 dez 2026)
+- Feito: cartões de hotel responsivos, uma coluna em ecrãs estreitos e grelha progressiva em ecrãs maiores; acções de favorito, comparação, mapa e consulta de quartos acessíveis em todos os tamanhos.
+- Feito: controlo Lista/Mapa integrado na barra de resultados, removendo o botão flutuante que podia competir com a barra de comparação no telemóvel.
+- Feito: barra de comparação adaptada a duas linhas em dispositivos estreitos e tabela com deslocamento horizontal quando necessário.
+- Feito: a pesquisa carrega o ID dos quartos e cruza os preços com os IDs devolvidos pela verificação de disponibilidade. Com datas seleccionadas, o filtro, a ordenação por preço e o preço inicial dos cartões passam a considerar apenas quartos livres para o período e capacidade escolhidos.
+- Feito: testes unitários para a selecção de preços dos quartos disponíveis. Sem alterações à base de dados ou às políticas de pagamento.
