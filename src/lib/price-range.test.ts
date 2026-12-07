@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesPriceRange } from '@/lib/hotel-utils';
+import { getAvailableRoomPrices, matchesPriceRange } from '@/lib/hotel-utils';
 
 describe('matchesPriceRange', () => {
   const prices = [2500, 5000, 8500, 12000];
@@ -28,5 +28,26 @@ describe('matchesPriceRange', () => {
 
   it('devolve false para uma lista vazia quando há limites', () => {
     expect(matchesPriceRange([], 1000, 5000)).toBe(false);
+  });
+});
+
+describe('getAvailableRoomPrices', () => {
+  const rooms = [
+    { id: 'r1', price: 2500 },
+    { id: 'r2', price: 5000 },
+    { id: 'r3', price: 8500 },
+    { id: 'r4', price: null },
+  ];
+
+  it('usa apenas os preços dos quartos livres nas datas', () => {
+    expect(getAvailableRoomPrices(rooms, ['r2', 'r3', 'r4'])).toEqual([5000, 8500]);
+  });
+
+  it('devolve uma lista vazia quando não há quartos livres', () => {
+    expect(getAvailableRoomPrices(rooms, [])).toEqual([]);
+  });
+
+  it('ignora identificadores que não pertencem ao hotel', () => {
+    expect(getAvailableRoomPrices(rooms, ['unknown'])).toEqual([]);
   });
 });
