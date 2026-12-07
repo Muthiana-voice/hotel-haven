@@ -3,11 +3,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { UsersPanel } from "@/components/UsersPanel";
+import { AdminPageHeader } from "@/components/AdminPageHeader";
 import { requireRole } from "@/lib/auth";
 import { toast } from "sonner";
-import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X } from "lucide-react";
+import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X, PencilLine } from "lucide-react";
 
-type Hotel={id:string;name:string;city:string;province:string|null;approved:boolean;paused:boolean};
+type Hotel={id:string;name:string;city:string;province:string|null;approved:boolean;paused:boolean;image_url:string|null};
 type Role="cliente"|"hotel_admin"|"super_admin";
 type Profile={id:string;email:string|null;full_name:string|null;role:Role;created_at:string|null};
 type Invite={email:string;role:"hotel_admin";created_at:string;accepted_at:string|null};
@@ -29,7 +30,7 @@ function GeneralAdminPage(){
 
   async function load(){
     const [h,p,r,i]=await Promise.all([
-      supabase.from("hotels").select("id,name,city,province,approved,paused").order("created_at",{ascending:false}),
+      supabase.from("hotels").select("id,name,city,province,approved,paused,image_url").order("created_at",{ascending:false}),
       supabase.from("profiles").select("id,email,full_name,role,created_at").order("created_at",{ascending:false}),
       supabase.from("rooms").select("id",{count:"exact",head:true}),
       supabase.from("role_invites").select("email,role,created_at,accepted_at").order("created_at",{ascending:false}),
@@ -65,11 +66,24 @@ function GeneralAdminPage(){
     setBusy("");
   }
   async function deleteHotel(hotel:Hotel){
-    if(!window.confirm("Excluir definitivamente "+hotel.name+" e os seus quartos?"))return;
     setBusy(hotel.id);
-    const {error}=await supabase.from("hotels").delete().eq("id",hotel.id);
-    if(error) toast.error("Não foi possível excluir: "+error.message);else{await load();toast.success("Hotel excluído.");}
-    setBusy("");
+    try {
+      const {count,error:countError}=await supabase.from("bookings").select("id",{count:"exact",head:true}).eq("hotel_id",hotel.id);
+      if(countError) throw countError;
+      if((count??0)>0){
+        toast.error("Este hotel tem "+count+" reserva(s) associada(s). Para preservar o histórico, não pode ser eliminado; pause-o em alternativa.");
+        return;
+      }
+      if(!window.confirm("Eliminar definitivamente "+hotel.name+" e os seus quartos? Esta operação não pode ser revertida."))return;
+      const {error}=await supabase.from("hotels").delete().eq("id",hotel.id);
+      if(error) throw error;
+      await load();
+      toast.success("Hotel eliminado.");
+    } catch(e) {
+      toast.error("Não foi possível eliminar: "+(e instanceof Error?e.message:"erro inesperado."));
+    } finally {
+      setBusy("");
+    }
   }
   async function changeRole(profile:Profile,role:Profile["role"]){
     if(profile.role==="super_admin"&&role!=="super_admin"&&!window.confirm("Está a retirar o cargo de administrador geral desta conta. Continuar?"))return;
@@ -121,20 +135,37 @@ function GeneralAdminPage(){
   const pendingInvites=invites.filter(i=>!i.accepted_at);
   const acceptedInvites=invites.filter(i=>i.accepted_at);
 
-  return <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
-    <header><p className="text-sm font-medium text-primary">LUV CONECT · Controlo da plataforma</p><h1 className="font-display text-3xl font-semibold">Administração Geral</h1><p className="mt-1 text-sm text-muted-foreground">Aprove hotéis, acompanhe a plataforma e administre os cargos de acesso.</p></header>
-    <section className="grid grid-cols-2 gap-3 md:grid-cols-3">
-      <article className="rounded-2xl border bg-card p-4"><Building2 className="size-5 text-primary"/><p className="mt-3 text-2xl font-semibold">{hotels.length}</p><p className="text-sm text-muted-foreground">Hotéis registados</p></article>
-      <article className="rounded-2xl border bg-card p-4"><BedDouble className="size-5 text-primary"/><p className="mt-3 text-2xl font-semibold">{roomCount}</p><p className="text-sm text-muted-foreground">Quartos</p></article>
-      <article className="col-span-2 rounded-2xl border bg-card p-4 md:col-span-1"><Users className="size-5 text-primary"/><p className="mt-3 text-2xl font-semibold">{profiles.length}</p><p className="text-sm text-muted-foreground">Utilizadores</p></article>
+  return <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+    <AdminPageHeader
+      section="general"
+      showGeneral
+      eyebrow="LUV CONECT · Controlo da plataforma"
+      title="Administração Geral"
+      description="Aprove hotéis, acompanhe a actividade da plataforma e administre utilizadores e permissões num só lugar."
+    />
+    <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary"><Building2 className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{hotels.length}</p><p className="text-sm text-muted-foreground">Hotéis registados</p></article>
+      <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-violet-soft text-violet-ink"><BedDouble className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{roomCount}</p><p className="text-sm text-muted-foreground">Quartos registados</p></article>
+      <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-success-soft text-success-ink"><Users className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{profiles.length}</p><p className="text-sm text-muted-foreground">Utilizadores carregados</p></article>
     </section>
-    <section className="rounded-2xl border bg-card p-5 sm:p-7"><div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-semibold">Gestão de hotéis</h2><span className="text-sm text-muted-foreground">{hotels.filter(h=>!h.approved).length} pendente(s)</span></div>
-      {hotels.length===0?<p className="text-sm text-muted-foreground">Ainda não existem hotéis.</p>:<div className="space-y-3">{hotels.map(h=><article key={h.id} className="rounded-xl border p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold">{h.name}</h3><p className="text-sm text-muted-foreground">{[h.province,h.city].filter(Boolean).join(" · ")}</p><p className="mt-1 text-xs">{h.approved?"Aprovado":"A aguardar aprovação"} · {h.paused?"Pausado":"Publicado"}</p></div><div className="flex flex-wrap gap-2">
-          {!h.approved&&<Button size="sm" disabled={busy===h.id} onClick={()=>void setHotelState(h,{approved:true,paused:false})}>Aprovar</Button>}
-          {h.approved&&<Button size="sm" variant="outline" disabled={busy===h.id} onClick={()=>void setHotelState(h,{paused:!h.paused})}>{h.paused?"Reactivar":"Pausar"}</Button>}
-          <Button size="icon" variant="destructive" aria-label="Excluir hotel" disabled={busy===h.id} onClick={()=>void deleteHotel(h)}><Trash2 className="size-4"/></Button>
-        </div></div>
+    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div><p className="text-xs font-bold uppercase tracking-wider text-primary">Inventário</p><h2 className="mt-1 text-xl font-extrabold">Gestão de hotéis</h2></div>
+        <span className="rounded-full border bg-muted/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground">{hotels.filter(h=>!h.approved).length} pendente(s)</span>
+      </div>
+      {hotels.length===0?<p className="text-sm text-muted-foreground">Ainda não existem hotéis.</p>:<div className="space-y-3">{hotels.map(h=><article key={h.id} className="rounded-2xl border p-3 transition hover:border-primary/30 sm:p-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            {h.image_url ? <img src={h.image_url} alt="" className="size-16 shrink-0 rounded-xl border object-cover sm:size-20"/> : <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground sm:size-20"><Building2 className="size-6"/></span>}
+            <div className="min-w-0"><h3 className="truncate font-bold">{h.name}</h3><p className="text-sm text-muted-foreground">{[h.province,h.city].filter(Boolean).join(" · ")}</p><p className="mt-1 text-xs text-muted-foreground">{h.approved?"Aprovado":"A aguardar aprovação"} · {h.paused?"Pausado":"Publicado"}</p></div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline" className="rounded-full"><a href={"/admin/hotel?hotel="+encodeURIComponent(h.id)}><PencilLine className="mr-1.5 size-4"/>Editar dados</a></Button>
+            {!h.approved&&<Button size="sm" className="rounded-full" disabled={busy===h.id} onClick={()=>void setHotelState(h,{approved:true,paused:false})}>Aprovar</Button>}
+            {h.approved&&<Button size="sm" variant="outline" className="rounded-full" disabled={busy===h.id} onClick={()=>void setHotelState(h,{paused:!h.paused})}>{h.paused?"Reactivar":"Pausar"}</Button>}
+            <Button size="icon" variant="destructive" className="rounded-full" aria-label="Eliminar hotel" disabled={busy===h.id} onClick={()=>void deleteHotel(h)}><Trash2 className="size-4"/></Button>
+          </div>
+        </div>
       </article>)}</div>}
     </section>
     <section className="rounded-2xl border bg-card p-5 sm:p-7">
