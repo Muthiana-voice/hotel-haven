@@ -86,3 +86,11 @@ Atualizar sempre que o dono decidir algo novo.
 - As imagens de exemplo discutidas anteriormente não estão presentes como ficheiros no repositório; os cartões apresentam as fotografias reais configuradas em cada hotel. Nenhuma imagem fictícia foi introduzida.
 - Não foram feitas alterações a tabelas, dados, políticas RLS, permissões ou configurações do Supabase.
 - CI/build/TypeScript/testes desta sequência ainda carecem de confirmação pelo GitHub Actions.
+
+## Continuação da uniformização visual da administração (7 dez 2026)
+- Criado `AdminSectionNav`, com atalhos internos para Visão Geral, Hotéis, Gestores/Convites e Utilizadores na Administração Geral; e para Unidade Seleccionada, Dados do Hotel, Quartos/Fotografias e Reservas na Gestão de Hotéis.
+- A secção de utilizadores aceita agora um destino de navegação próprio, sem alterar pesquisa, filtros, paginação ou acções de gestão.
+- A Administração Geral deixou de descarregar todos os perfis para apresentar a contagem: usa uma consulta de contagem exacta e consulta apenas a conta correspondente quando é enviado um convite. A lista detalhada continua paginada no servidor.
+- Os formulários administrativos receberam estados de foco consistentes e um selector de ficheiros alinhado com a identidade visual. O editor de quartos mostra pré-visualizações das fotografias novas antes de guardar.
+- Mantidas as funcionalidades existentes e o layout global da área pública. Sem alterações a tabelas, dados, Storage, políticas RLS, Auth, pagamentos ou ficheiros protegidos.
+- Os atalhos usam navegação por âncoras e deslocamento horizontal em ecrãs estreitos. A verificação final de CI/build/TypeScript ainda depende de uma execução confirmada do GitHub Actions.
