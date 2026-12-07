@@ -44,6 +44,13 @@ export function joinAddress(parts: ReadonlyArray<string | null | undefined>): st
   return kept.map((k) => k.text).join(', ');
 }
 
+/** Número de noites entre duas datas AAAA-MM-DD. Devolve 0 se faltar uma data ou se forem inválidas. */
+export function nightsBetween(checkin?: string, checkout?: string): number {
+  if (!checkin || !checkout) return 0;
+  const nights = Math.round((Date.parse(checkout) - Date.parse(checkin)) / 86400000);
+  return Number.isFinite(nights) && nights >= 1 ? nights : 0;
+}
+
 export type HotelView = {
   id: string;
   name: string;
@@ -57,9 +64,29 @@ export type HotelView = {
   rating: number;
   minPrice: number | null;
   breakfast: boolean;
+  /** Comodidades de todos os quartos, sem repetições. */
+  amenities: string[];
   payAtHotel: boolean;
   distanceKm: number | null;
 };
+
+/** Comodidades que se podem filtrar. `match` é comparado sem acentos nem maiúsculas. */
+export const AMENITY_FILTERS = [
+  { id: 'wifi', label: 'Wi-Fi', match: ['wifi', 'wi-fi'] },
+  { id: 'ar', label: 'Ar condicionado', match: ['ar condicionado', 'climatiza'] },
+  { id: 'pequeno', label: 'Pequeno-almoço', match: ['pequeno'] },
+  { id: 'piscina', label: 'Piscina', match: ['piscina'] },
+  { id: 'estacionamento', label: 'Estacionamento', match: ['estacion', 'parque'] },
+] as const;
+
+export function hasAmenity(h: Pick<HotelView, 'amenities'>, id: string): boolean {
+  const filter = AMENITY_FILTERS.find((a) => a.id === id);
+  if (!filter) return false;
+  return h.amenities.some((amenity) => {
+    const text = normalizeText(amenity);
+    return filter.match.some((m) => text.includes(m));
+  });
+}
 
 /** Linha da tabela hotels com os quartos embutidos (o que hotelsQuery devolve). */
 export type HotelListRow = Tables<'hotels'> & {
@@ -79,6 +106,7 @@ export function toHotelView(h: HotelListRow, position: [number, number] | null):
   const latitude = num(h.latitude);
   const longitude = num(h.longitude);
   const hasCoords = latitude !== null && longitude !== null;
+  const amenities = Array.from(new Set(rooms.flatMap((r) => (Array.isArray(r.amenities) ? r.amenities.map((a) => String(a).trim()) : [])).filter(Boolean)));
   return {
     id: String(h.id),
     name: String(h.name ?? ''),
@@ -91,7 +119,8 @@ export function toHotelView(h: HotelListRow, position: [number, number] | null):
     longitude,
     rating: num(h.rating) ?? 0,
     minPrice: prices.length > 0 ? Math.min(...prices) : null,
-    breakfast: rooms.some((r) => Array.isArray(r.amenities) && r.amenities.some((a) => normalizeText(String(a)).includes('pequeno'))),
+    breakfast: amenities.some((a) => normalizeText(a).includes('pequeno')),
+    amenities,
     // Campo pay_at_hotel da base: só os hotéis marcados aceitam pagamento no hotel.
     payAtHotel: h.pay_at_hotel !== false,
     distanceKm: position && hasCoords ? haversineKm(position, [latitude, longitude]) : null,
