@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ExternalLink, Loader2, LocateFixed, X } from 'lucide-react';
+import { Crosshair, ExternalLink, Loader2, LocateFixed, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ImagePlaceholder } from '@/components/ImagePlaceholder';
 import { PriceMap } from '@/components/PriceMap';
 import { formatMZN } from '@/lib/format';
 import { formatDuration, formatKm, formatRating, haversineKm, type HotelView } from '@/lib/hotel-utils';
-import { fetchDrivingRoute, getCurrentPosition, type RouteResult } from '@/lib/route';
+import { fetchDrivingRoute, getCurrentLocation, type RouteResult } from '@/lib/route';
 import { cn } from '@/lib/utils';
 
 type Mode = 'car' | 'walk' | 'taxi';
@@ -16,23 +16,34 @@ type Props = {
   hotels: HotelView[];
   focusId?: string | null;
   userPos?: [number, number] | null;
+  userAccuracy?: number | null;
   className?: string;
 };
 
 /** Mapa interativo: pins de preço, cartão do hotel, rota desde a sua localização e atalhos. */
-export function HotelsMapView({ hotels, focusId = null, userPos = null, className = '' }: Props) {
+export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccuracy = null, className = '' }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(focusId);
   const [me, setMe] = useState<[number, number] | null>(userPos);
+  const [accuracy, setAccuracy] = useState<number | null>(userAccuracy);
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [mode, setMode] = useState<Mode>('car');
   const [loading, setLoading] = useState(false);
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => { if (focusId) setSelectedId(focusId); }, [focusId]);
-  useEffect(() => { if (userPos) setMe((current) => current ?? userPos); }, [userPos]);
+  useEffect(() => {
+    if (!userPos) return;
+    setMe(userPos);
+    setAccuracy(userAccuracy);
+  }, [userPos, userAccuracy]);
   useEffect(() => { setRoute(null); setMode('car'); }, [selectedId]);
 
   const selected = useMemo(() => hotels.find((h) => h.id === selectedId) ?? null, [hotels, selectedId]);
-  const mappable = useMemo(() => hotels.filter((h) => h.latitude != null && h.longitude != null), [hotels]);
+  const mappable = useMemo(() => hotels.filter((h) =>
+    h.latitude != null && h.longitude != null &&
+    Number.isFinite(h.latitude) && Number.isFinite(h.longitude) &&
+    h.latitude >= -90 && h.latitude <= 90 && h.longitude >= -180 && h.longitude <= 180
+  ), [hotels]);
   const hasTarget = selected != null && selected.latitude != null && selected.longitude != null;
 
   const straightKm = me && hasTarget ? haversineKm(me, [selected.latitude as number, selected.longitude as number]) : null;
@@ -43,10 +54,21 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, classNam
   const taxiMin = route ? route.durationMin * 1.1 + 1 : null;
 
   async function locateMe() {
+    setLocating(true);
     try {
-      setMe(await getCurrentPosition());
+      const current = await getCurrentLocation();
+      setMe(current.position);
+      setAccuracy(current.accuracy);
+      setRoute(null);
+      if (current.accuracy > 300) {
+        toast.warning('Localização encontrada, mas o dispositivo indica uma margem de ±' + Math.round(current.accuracy) + ' m. Active o GPS ou tente junto a uma janela.');
+      } else {
+        toast.success('Localização actualizada. Precisão indicada: ±' + Math.round(current.accuracy) + ' m.');
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Não foi possível obter a sua localização.');
+    } finally {
+      setLocating(false);
     }
   }
 
@@ -54,9 +76,12 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, classNam
     if (!selected || selected.latitude == null || selected.longitude == null) return;
     setLoading(true);
     try {
-      const pos = me ?? (await getCurrentPosition());
-      setMe(pos);
-      setRoute(await fetchDrivingRoute(pos, [selected.latitude, selected.longitude]));
+      const current = me
+        ? { position: me, accuracy: accuracy ?? 0 }
+        : await getCurrentLocation();
+      setMe(current.position);
+      setAccuracy(current.accuracy);
+      setRoute(await fetchDrivingRoute(current.position, [selected.latitude, selected.longitude]));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Não foi possível traçar a rota.');
     } finally {
@@ -100,17 +125,33 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, classNam
         selectedId={selectedId}
         onSelect={setSelectedId}
         userLocation={me}
+        userAccuracy={accuracy}
         route={route?.points ?? null}
       />
 
-      <button
+      <Button
         type='button'
+        variant='outline'
         onClick={() => void locateMe()}
-        aria-label='Usar a minha localização'
-        className='absolute right-3 top-3 z-[1000] grid size-11 place-items-center rounded-full border bg-card shadow-soft hover:bg-muted'
+        disabled={locating}
+        aria-label='Obter a minha localização actual com GPS'
+        className='absolute right-3 top-3 z-[1000] h-11 rounded-full border bg-card/95 px-4 font-bold shadow-soft backdrop-blur hover:bg-card'
       >
-        <LocateFixed className='size-5' />
-      </button>
+        {locating ? <Loader2 className='size-4 animate-spin' /> : <LocateFixed className='size-4' />}
+        <span>{locating ? 'A localizar…' : 'A minha localização'}</span>
+      </Button>
+
+      {me && (
+        <div className='absolute left-3 top-3 z-[1000] max-w-[calc(100%-13rem)] rounded-2xl border bg-card/95 px-3 py-2 shadow-soft backdrop-blur' aria-live='polite'>
+          <div className='flex items-center gap-2 text-xs font-extrabold text-foreground'>
+            <span className='size-2.5 shrink-0 rounded-full border-2 border-white bg-violet shadow-sm' />
+            Posição actual
+          </div>
+          <p className='mt-0.5 text-[11px] text-muted-foreground'>
+            {accuracy && accuracy > 0 ? 'Precisão indicada: ±' + Math.round(accuracy) + ' m' : 'Precisão não indicada pelo dispositivo'}
+          </p>
+        </div>
+      )}
 
       {mappable.length === 0 && (
         <p className='absolute inset-x-4 top-4 z-[1000] rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-soft'>
