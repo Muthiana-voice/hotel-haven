@@ -7,6 +7,7 @@ import type { User } from '@supabase/supabase-js';
 import { useAfterLogin } from '@/lib/after-login';
 import { normalizeMzPhone } from '@/lib/phone';
 import { passwordProblem } from '@/lib/password';
+import { friendlyAuthError } from '@/lib/account-status';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -151,7 +152,7 @@ function AuthPage() {
       }
       await finishLogin(user);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Não foi possível autenticar.');
+      toast.error(error instanceof Error ? friendlyAuthError(error.message) : 'Não foi possível autenticar.');
     } finally { setBusy(false); }
   }
 

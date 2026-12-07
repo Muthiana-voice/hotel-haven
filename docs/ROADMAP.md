@@ -24,23 +24,19 @@ Atualizar sempre que o dono decidir algo novo.
 ## Pagamentos (decidido: ainda não implementado)
 - O hóspede escolhe, ao reservar, **pagar no hotel** ou **pagar online**.
 - Pagar no hotel: já é o fluxo atual (a reserva fica `pending` até o hotel confirmar).
-- Pagar online, com o dinheiro a ir para a conta de cada hotel: depende de escolher um fornecedor de pagamentos em Moçambique e do enquadramento legal. **Não implementar antes de o dono decidir** (ver conversa de 6 dez 2026).
+- Pagar online, com o dinheiro a ir para a conta de cada hotel: depende de escolher um fornecedor de pagamentos em Moçambique e do enquadramento legal. **O dono deixou este ponto para depois (7 dez 2026). Não implementar antes de ele decidir.**
 
-## A fazer: painel "Utilizadores" no Administrador geral (/admin/geral)
-Pedido do dono, **ainda não implementado**:
-- Lista de todos os utilizadores existentes, com **pesquisa** (nome e e-mail).
-- Em cada utilizador, ações:
-  - **Tornar gestor de hotel** (ADM) ou **remover** o cargo;
-  - **Bloquear** e **suspender** a conta (e desbloquear).
-- O que falta na base para isto: estado da conta (ativo, suspenso, bloqueado) em `profiles` ou equivalente, e uma regra que impeça utilizadores bloqueados de entrar ou reservar.
-- Só o super_admin pode usar estas ações (RLS e gatilhos, como em `protect_profile_role`).
+## Painel "Utilizadores" no Administrador geral (feito a 7 dez 2026)
+- `/admin/geral` tem o componente `UsersPanel` (`src/components/UsersPanel.tsx`): lista de utilizadores com **pesquisa** (nome, e-mail, WhatsApp), mudança de cargo, e **suspender**, **bloquear** e **reativar** contas.
+- Base de dados (`supabase/migrations/20261207065038_account_status_block_suspend.sql`): coluna `profiles.account_status` (`active`, `suspended`, `blocked`); função `set_account_status(p_user, p_status)` (só super_admin; não altera a própria conta nem outro administrador geral; põe ou tira `auth.users.banned_until`); `protect_profile_role` também protege `account_status` e `email`; gatilho `block_inactive_booker_trigger` impede reservas de contas não ativas.
+- Na app: `AccountProvider` termina a sessão de contas não ativas, e `/auth` mostra a mensagem certa a quem está bloqueado. Limite conhecido: uma sessão já aberta pode durar até cerca de 1 hora (validade do token) antes de ser terminada pelo Supabase; o `AccountProvider` fecha-a assim que a página carrega ou a conta é lida de novo.
 
 ## Estado dos trabalhos (atualizado a 7 dez 2026)
-- **Parte 3: feita.** Migrações no repositório, tipos, `AccountProvider`, `as any` removido (incl. `admin.geral` e `admin.hotel`). Falta correr `tsc`, lint e build num computador com o repositório (os agentes não têm rede).
-- **Parte 4: quase feita.** Feito: nota na escala 0 a 5 (restrição na base e filtro), coluna `hotels.pay_at_hotel` lida pelo código, formatador único da nota (`formatRating` em `src/lib/format.ts`), morada sem repetições (`joinAddress`), textos sem "pague online", fotos do Unsplash otimizadas (`src/lib/images.ts`), testes em `src/lib/hotel-display.test.ts`.
+- **Parte 3: feita.** Migrações no repositório, tipos, `AccountProvider`, `as any` removido (incl. `admin.geral` e `admin.hotel`). `tsc`, build e testes passam.
+- **Parte 4: quase feita.** Feito: nota na escala 0 a 5 (restrição na base e filtro de nota 4+, 4,5+, 4,8+), coluna `hotels.pay_at_hotel` lida pelo código, formatador único da nota (`formatRating` em `src/lib/format.ts`), morada sem repetições (`joinAddress`), textos sem "pague online", fotos do Unsplash otimizadas (`src/lib/images.ts`), testes em `src/lib/hotel-display.test.ts`.
   - **Falta:** campo "aceita pagamento no hotel" no formulário de `/admin/hotel`.
   - **Falta (à espera do dono):** preencher `province` dos 8 hotéis. Mapeamento proposto: Bilene → Gaza; Maputo → Maputo Cidade; Tofo, Inhambane e Vilankulo → Inhambane.
   - **Falta (decisão do dono):** a mesma foto repete-se em 3 hotéis; pares quase duplicados (Bilene Lago/Lagoon Resort, Tofo Ocean Lodge/Retreat, com cidades "Inhambane" e "Tofo" diferentes).
-- **Parte 5:** feitos (por outro agente) disponibilidade por datas, painel de reservas do hotel com WhatsApp, gestão de fotos e pré-visualização de hotéis pendentes, localização só por ação. Falta: rotas OSRM com tempo limite e alternativa.
-- **Parte 6 (infraestrutura):** script `start`, `render.yaml`, CI, Node, lockfile. `src/routeTree.gen.ts` está desatualizado no repositório (o build do Render regenera-o); `tsc` só fica limpo depois de `vite build`.
+- **Parte 5: feita**, exceto rotas OSRM com tempo limite e alternativa (`src/lib/route.ts`). Feito: painel de reservas do hotel com WhatsApp e ações de estado (`HotelBookingsPanel`, `src/lib/booking-status.ts`); datas ocupadas no diálogo de reserva e quartos sem vaga assinalados; pesquisa por datas (`get_available_room_ids`, `src/lib/availability.ts`); novo hotel, fotos de quartos removíveis e pré-visualização de hotéis pendentes em `/admin/hotel`; localização só ao carregar em "Perto de si".
+- **Parte 6 (infraestrutura): em parte.** Feito: scripts `start` e `typecheck`, verificação automática no GitHub (`.github/workflows/ci.yml`: build, tipos e testes). Falta: `render.yaml` (não criado de propósito: as definições do Render estão no painel e não foram verificadas), versão do Node (`engines`), lockfile (`bun.lock` com README em npm), `nitro` em versão beta, dependências do drizzle sem uso, formatação Prettier dos ficheiros `admin.*.tsx`. O `src/routeTree.gen.ts` do repositório está desatualizado: `vite build` regenera-o e a CI já corre o build antes do `tsc`.
 - **Segurança (avisos do Supabase):** proteção contra palavras-passe vazadas está desligada (Authentication > Providers > Email); funções de gatilho executáveis por `anon` (inofensivas, mas a limpar na Parte 6).
