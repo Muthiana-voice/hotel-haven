@@ -137,7 +137,7 @@ function Home() {
       return {
         ...hotel,
         prices,
-        minPrice: prices.length > 0 ? prices[0] : null,
+        minPrice: prices.length > 0 ? (prices[0] ?? null) : null,
       };
     }).filter((h) => {
       if (city && !normalizeText(h.city + ' ' + (h.province ?? '')).includes(normalizeText(city))) return false;
