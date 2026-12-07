@@ -52,7 +52,13 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
   const recents = useRecentSearches();
 
   useEffect(() => {
-    setV({ ...initial, guests: initial.guests ?? 2 });
+    setV({
+      city: initial.city,
+      checkin: initial.checkin,
+      checkout: initial.checkout,
+      guests: initial.guests ?? 2,
+      maxPrice: initial.maxPrice,
+    });
   }, [initial.city, initial.checkin, initial.checkout, initial.guests, initial.maxPrice]);
   const today = localToday();
   const todayDate = parseLocalDate(today) ?? new Date();
