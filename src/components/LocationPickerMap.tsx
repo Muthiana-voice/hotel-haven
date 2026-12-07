@@ -50,7 +50,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
     const map = mapRef.current;
     if (map && Number.isFinite(latitude) && Number.isFinite(longitude)) {
       markerRef.current?.setLatLng([latitude, longitude]);
-      map.setView([latitude, longitude], Math.max(map.getZoom(), 15));
+      map.setView([latitude, longitude], Math.max(map.getZoom(), 16));
     }
   }, [latitude, longitude]);
 
