@@ -3,6 +3,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { CalendarDays, History, MapPin, Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { addRecentSearch, clearRecentSearches, describeSearch, useRecentSearches, type RecentSearch } from '@/lib/recent-searches';
 
 export type SearchValues = { city?: string | undefined; checkin?: string | undefined; checkout?: string | undefined; guests?: number | undefined };
@@ -10,26 +12,46 @@ export type SearchValues = { city?: string | undefined; checkin?: string | undef
 const label = 'flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-primary';
 const input = 'w-full bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground';
 
-// Data de hoje no fuso do utilizador (não em UTC), para não bloquear o próprio dia.
 function localToday(): string {
-  return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const now = new Date();
+  return toISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+}
+
+function parseLocalDate(value?: string): Date | undefined {
+  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return undefined;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : undefined;
+}
+
+function toISODate(date: Date): string {
+  return [String(date.getFullYear()).padStart(4, '0'), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+
+function displayDate(value?: string): string {
+  const date = parseLocalDate(value);
+  return date ? date.toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Escolher';
 }
 
 export function SearchBar({ initial }: { initial: SearchValues }) {
   const navigate = useNavigate();
   const [v, setV] = useState(initial);
+  const [checkinOpen, setCheckinOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const recents = useRecentSearches();
   const today = localToday();
+  const todayDate = parseLocalDate(today) ?? new Date();
+  const checkinDate = parseLocalDate(v.checkin);
+  const checkoutDate = parseLocalDate(v.checkout);
+  const checkoutMin = checkinDate ? new Date(checkinDate.getFullYear(), checkinDate.getMonth(), checkinDate.getDate() + 1) : todayDate;
 
   function go(values: SearchValues) {
     void navigate({ to: '/', search: { ...values, city: values.city?.trim() || undefined } });
     addRecentSearch({ city: values.city, checkin: values.checkin, checkout: values.checkout, guests: values.guests });
-    // Leva a pessoa aos resultados, sobretudo no telemóvel.
     setTimeout(() => document.getElementById('hoteis')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
 
   function applyRecent(r: RecentSearch) {
-    // Datas que já passaram não se repetem: fica só o destino e os hóspedes.
     const stale = !!r.checkin && r.checkin < today;
     const next: SearchValues = stale ? { city: r.city, guests: r.guests } : { city: r.city, checkin: r.checkin, checkout: r.checkout, guests: r.guests };
     setV(next);
@@ -41,8 +63,11 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (v.checkin && v.checkin < today) { toast.error('A data de entrada não pode ser no passado.'); return; }
-          if (v.checkin && v.checkout && v.checkout <= v.checkin) { toast.error('A saída tem de ser depois da entrada.'); return; }
+          const start = parseLocalDate(v.checkin);
+          const end = parseLocalDate(v.checkout);
+          if ((v.checkin && !start) || (v.checkout && !end)) { toast.error('Seleccione datas válidas.'); return; }
+          if (start && v.checkin! < today) { toast.error('A data de entrada não pode ser no passado.'); return; }
+          if (start && end && end <= start) { toast.error('A saída tem de ser depois da entrada.'); return; }
           go(v);
         }}
         className='grid grid-cols-2 gap-2 rounded-[28px] border border-white/60 bg-card p-3 shadow-lift md:grid-cols-[1.5fr_1.3fr_0.7fr_auto] md:items-center md:gap-3 md:rounded-full md:py-2.5 md:pl-7 md:pr-2.5'
@@ -54,14 +79,37 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
         <div className='col-span-2 flex flex-col gap-1 rounded-2xl bg-secondary px-4 py-2.5 md:col-span-1 md:border-l md:bg-transparent md:py-0 md:pl-4'>
           <span className={label}><CalendarDays className='size-3.5' />Datas</span>
           <div className='flex items-center gap-1.5'>
-            <input type='date' aria-label='Check-in' min={today} className={input} value={v.checkin ?? ''} onChange={(e) => setV({ ...v, checkin: e.target.value || undefined })} />
-            <span className='text-muted-foreground'>–</span>
-            <input type='date' aria-label='Check-out' min={v.checkin || today} className={input} value={v.checkout ?? ''} onChange={(e) => setV({ ...v, checkout: e.target.value || undefined })} />
+            <Popover open={checkinOpen} onOpenChange={setCheckinOpen}>
+              <PopoverTrigger asChild>
+                <button type='button' aria-label={'Entrada: ' + displayDate(v.checkin)} className={input + ' min-w-0 text-left'}>{displayDate(v.checkin)}</button>
+              </PopoverTrigger>
+              <PopoverContent align='start' className='w-auto p-2'>
+                <Calendar mode='single' selected={checkinDate} onSelect={(date) => {
+                  if (!date) return;
+                  const next = toISODate(date);
+                  setV((current) => ({ ...current, checkin: next, checkout: current.checkout && current.checkout <= next ? undefined : current.checkout }));
+                  setCheckinOpen(false);
+                }} disabled={{ before: todayDate }} captionLayout='dropdown' startMonth={todayDate} endMonth={new Date(todayDate.getFullYear() + 5, 11, 1)} />
+              </PopoverContent>
+            </Popover>
+            <span className='shrink-0 text-muted-foreground'>–</span>
+            <Popover open={checkoutOpen} onOpenChange={setCheckoutOpen}>
+              <PopoverTrigger asChild>
+                <button type='button' aria-label={'Saída: ' + displayDate(v.checkout)} className={input + ' min-w-0 text-left'}>{displayDate(v.checkout)}</button>
+              </PopoverTrigger>
+              <PopoverContent align='end' className='w-auto p-2'>
+                <Calendar mode='single' selected={checkoutDate} onSelect={(date) => {
+                  if (!date) return;
+                  setV((current) => ({ ...current, checkout: toISODate(date) }));
+                  setCheckoutOpen(false);
+                }} disabled={{ before: checkoutMin }} captionLayout='dropdown' startMonth={checkinDate ?? todayDate} endMonth={new Date(Math.max(todayDate.getFullYear(), checkinDate?.getFullYear() ?? todayDate.getFullYear()) + 5, 11, 1)} />
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
         <label className='flex flex-col gap-1 rounded-2xl bg-secondary px-4 py-2.5 md:border-l md:bg-transparent md:py-0 md:pl-4'>
           <span className={label}><Users className='size-3.5' />Hóspedes</span>
-          <input type='number' min={1} max={20} className={input} value={v.guests ?? 2} onChange={(e) => setV({ ...v, guests: Number(e.target.value) || 1 })} />
+          <input type='number' min={1} max={20} className={input} value={v.guests ?? 2} onChange={(e) => setV({ ...v, guests: Math.max(1, Math.min(20, Number(e.target.value) || 1)) })} />
         </label>
         <Button type='submit' size='lg' className='h-full min-h-12 rounded-2xl text-base font-extrabold shadow-lift md:rounded-full md:px-9'><Search />Buscar</Button>
       </form>
@@ -70,12 +118,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
         <div className='mt-3 flex flex-wrap items-center gap-2 px-1'>
           <span className='inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground'><History className='size-4' />Recentes</span>
           {recents.map((r) => (
-            <button
-              key={JSON.stringify(r)}
-              type='button'
-              onClick={() => applyRecent(r)}
-              className='inline-flex h-9 max-w-full items-center rounded-full border bg-card px-3.5 text-sm font-medium shadow-soft transition hover:bg-muted'
-            >
+            <button key={JSON.stringify(r)} type='button' onClick={() => applyRecent(r)} className='inline-flex h-9 max-w-full items-center rounded-full border bg-card px-3.5 text-sm font-medium shadow-soft transition hover:bg-muted'>
               <span className='truncate'>{describeSearch(r)}</span>
             </button>
           ))}
