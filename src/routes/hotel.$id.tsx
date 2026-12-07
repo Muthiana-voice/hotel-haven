@@ -148,7 +148,8 @@ function HotelPage() {
       room.capacity >= guests &&
       (!stay || (availabilityConfirmed && availability.data?.roomIds.includes(room.id))),
   );
-  const lowestPrice = priceRooms.length > 0 ? Number(priceRooms[0].price_per_night) : null;
+  const cheapestRoom = priceRooms[0];
+  const lowestPrice = cheapestRoom ? Number(cheapestRoom.price_per_night) : null;
   const mainImage = selectedPhoto ?? hotel.image_url;
 
   function scrollToRooms() {
