@@ -1,16 +1,25 @@
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { CalendarDays, History, MapPin, Search, Users } from 'lucide-react';
+import { CalendarDays, History, MapPin, Minus, Plus, Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { addRecentSearch, clearRecentSearches, describeSearch, useRecentSearches, type RecentSearch } from '@/lib/recent-searches';
+import { formatMZN } from '@/lib/format';
 
-export type SearchValues = { city?: string | undefined; checkin?: string | undefined; checkout?: string | undefined; guests?: number | undefined };
+export type SearchValues = {
+  city?: string | undefined;
+  checkin?: string | undefined;
+  checkout?: string | undefined;
+  guests?: number | undefined;
+  maxPrice?: number | undefined;
+};
 
 const label = 'flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-primary';
 const input = 'w-full bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground';
+const PRICE_STEP = 500;
+const MAX_NIGHTLY_PRICE = 100000;
 
 function localToday(): string {
   const now = new Date();
@@ -19,7 +28,9 @@ function localToday(): string {
 
 function parseLocalDate(value?: string): Date | undefined {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-  const [year, month, day] = value.split('-').map(Number);
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
   const date = new Date(year, month - 1, day);
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : undefined;
 }
@@ -35,7 +46,7 @@ function displayDate(value?: string): string {
 
 export function SearchBar({ initial }: { initial: SearchValues }) {
   const navigate = useNavigate();
-  const [v, setV] = useState({ ...initial, guests: initial.guests ?? 2 });
+  const [v, setV] = useState<SearchValues & { guests: number }>({ ...initial, guests: initial.guests ?? 2 });
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const recents = useRecentSearches();
@@ -46,15 +57,39 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
   const checkoutMin = checkinDate ? new Date(checkinDate.getFullYear(), checkinDate.getMonth(), checkinDate.getDate() + 1) : todayDate;
 
   function go(values: SearchValues) {
-    void navigate({ to: '/', search: { ...values, city: values.city?.trim() || undefined, guests: values.guests ?? 2 } });
-    addRecentSearch({ city: values.city, checkin: values.checkin, checkout: values.checkout, guests: values.guests ?? 2 });
+    const next = {
+      ...values,
+      city: values.city?.trim() || undefined,
+      guests: values.guests ?? 2,
+      maxPrice: values.maxPrice && values.maxPrice > 0 ? values.maxPrice : undefined,
+    };
+    void navigate({ to: '/', search: next });
+    addRecentSearch({
+      city: next.city,
+      checkin: next.checkin,
+      checkout: next.checkout,
+      guests: next.guests,
+      maxPrice: next.maxPrice,
+    } satisfies RecentSearch);
     setTimeout(() => document.getElementById('hoteis')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+
+  function changePrice(direction: -1 | 1) {
+    setV((current) => {
+      const currentPrice = current.maxPrice ?? 0;
+      const nextPrice = direction > 0
+        ? currentPrice === 0 ? 5000 : Math.min(MAX_NIGHTLY_PRICE, currentPrice + PRICE_STEP)
+        : currentPrice === 0 ? 0 : Math.max(0, currentPrice - PRICE_STEP);
+      return { ...current, maxPrice: nextPrice || undefined };
+    });
   }
 
   function applyRecent(r: RecentSearch) {
     const stale = !!r.checkin && r.checkin < today;
-    const next: SearchValues = stale ? { city: r.city, guests: r.guests } : { city: r.city, checkin: r.checkin, checkout: r.checkout, guests: r.guests };
-    setV(next);
+    const next: SearchValues = stale
+      ? { city: r.city, guests: r.guests, maxPrice: r.maxPrice }
+      : { city: r.city, checkin: r.checkin, checkout: r.checkout, guests: r.guests, maxPrice: r.maxPrice };
+    setV({ ...next, guests: next.guests ?? 2 });
     go(next);
   }
 
@@ -71,12 +106,13 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
           if (start && end && end <= start) { toast.error('A saída tem de ser depois da entrada.'); return; }
           go(v);
         }}
-        className='grid grid-cols-2 gap-2 rounded-[28px] border border-white/60 bg-card p-3 shadow-lift md:grid-cols-[1.5fr_1.3fr_0.7fr_auto] md:items-center md:gap-3 md:rounded-full md:py-2.5 md:pl-7 md:pr-2.5'
+        className='grid grid-cols-2 gap-2 rounded-[28px] border border-white/60 bg-card p-3 shadow-lift md:grid-cols-[1.3fr_1.45fr_0.65fr_1.05fr_auto] md:items-center md:gap-3 md:rounded-full md:py-2.5 md:pl-7 md:pr-2.5'
       >
         <label className='col-span-2 flex flex-col gap-1 rounded-2xl bg-secondary px-4 py-2.5 md:col-span-1 md:bg-transparent md:p-0'>
           <span className={label}><MapPin className='size-3.5' />Destino</span>
-          <input className={input} placeholder='Para onde vai? Província ou cidade' value={v.city ?? ''} onChange={(e) => setV({ ...v, city: e.target.value })} />
+          <input className={input} placeholder='Cidade ou província' value={v.city ?? ''} onChange={(e) => setV({ ...v, city: e.target.value })} />
         </label>
+
         <div className='col-span-2 flex flex-col gap-1 rounded-2xl bg-secondary px-4 py-2.5 md:col-span-1 md:border-l md:bg-transparent md:py-0 md:pl-4'>
           <span className={label}><CalendarDays className='size-3.5' />Datas</span>
           <div className='flex items-center gap-1.5'>
@@ -114,11 +150,43 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
             </Popover>
           </div>
         </div>
+
         <label className='flex flex-col gap-1 rounded-2xl bg-secondary px-4 py-2.5 md:border-l md:bg-transparent md:py-0 md:pl-4'>
           <span className={label}><Users className='size-3.5' />Hóspedes</span>
-          <input type='number' min={1} max={20} className={input} value={v.guests ?? 2} onChange={(e) => setV({ ...v, guests: Math.max(1, Math.min(20, Number(e.target.value) || 1)) })} />
+          <input type='number' min={1} max={20} className={input} value={v.guests} onChange={(e) => setV({ ...v, guests: Math.max(1, Math.min(20, Number(e.target.value) || 1)) })} />
         </label>
-        <Button type='submit' size='lg' className='h-full min-h-12 rounded-2xl text-base font-extrabold shadow-lift md:rounded-full md:px-9'><Search />Buscar</Button>
+
+        <div className='flex min-w-0 flex-col gap-1 rounded-2xl bg-secondary px-3 py-2.5 md:border-l md:bg-transparent md:py-0 md:pl-4'>
+          <span className={label}>Preço máximo / noite</span>
+          <div className='flex h-9 items-center gap-2'>
+            <button
+              type='button'
+              aria-label='Diminuir preço máximo'
+              disabled={!v.maxPrice}
+              onClick={() => changePrice(-1)}
+              className='grid size-9 shrink-0 place-items-center rounded-full border bg-card text-foreground transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-35'
+            >
+              <Minus className='size-4' />
+            </button>
+            <span className='min-w-0 flex-1 truncate text-center text-xs font-extrabold text-foreground sm:text-sm'>
+              {v.maxPrice ? formatMZN(v.maxPrice) : 'Sem limite'}
+            </span>
+            <button
+              type='button'
+              aria-label='Aumentar preço máximo'
+              disabled={(v.maxPrice ?? 0) >= MAX_NIGHTLY_PRICE}
+              onClick={() => changePrice(1)}
+              className='grid size-9 shrink-0 place-items-center rounded-full border bg-card text-foreground transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-35'
+            >
+              <Plus className='size-4' />
+            </button>
+          </div>
+          <span className='text-center text-[10px] text-muted-foreground'>Passos de 500 MZN</span>
+        </div>
+
+        <Button type='submit' size='lg' className='col-span-2 h-12 rounded-2xl text-base font-extrabold shadow-lift md:col-span-1 md:rounded-full md:px-7'>
+          <Search />Buscar
+        </Button>
       </form>
 
       {recents.length > 0 && (
