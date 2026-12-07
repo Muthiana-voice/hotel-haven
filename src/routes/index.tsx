@@ -285,19 +285,22 @@ function Home() {
                   </button>
                 </div>
                 <div role='group' aria-label='Ordenar' className='flex max-w-full gap-1 overflow-x-auto rounded-full border bg-card p-1 shadow-soft'>
-                {SORTS.map((s) => (
-                  <button
-                    key={s.id}
-                    type='button'
-                    aria-pressed={sort === s.id}
-                    disabled={s.id === 'near' && !userPos}
-                    title={s.id === 'near' && !userPos ? 'Toque em "Perto de si" para ativar a localização' : undefined}
-                    onClick={() => setSort(s.id)}
-                    className={cn('h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40', sort === s.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}
-                  >
-                    {s.label}
-                  </button>
-                ))}
+                  {SORTS.map((s) => (
+                    <button
+                      key={s.id}
+                      type='button'
+                      aria-pressed={sort === s.id}
+                      disabled={s.id === 'near' && !userPos}
+                      title={s.id === 'near' && !userPos ? 'Toque em "Perto de si" para ativar a localização' : undefined}
+                      onClick={() => setSort(s.id)}
+                      className={cn(
+                        'h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40',
+                        sort === s.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
