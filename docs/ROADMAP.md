@@ -73,3 +73,16 @@ Atualizar sempre que o dono decidir algo novo.
 - Os preços “A partir de” passam a excluir quartos com capacidade inferior ao número de hóspedes e, quando existem datas, quartos que não foram confirmados como disponíveis. O preço é ocultado quando a consulta ainda não terminou, falha ou não há quartos elegíveis.
 - A página foi relida no GitHub após o commit e as alterações foram confirmadas. O GitHub não devolveu execução de workflow nem estados de CI para este commit; build, TypeScript e testes continuam sem verificação nesta sessão.
 - Não houve alteração ao Supabase, às políticas RLS, a dados, a pagamentos ou a outros ficheiros protegidos.
+
+
+## Uniformização dos painéis de administração e gestão de fotografias (7 dez 2026)
+- Criado `src/components/AdminPageHeader.tsx`, partilhado pelos painéis de Administração Geral e Gestão de Hotéis, com identidade visual alinhada com a área pública e navegação contextual entre painéis.
+- Administração geral: cartões dos hotéis mostram a fotografia principal existente e têm acesso directo a “Editar dados”, abrindo o hotel seleccionado no painel de gestão.
+- Utilizadores: pesquisa por nome, e-mail e WhatsApp; filtros por cargo e estado da conta; paginação no servidor em páginas de 25 registos, sem limitar a gestão aos 100 perfis mais recentes.
+- Gestão de hotéis: o formulário permite actualizar também `pay_at_hotel`; a fotografia principal tem pré-visualização, carregamento/substituição e remoção; o editor de quartos apresenta miniaturas e mantém carregamento e remoção de várias fotografias.
+- Ao mudar de hotel, o formulário de quarto e a fotografia pendente são limpos para evitar guardar dados ou imagens no hotel errado.
+- Segurança de eliminação: a Administração Geral verifica se existem reservas antes de eliminar um hotel. Como a chave estrangeira `bookings_hotel_id_fkey` está configurada com eliminação em cascata, hotéis com reservas (incluindo histórico) não podem ser apagados pela interface; devem ser pausados para preservar esse histórico.
+- Supabase Storage confirmado: bucket público `hotel-images`, limite de 8 MB, JPEG/PNG/WebP. As políticas actuais permitem ao gestor gerir objectos na sua própria pasta; não foram alteradas. Um super_admin que edite fotografias anteriormente carregadas por outro utilizador pode retirar a referência da base, mas a eliminação física desse objecto depende de uma política Storage adicional.
+- As imagens de exemplo discutidas anteriormente não estão presentes como ficheiros no repositório; os cartões apresentam as fotografias reais configuradas em cada hotel. Nenhuma imagem fictícia foi introduzida.
+- Não foram feitas alterações a tabelas, dados, políticas RLS, permissões ou configurações do Supabase.
+- CI/build/TypeScript/testes desta sequência ainda carecem de confirmação pelo GitHub Actions.
