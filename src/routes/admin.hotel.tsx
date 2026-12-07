@@ -2,14 +2,15 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { LocationPickerMap } from "@/components/LocationPickerMap";
+import { AdminPageHeader } from "@/components/AdminPageHeader";
 import { Button } from "@/components/ui/button";
 import { HotelBookingsPanel } from "@/components/HotelBookingsPanel";
 import { requireRole } from "@/lib/auth";
 import { formatMZN } from "@/lib/format";
 import { toast } from "sonner";
-import { Eye, Loader2, Plus, Save, Trash2, X } from "lucide-react";
+import { Eye, Image as ImageIcon, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 
-type Hotel = { id:string; name:string; province:string|null; city:string; address:string|null; description:string|null; image_url:string|null; latitude:number|null; longitude:number|null; owner_id:string|null; approved:boolean; paused:boolean };
+type Hotel = { id:string; name:string; province:string|null; city:string; address:string|null; description:string|null; image_url:string|null; latitude:number|null; longitude:number|null; owner_id:string|null; approved:boolean; paused:boolean; pay_at_hotel:boolean };
 type Room = { id:string; hotel_id:string; name:string; price_per_night:number; capacity:number; amenities:string[]; images:string[]; description:string|null };
 type Booking = { id:string; guest_name:string; guest_email:string; guest_phone:string|null; check_in:string; check_out:string; guests:number; total_amount:number; status:string };
 
@@ -48,8 +49,10 @@ function HotelAdminPage() {
   const [bookings,setBookings] = useState<Booking[]>([]);
   const [name,setName] = useState(""); const [province,setProvince] = useState(""); const [city,setCity] = useState("");
   const [address,setAddress] = useState(""); const [description,setDescription] = useState(""); const [imageUrl,setImageUrl] = useState("");
+  const [payAtHotel,setPayAtHotel] = useState(true);
   const [lat,setLat] = useState("-25.9692"); const [lng,setLng] = useState("32.5732");
   const [mainPhoto,setMainPhoto] = useState<File|null>(null);
+  const [mainPhotoPreview,setMainPhotoPreview] = useState<string|null>(null);
   const [roomId,setRoomId] = useState(""); const [roomName,setRoomName] = useState(""); const [price,setPrice] = useState("0");
   const [capacity,setCapacity] = useState("2"); const [amenities,setAmenities] = useState(""); const [roomDescription,setRoomDescription] = useState("");
   const [roomPhotos,setRoomPhotos] = useState<FileList|null>(null);
@@ -70,7 +73,7 @@ function HotelAdminPage() {
     } else setBookings(b.data ?? []);
   }
 
-  async function refreshHotels(uid:string, accountRole:string) {
+  async function refreshHotels(uid:string, accountRole:string, preferredHotelId?:string) {
     // O filtro vem antes de .order(): depois de ordenar já não se pode filtrar no tipo do cliente.
     let query = supabase.from("hotels").select("*");
     if (accountRole !== "super_admin") query = query.eq("owner_id",uid);
@@ -78,7 +81,7 @@ function HotelAdminPage() {
     if (error) throw error;
     const list = (data ?? []) as Hotel[];
     setHotels(list);
-    const current = list.find(h=>h.id===hotelId) ?? list[0];
+    const current = list.find(h=>h.id===(preferredHotelId ?? hotelId)) ?? list[0];
     if (current) { setHotelId(current.id); fillHotel(current); await loadHotelData(current.id); }
     else { setHotelId(""); setRooms([]); setBookings([]); }
   }
@@ -86,6 +89,7 @@ function HotelAdminPage() {
   function fillHotel(h:Hotel) {
     setName(h.name ?? ""); setProvince(h.province ?? ""); setCity(h.city ?? "");
     setAddress(h.address ?? ""); setDescription(h.description ?? ""); setImageUrl(h.image_url ?? "");
+    setPayAtHotel(h.pay_at_hotel !== false);
     setLat(String(h.latitude ?? -25.9692)); setLng(String(h.longitude ?? 32.5732));
   }
 
@@ -94,8 +98,19 @@ function HotelAdminPage() {
   function startNewHotel() {
     setHotelId(""); setRooms([]); setBookings([]); resetRoomForm();
     setName(""); setProvince(""); setCity(""); setAddress(""); setDescription(""); setImageUrl(""); setMainPhoto(null);
+    setPayAtHotel(true);
     setLat("-25.9692"); setLng("32.5732");
   }
+
+  useEffect(() => {
+    if (!mainPhoto) {
+      setMainPhotoPreview(null);
+      return;
+    }
+    const previewUrl = URL.createObjectURL(mainPhoto);
+    setMainPhotoPreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [mainPhoto]);
 
   useEffect(()=>{
     let active=true;
@@ -108,7 +123,8 @@ function HotelAdminPage() {
         if (!active) return;
         setUserId(session.user.id); setRole(profile.role);
         if (!["hotel_admin","super_admin"].includes(profile.role)) { setLoading(false); return; }
-        await refreshHotels(session.user.id,profile.role);
+        const requestedHotel = new URLSearchParams(window.location.search).get("hotel") ?? undefined;
+        await refreshHotels(session.user.id,profile.role,requestedHotel);
       } catch(e) { toast.error(e instanceof Error?e.message:"Falha ao carregar o painel."); }
       finally { if(active) setLoading(false); }
     })();
@@ -116,22 +132,51 @@ function HotelAdminPage() {
   },[]);
 
   async function saveHotel(event:FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true);
+    event.preventDefault();
+    setBusy(true);
+    const previousPhoto = imageUrl;
+    let uploadedPhoto: string | null = null;
     try {
-      let photo=imageUrl;
-      if (mainPhoto) photo=await uploadImage(mainPhoto,userId);
-      const payload={name:name.trim(),province:province.trim(),city:city.trim(),address:address.trim(),description:description.trim(),image_url:photo,latitude:Number(lat),longitude:Number(lng),owner_id:selectedHotel ? selectedHotel.owner_id : userId};
-      if (!payload.name || !payload.city || !Number.isFinite(payload.latitude) || !Number.isFinite(payload.longitude)) throw new Error("Preencha nome, cidade e coordenadas válidas.");
-      const request=hotelId
+      let photo = imageUrl;
+      if (mainPhoto) {
+        uploadedPhoto = await uploadImage(mainPhoto,userId);
+        photo = uploadedPhoto;
+      }
+      const payload = {
+        name:name.trim(),
+        province:province.trim(),
+        city:city.trim(),
+        address:address.trim(),
+        description:description.trim(),
+        image_url:photo || null,
+        pay_at_hotel:payAtHotel,
+        latitude:Number(lat),
+        longitude:Number(lng),
+        owner_id:selectedHotel ? selectedHotel.owner_id : userId,
+      };
+      if (!payload.name || !payload.city || !Number.isFinite(payload.latitude) || !Number.isFinite(payload.longitude)) {
+        throw new Error("Preencha nome, cidade e coordenadas válidas.");
+      }
+      const request = hotelId
         ? await supabase.from("hotels").update(payload).eq("id",hotelId).select("*").single()
         : await supabase.from("hotels").insert({...payload,approved:false,paused:false}).select("*").single();
       if (request.error) throw request.error;
-      const saved=request.data as Hotel;
-      setImageUrl(saved.image_url ?? ""); setMainPhoto(null);
-      await refreshHotels(userId,role);
-      setHotelId(saved.id); fillHotel(saved); toast.success("Dados do hotel guardados.");
-    } catch(e) { toast.error(e instanceof Error?e.message:"Não foi possível guardar o hotel."); }
-    finally { setBusy(false); }
+      const saved = request.data as Hotel;
+      if (previousPhoto && previousPhoto !== saved.image_url) {
+        await removeStoredImages([previousPhoto],userId);
+      }
+      setImageUrl(saved.image_url ?? "");
+      setMainPhoto(null);
+      await refreshHotels(userId,role,saved.id);
+      setHotelId(saved.id);
+      fillHotel(saved);
+      toast.success("Dados do hotel guardados.");
+    } catch(e) {
+      if (uploadedPhoto) await removeStoredImages([uploadedPhoto],userId);
+      toast.error(e instanceof Error?e.message:"Não foi possível guardar o hotel.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function saveRoom(event:React.FormEvent<HTMLFormElement>) {
@@ -166,8 +211,14 @@ function HotelAdminPage() {
   if(role==="guest") return <main className="mx-auto max-w-xl p-10 text-center"><h1 className="text-2xl font-semibold">Acesso reservado</h1><p className="mt-2 text-muted-foreground">Entre na sua conta para gerir um hotel.</p><Button asChild className="mt-5"><Link to="/auth">Entrar / Conta</Link></Button></main>;
   if(!["hotel_admin","super_admin"].includes(role)) return <main className="mx-auto max-w-xl p-10 text-center"><h1 className="text-2xl font-semibold">Sem permissão</h1><p className="mt-2 text-muted-foreground">Esta área está disponível para gestores de hotel e administradores gerais.</p></main>;
 
-  return <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
-    <header><p className="text-sm font-medium text-primary">LUV CONECT · Área reservada</p><h1 className="font-display text-3xl font-semibold">Painel do Hotel</h1><p className="mt-1 text-sm text-muted-foreground">Actualize a sua unidade, quartos e acompanhe reservas.</p></header>
+  return <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
+    <AdminPageHeader
+      section="hotel"
+      showGeneral={role==="super_admin"}
+      eyebrow="LUV CONECT · Área reservada"
+      title="Painel do Hotel"
+      description="Actualize os dados da unidade, gira quartos e fotografias e acompanhe as reservas num único espaço."
+    />
     {role==="super_admin" && <div className="rounded-xl border bg-muted/40 p-3 text-sm">Está a aceder como administrador geral. Pode seleccionar qualquer hotel para prestar assistência.</div>}
     <div className="flex flex-wrap items-end gap-3">
     {hotels.length>0 && <label className="block min-w-0 max-w-xl flex-1 text-sm font-medium">Hotel a gerir
@@ -178,34 +229,69 @@ function HotelAdminPage() {
     {hotelId && <Button asChild variant="outline"><Link to="/hotel/$id" params={{id:hotelId}} search={{}}><Eye className="mr-2 size-4"/>Pré-visualizar</Link></Button>}
     {hotelId && <Button type="button" variant="outline" onClick={startNewHotel}><Plus className="mr-2 size-4"/>Novo hotel</Button>}
     </div>
-    <section className="rounded-2xl border bg-card p-5 sm:p-7">
-      <h2 className="mb-5 text-xl font-semibold">{hotelId?"Dados do hotel":"Cadastrar hotel"}</h2>
+    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div><p className="text-xs font-bold uppercase tracking-wider text-primary">Informações principais</p><h2 className="mt-1 text-xl font-extrabold">{hotelId?"Editar hotel":"Cadastrar hotel"}</h2></div>
+        {selectedHotel && <span className="rounded-full border bg-muted/50 px-3 py-1 text-xs font-semibold text-muted-foreground">{selectedHotel.approved?"Aprovado":"Pendente"} · {selectedHotel.paused?"Pausado":"Publicado"}</span>}
+      </div>
       <form onSubmit={saveHotel} className="grid gap-4 md:grid-cols-2">
         <label className="text-sm font-medium">Nome do hotel<input required value={name} onChange={e=>setName(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
         <label className="text-sm font-medium">Província<input value={province} onChange={e=>setProvince(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
         <label className="text-sm font-medium">Cidade / Distrito<input required value={city} onChange={e=>setCity(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
         <label className="text-sm font-medium">Endereço<input value={address} onChange={e=>setAddress(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
         <label className="text-sm font-medium md:col-span-2">Descrição<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border bg-background p-3"/></label>
-        <label className="text-sm font-medium md:col-span-2">Foto principal
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setMainPhoto(e.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm"/>
-          {imageUrl && <a href={imageUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-primary underline">Ver foto actual</a>}
-        </label>
+        <div className="space-y-3 rounded-2xl border bg-muted/20 p-4 md:col-span-2">
+          <div>
+            <p className="text-sm font-bold">Fotografia principal do hotel</p>
+            <p className="mt-1 text-xs text-muted-foreground">JPEG, PNG ou WebP · máximo de 8 MB. A fotografia é apresentada nos resultados e na página do hotel.</p>
+          </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            {(mainPhotoPreview || imageUrl) ? (
+              <img src={mainPhotoPreview ?? imageUrl} alt="Pré-visualização da fotografia principal" className="h-32 w-full rounded-2xl border object-cover sm:w-52" />
+            ) : (
+              <div className="grid h-32 w-full place-items-center rounded-2xl border border-dashed bg-card text-muted-foreground sm:w-52">
+                <div className="text-center"><ImageIcon className="mx-auto size-7"/><span className="mt-1 block text-xs">Sem fotografia</span></div>
+              </div>
+            )}
+            <div className="min-w-0 flex-1 space-y-3">
+              <label className="block text-sm font-medium">
+                Carregar ou substituir fotografia
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setMainPhoto(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-xs file:font-semibold file:text-primary-foreground"/>
+              </label>
+              {mainPhoto && <p className="truncate text-xs text-primary">Nova imagem seleccionada: {mainPhoto.name}</p>}
+              {imageUrl && !mainPhoto && (
+                <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={()=>setImageUrl("")}>
+                  <X className="mr-1.5 size-4"/>Remover fotografia actual
+                </Button>
+              )}
+              {!imageUrl && !mainPhoto && <p className="text-xs text-muted-foreground">Ainda não foi carregada uma fotografia principal.</p>}
+              {!imageUrl && mainPhoto && <p className="text-xs text-muted-foreground">A nova fotografia será guardada quando submeter o formulário.</p>}
+              {imageUrl === "" && !mainPhoto && selectedHotel?.image_url && <p className="text-xs font-medium text-amber-700">A fotografia será removida quando guardar os dados.</p>}
+            </div>
+          </div>
+        </div>
         <div className="space-y-3 md:col-span-2"><h3 className="font-medium">Localização exacta no mapa</h3><p className="text-xs text-muted-foreground">Clique no mapa ou arraste o marcador para definir as coordenadas do hotel.</p>
           <LocationPickerMap latitude={Number(lat)||-25.9692} longitude={Number(lng)||32.5732} onChange={(a,b)=>{setLat(a.toFixed(7));setLng(b.toFixed(7));}}/>
         </div>
         <label className="text-sm font-medium">Latitude<input type="number" step="any" required value={lat} onChange={e=>setLat(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        <label className="text-sm font-medium">Longitude<input type="number" step="any" required value={lng} onChange={e=>setLng(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
-        {selectedHotel && <p className="text-xs text-muted-foreground md:col-span-2">Estado: {selectedHotel.approved?"Aprovado":"A aguardar aprovação"} · {selectedHotel.paused?"Pausado":"Activo"}</p>}
-        <div className="md:col-span-2"><Button disabled={busy} type="submit"><Save className="mr-2 size-4"/>{busy?"A guardar…":"Guardar hotel"}</Button></div>
+        <label className="text-sm font-medium">Longitude<input type="number" step="any" required value={lng} onChange={e=>setLng(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="flex cursor-pointer items-center gap-3 rounded-2xl border bg-muted/20 p-4 text-sm md:col-span-2">
+          <input type="checkbox" checked={payAtHotel} onChange={e=>setPayAtHotel(e.target.checked)} className="size-4 accent-primary"/>
+          <span><strong className="block">Aceita pagamento no hotel</strong><span className="text-xs font-normal text-muted-foreground">Indique se o hóspede pode reservar e pagar directamente no estabelecimento.</span></span>
+        </label>
+        <div className="md:col-span-2"><Button disabled={busy} type="submit" className="h-11 rounded-full px-6"><Save className="mr-2 size-4"/>{busy?"A guardar…":"Guardar alterações do hotel"}</Button></div>
       </form>
     </section>
-    <section className="rounded-2xl border bg-card p-5 sm:p-7">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Quartos do hotel</h2><span className="text-sm text-muted-foreground">{rooms.length} quarto(s)</span></div>
-      <div className="space-y-3">{rooms.map(room=><article key={room.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
-        <div><h3 className="font-medium">{room.name}</h3><p className="text-sm text-muted-foreground">{formatMZN(Number(room.price_per_night))}/noite · {room.capacity} pessoa(s)</p><p className="text-xs text-muted-foreground">{room.amenities?.join(", ")}</p></div>
+    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-primary">Inventário</p><h2 className="mt-1 text-xl font-extrabold">Quartos e fotografias</h2></div><span className="rounded-full border bg-muted/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground">{rooms.length} quarto(s)</span></div>
+      <div className="space-y-3">{rooms.map(room=><article key={room.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-3 sm:p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          {room.images?.[0] ? <img src={room.images[0]} alt="" className="size-16 shrink-0 rounded-xl border object-cover"/> : <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><ImageIcon className="size-6"/></span>}
+          <div className="min-w-0"><h3 className="truncate font-bold">{room.name}</h3><p className="text-sm text-muted-foreground">{formatMZN(Number(room.price_per_night))}/noite · {room.capacity} pessoa(s)</p><p className="truncate text-xs text-muted-foreground">{room.amenities?.join(", ")}</p><p className="mt-1 text-[11px] text-muted-foreground">{room.images?.length ?? 0} fotografia(s)</p></div>
+        </div>
         <div className="flex gap-2"><Button size="sm" variant="outline" onClick={()=>{setRoomId(room.id);setRoomName(room.name);setPrice(String(room.price_per_night));setCapacity(String(room.capacity));setAmenities(room.amenities?.join(", ")??"");setRoomDescription(room.description??"");setRoomImages(room.images ?? []);setRemovedImages([]);setRoomPhotos(null);}}>Editar</Button><Button size="icon" variant="destructive" onClick={()=>void deleteRoom(room.id)} aria-label="Eliminar quarto"><Trash2 className="size-4"/></Button></div>
       </article>)}</div>
-      <form onSubmit={saveRoom} className="mt-6 grid gap-4 border-t pt-6 md:grid-cols-2">
+      <form onSubmit={saveRoom} className="mt-6 grid gap-4 rounded-2xl border-t bg-muted/10 pt-6 md:grid-cols-2">
         <h3 className="font-semibold md:col-span-2">{roomId?"Editar quarto":"Adicionar quarto"}</h3>
         <label className="text-sm font-medium">Nome<input required value={roomName} onChange={e=>setRoomName(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
         <label className="text-sm font-medium">Preço por noite (MZN)<input type="number" min="0" step="0.01" required value={price} onChange={e=>setPrice(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3"/></label>
