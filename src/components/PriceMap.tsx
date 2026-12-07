@@ -102,17 +102,19 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       const line = L.polyline(route, { color: '#3158D8', weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(group);
       map.fitBounds(line.getBounds(), { padding: [48, 48] });
     } else if (userLocation) {
-      const accuracy = userAccuracy && userAccuracy > 0 ? userAccuracy : 100;
-      const zoom = accuracy <= 50 ? 17 : accuracy <= 150 ? 16 : 15;
+      const accuracy = userAccuracy && userAccuracy > 0 ? userAccuracy : null;
+      const zoom = accuracy === null ? 15 : accuracy <= 50 ? 17 : accuracy <= 150 ? 16 : 15;
       map.flyTo(userLocation, zoom, { duration: 0.7 });
-      L.circle(userLocation, {
-        radius: accuracy,
-        color: '#3158D8',
-        weight: 1.5,
-        opacity: 0.8,
-        fillColor: '#4F72E8',
-        fillOpacity: 0.14,
-      }).addTo(group);
+      if (accuracy !== null) {
+        L.circle(userLocation, {
+          radius: accuracy,
+          color: '#3158D8',
+          weight: 1.5,
+          opacity: 0.8,
+          fillColor: '#4F72E8',
+          fillOpacity: 0.14,
+        }).addTo(group);
+      }
     }
     if (userLocation) {
       L.circleMarker(userLocation, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#7049D8', fillOpacity: 1 })
