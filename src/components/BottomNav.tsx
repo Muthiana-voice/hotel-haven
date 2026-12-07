@@ -4,9 +4,9 @@ import { toast } from 'sonner';
 import { compareStore, useCompare } from '@/lib/compare';
 import { cn } from '@/lib/utils';
 
-const base = 'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] font-medium transition-colors';
+const base = 'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border border-transparent px-1 text-[11px] font-semibold transition-colors';
 const idle = 'text-muted-foreground hover:text-foreground';
-const on = 'bg-secondary font-bold text-primary';
+const on = 'border-primary/10 bg-primary/10 font-extrabold text-primary';
 
 /** Barra inferior fixa (só no mobile): Explorar, Mapa, Comparar, Reservas e Perfil. */
 export function BottomNav() {
@@ -17,8 +17,8 @@ export function BottomNav() {
   const current = (active: boolean) => (active ? 'page' : undefined);
 
   return (
-    <nav aria-label='Navegação principal' className='fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-soft backdrop-blur md:hidden'>
-      <div className='mx-auto grid max-w-md grid-cols-5 gap-1 px-2 py-1.5'>
+    <nav aria-label='Navegação principal' className='fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-18px_rgba(20,30,80,0.35)] backdrop-blur-xl md:hidden'>
+      <div className='mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-1.5'>
         <Link to='/' search={{}} className={tab(exploring)} aria-current={current(exploring)}>
           <Compass className='size-5' />Explorar
         </Link>
