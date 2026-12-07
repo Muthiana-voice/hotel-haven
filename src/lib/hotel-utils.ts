@@ -65,6 +65,8 @@ export type HotelView = {
   minPrice: number | null;
   /** Preços de todos os quartos, por ordem crescente. */
   prices: number[];
+  /** Relação entre identificador do quarto e preço, para filtrar apenas quartos disponíveis. */
+  roomPrices: { id: string; price: number | null }[];
   breakfast: boolean;
   /** Comodidades de todos os quartos, sem repetições. */
   amenities: string[];
@@ -92,7 +94,7 @@ export function hasAmenity(h: Pick<HotelView, 'amenities'>, id: string): boolean
 
 /** Linha da tabela hotels com os quartos embutidos (o que hotelsQuery devolve). */
 export type HotelListRow = Tables<'hotels'> & {
-  rooms?: Pick<Tables<'rooms'>, 'price_per_night' | 'amenities'>[] | null;
+  rooms?: Pick<Tables<'rooms'>, 'id' | 'price_per_night' | 'amenities'>[] | null;
 };
 
 function num(value: unknown): number | null {
@@ -105,6 +107,7 @@ function num(value: unknown): number | null {
 export function toHotelView(h: HotelListRow, position: [number, number] | null): HotelView {
   const rooms = Array.isArray(h.rooms) ? h.rooms : [];
   const prices = rooms.map((r) => num(r.price_per_night)).filter((p): p is number => p !== null);
+  const roomPrices = rooms.map((r) => ({ id: String(r.id), price: num(r.price_per_night) }));
   const latitude = num(h.latitude);
   const longitude = num(h.longitude);
   const hasCoords = latitude !== null && longitude !== null;
@@ -122,6 +125,7 @@ export function toHotelView(h: HotelListRow, position: [number, number] | null):
     rating: num(h.rating) ?? 0,
     minPrice: prices.length > 0 ? Math.min(...prices) : null,
     prices: [...prices].sort((a, b) => a - b),
+    roomPrices,
     breakfast: amenities.some((a) => normalizeText(a).includes('pequeno')),
     amenities,
     // Campo pay_at_hotel da base: só os hotéis marcados aceitam pagamento no hotel.
@@ -146,6 +150,16 @@ export function formatDuration(minutes: number): string {
   const h = Math.floor(total / 60);
   const m = total % 60;
   return m === 0 ? h + ' h' : h + ' h ' + m + ' min';
+}
+
+/** Preços dos quartos livres no período pesquisado, por ordem crescente. */
+export function getAvailableRoomPrices(roomPrices: readonly { id: string; price: number | null }[], availableRoomIds: readonly string[]): number[] {
+  const availableIds = new Set(availableRoomIds);
+  return roomPrices
+    .filter((room) => availableIds.has(room.id))
+    .map((room) => room.price)
+    .filter((price): price is number => price !== null && Number.isFinite(price))
+    .sort((a, b) => a - b);
 }
 
 /** Verifica se pelo menos um quarto tem preço dentro dos limites inclusivos. Zero significa sem limite. */
