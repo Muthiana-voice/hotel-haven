@@ -1,193 +1,265 @@
 provincia,cidade,hotel,tipo_quarto,capacidade_pessoas,preco_noite_mzn_teste,comodidades,quantidade_disponivel_teste,nota
-Tete,Tete,"VIP Executive Tete",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"VIP Executive Tete",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"VIP Executive Tete",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"VIP Executive Tete",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Tete Ferry Sun",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Tete Ferry Sun",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Tete Ferry Sun",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Tete Ferry Sun",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Tete Palm Hotel",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Tete Palm Hotel",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Tete Palm Hotel",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Tete Palm Hotel",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Kassuende",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Kassuende",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Kassuende",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Kassuende",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Zambeze",Standard,2,1800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Zambeze",Superior,2,2800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Zambeze",Familiar,4,4500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Zambeze",Suite,2,6000,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Mimo's",Standard,2,1800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Mimo's",Superior,2,2800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Mimo's",Familiar,4,4500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Tete,Tete,"Hotel Mimo's",Suite,2,6000,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Elite",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Elite",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Elite",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Elite",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel 1 de Julho",Standard,2,1800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel 1 de Julho",Superior,2,2800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel 1 de Julho",Familiar,4,4500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel 1 de Julho",Suite,2,6000,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Flamingo",Standard,2,1800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Flamingo",Superior,2,2800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Flamingo",Familiar,4,4500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Flamingo",Suite,2,6000,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Chuabo",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Chuabo",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Chuabo",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Hotel Chuabo",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Milénio Hotel",Standard,2,1800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Milénio Hotel",Superior,2,2800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Milénio Hotel",Familiar,4,4500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Quelimane,"Milénio Hotel",Suite,2,6000,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Mocuba,"Elite Plaza Hotel",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Mocuba,"Elite Plaza Hotel",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Mocuba,"Elite Plaza Hotel",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Zambézia,Mocuba,"Elite Plaza Hotel",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Grand Plaza Hotel Nampula",Standard,2,9500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Grand Plaza Hotel Nampula",Superior,2,10500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Grand Plaza Hotel Nampula",Familiar,4,12200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Grand Plaza Hotel Nampula",Suite,2,13700,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"New Hotel",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"New Hotel",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"New Hotel",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"New Hotel",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Hotel Milénio",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Hotel Milénio",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Hotel Milénio",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Hotel Milénio",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Residencial Universo",Standard,2,1800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Residencial Universo",Superior,2,2800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Residencial Universo",Familiar,4,4500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nampula,"Residencial Universo",Suite,2,6000,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Ilha de Moçambique,"Feitoria Boutique Hotel",Standard,2,9500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Ilha de Moçambique,"Feitoria Boutique Hotel",Superior,2,10500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Ilha de Moçambique,"Feitoria Boutique Hotel",Familiar,4,12200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Ilha de Moçambique,"Feitoria Boutique Hotel",Suite,2,13700,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nacala,"Nacala Plaza Business Design Hotel",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nacala,"Nacala Plaza Business Design Hotel",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nacala,"Nacala Plaza Business Design Hotel",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Nampula,Nacala,"Nacala Plaza Business Design Hotel",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Avani Pemba Beach Hotel",Standard,2,9500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Avani Pemba Beach Hotel",Superior,2,10500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Avani Pemba Beach Hotel",Familiar,4,12200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Avani Pemba Beach Hotel",Suite,2,13700,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"The Nautilus Hotel",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"The Nautilus Hotel",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"The Nautilus Hotel",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"The Nautilus Hotel",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Pemba Express Hotel",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Pemba Express Hotel",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Pemba Express Hotel",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Pemba Express Hotel",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Raphael's Hotel",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Raphael's Hotel",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Raphael's Hotel",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Pemba,"Raphael's Hotel",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Ilha do Ibo,"Ibo Island Lodge",Standard,2,9500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Ilha do Ibo,"Ibo Island Lodge",Superior,2,10500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Ilha do Ibo,"Ibo Island Lodge",Familiar,4,12200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Ilha do Ibo,"Ibo Island Lodge",Suite,2,13700,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Ilha do Ibo,"Miti Miwiri",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Ilha do Ibo,"Miti Miwiri",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Ilha do Ibo,"Miti Miwiri",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Cabo Delgado,Ilha do Ibo,"Miti Miwiri",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Lichinga,"Lichinga Hotel by Montebelo",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Lichinga,"Lichinga Hotel by Montebelo",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Lichinga,"Lichinga Hotel by Montebelo",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Lichinga,"Lichinga Hotel by Montebelo",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cóbuè,"Nkwichi Lodge",Standard,2,9500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cóbuè,"Nkwichi Lodge",Superior,2,10500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cóbuè,"Nkwichi Lodge",Familiar,4,12200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cóbuè,"Nkwichi Lodge",Suite,2,13700,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Metangula,"Mbuna Bay Lodge",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Metangula,"Mbuna Bay Lodge",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Metangula,"Mbuna Bay Lodge",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Metangula,"Mbuna Bay Lodge",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Metangula,"Jasmine Bay Hotel & Spa",Standard,2,9500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Metangula,"Jasmine Bay Hotel & Spa",Superior,2,10500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Metangula,"Jasmine Bay Hotel & Spa",Familiar,4,12200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Metangula,"Jasmine Bay Hotel & Spa",Suite,2,13700,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cuamba,"Hotel Vision 2000",Standard,2,4200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cuamba,"Hotel Vision 2000",Superior,2,5200,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cuamba,"Hotel Vision 2000",Familiar,4,6900,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cuamba,"Hotel Vision 2000",Suite,2,8400,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cuamba,"Hotel Catupe",Standard,2,1800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV",8,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cuamba,"Hotel Catupe",Superior,2,2800,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; secretária; mini-frigorífico",5,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cuamba,"Hotel Catupe",Familiar,4,4500,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; camas adicionais; espaço familiar",3,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Niassa,Cuamba,"Hotel Catupe",Suite,2,6000,"Ar condicionado; casa de banho privativa; Wi-Fi; TV; sala de estar; mini-frigorífico; varanda (quando aplicável)",2,"SIMULADO - não é tarifa oficial nem disponibilidade confirmada"
-Inhambane,Praia do Tofo,"Blue Ocean Tofo Hotel & Resort",Standard,2,15800,Ar condicionado; Wi-Fi; TV; casa de banho privativa; varanda (conforme quarto),18,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Blue Ocean Tofo Hotel & Resort",Superior,2,19000,Ar condicionado; Wi-Fi; TV; casa de banho privativa; varanda (conforme quarto),12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Blue Ocean Tofo Hotel & Resort",Familiar,4,23700,Ar condicionado; Wi-Fi; TV; casa de banho privativa; varanda (conforme quarto),6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Blue Ocean Tofo Hotel & Resort",Suite,2,31600,Ar condicionado; Wi-Fi; TV; casa de banho privativa; varanda (conforme quarto),3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Mango Beach Resort",Standard,2,6200,Ventoinha; cama; acesso à praia; jardim; casa de banho conforme unidade,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Mango Beach Resort",Superior,2,7400,Ventoinha; cama; acesso à praia; jardim; casa de banho conforme unidade,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Mango Beach Resort",Familiar,4,9300,Ventoinha; cama; acesso à praia; jardim; casa de banho conforme unidade,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Mango Beach Resort",Suite,2,12400,Ventoinha; cama; acesso à praia; jardim; casa de banho conforme unidade,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Inhambane,"Hotel Bom Amigo",Standard,2,4800,Wi-Fi; TV; casa de banho privativa; ar condicionado conforme quarto; restaurante,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Inhambane,"Hotel Bom Amigo",Superior,2,5800,Wi-Fi; TV; casa de banho privativa; ar condicionado conforme quarto; restaurante,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Inhambane,"Hotel Bom Amigo",Familiar,4,7200,Wi-Fi; TV; casa de banho privativa; ar condicionado conforme quarto; restaurante,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Inhambane,"Hotel Bom Amigo",Suite,2,9600,Wi-Fi; TV; casa de banho privativa; ar condicionado conforme quarto; restaurante,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia da Barra,"umbila:Barra",Standard,2,7600,Ventoinha; casa de banho privativa; varanda; acesso à piscina; jardim,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia da Barra,"umbila:Barra",Superior,2,9100,Ventoinha; casa de banho privativa; varanda; acesso à piscina; jardim,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia da Barra,"umbila:Barra",Familiar,4,11400,Ventoinha; casa de banho privativa; varanda; acesso à piscina; jardim,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia da Barra,"umbila:Barra",Suite,2,15200,Ventoinha; casa de banho privativa; varanda; acesso à piscina; jardim,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Singila Ocean Lodge",Standard,2,2600,Ventoinha; cama; casa de banho conforme unidade; terraço; acesso à praia,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Singila Ocean Lodge",Superior,2,3100,Ventoinha; cama; casa de banho conforme unidade; terraço; acesso à praia,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Singila Ocean Lodge",Familiar,4,3900,Ventoinha; cama; casa de banho conforme unidade; terraço; acesso à praia,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Praia do Tofo,"Singila Ocean Lodge",Suite,2,5200,Ventoinha; cama; casa de banho conforme unidade; terraço; acesso à praia,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Maxixe,"Silver Fish Resort",Standard,2,3300,Ventoinha; casa de banho privativa; terraço; acesso à piscina,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Maxixe,"Silver Fish Resort",Superior,2,4000,Ventoinha; casa de banho privativa; terraço; acesso à piscina,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Maxixe,"Silver Fish Resort",Familiar,4,5000,Ventoinha; casa de banho privativa; terraço; acesso à piscina,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Inhambane,Maxixe,"Silver Fish Resort",Suite,2,6600,Ventoinha; casa de banho privativa; terraço; acesso à piscina,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Parque Nacional da Gorongosa,"Muzimu Lodge",Standard,2,17800,Casa de banho privativa; ventoinha; varanda; actividades de natureza; restaurante,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Parque Nacional da Gorongosa,"Muzimu Lodge",Superior,2,21400,Casa de banho privativa; ventoinha; varanda; actividades de natureza; restaurante,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Parque Nacional da Gorongosa,"Muzimu Lodge",Familiar,4,26700,Casa de banho privativa; ventoinha; varanda; actividades de natureza; restaurante,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Parque Nacional da Gorongosa,"Muzimu Lodge",Suite,2,35600,Casa de banho privativa; ventoinha; varanda; actividades de natureza; restaurante,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Parque Nacional da Gorongosa,"Montebelo Gorongosa Lodge & Safari",Standard,2,14500,Casa de banho privativa; ventoinha; varanda; restaurante; actividades de safari,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Parque Nacional da Gorongosa,"Montebelo Gorongosa Lodge & Safari",Superior,2,17400,Casa de banho privativa; ventoinha; varanda; restaurante; actividades de safari,9,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Parque Nacional da Gorongosa,"Montebelo Gorongosa Lodge & Safari",Familiar,4,21800,Casa de banho privativa; ventoinha; varanda; restaurante; actividades de safari,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Parque Nacional da Gorongosa,"Montebelo Gorongosa Lodge & Safari",Suite,2,29000,Casa de banho privativa; ventoinha; varanda; restaurante; actividades de safari,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Golden Peacock Resort Hotel",Standard,2,7900,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,20,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Golden Peacock Resort Hotel",Superior,2,9500,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Golden Peacock Resort Hotel",Familiar,4,11900,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Golden Peacock Resort Hotel",Suite,2,15800,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Beira Terrace Hotel",Standard,2,6800,Ar condicionado; Wi-Fi; TV; casa de banho privativa; restaurante,16,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Beira Terrace Hotel",Superior,2,8200,Ar condicionado; Wi-Fi; TV; casa de banho privativa; restaurante,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Beira Terrace Hotel",Familiar,4,10200,Ar condicionado; Wi-Fi; TV; casa de banho privativa; restaurante,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Beira Terrace Hotel",Suite,2,13600,Ar condicionado; Wi-Fi; TV; casa de banho privativa; restaurante,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Hotel Tivoli Beira",Standard,2,4300,Ar condicionado; Wi-Fi; casa de banho privativa; bar,15,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Hotel Tivoli Beira",Superior,2,5200,Ar condicionado; Wi-Fi; casa de banho privativa; bar,9,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Hotel Tivoli Beira",Familiar,4,6500,Ar condicionado; Wi-Fi; casa de banho privativa; bar,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Hotel Tivoli Beira",Suite,2,8600,Ar condicionado; Wi-Fi; casa de banho privativa; bar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Guest House Bobonito",Standard,2,2300,Ventoinha; TV; casa de banho privativa conforme quarto; bar,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Guest House Bobonito",Superior,2,2800,Ventoinha; TV; casa de banho privativa conforme quarto; bar,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Guest House Bobonito",Familiar,4,3500,Ventoinha; TV; casa de banho privativa conforme quarto; bar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Sofala,Beira,"Guest House Bobonito",Suite,2,4600,Ventoinha; TV; casa de banho privativa conforme quarto; bar,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Messica,"Casa Msika Lodge",Standard,2,16500,Casa de banho privativa; ventoinha; restaurante; actividades de natureza; espaço exterior,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Messica,"Casa Msika Lodge",Superior,2,19800,Casa de banho privativa; ventoinha; restaurante; actividades de natureza; espaço exterior,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Messica,"Casa Msika Lodge",Familiar,4,24800,Casa de banho privativa; ventoinha; restaurante; actividades de natureza; espaço exterior,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Messica,"Casa Msika Lodge",Suite,2,33000,Casa de banho privativa; ventoinha; restaurante; actividades de natureza; espaço exterior,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Executive Manica Hotel",Standard,2,13200,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Executive Manica Hotel",Superior,2,15800,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Executive Manica Hotel",Familiar,4,19800,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Executive Manica Hotel",Suite,2,26400,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Inter Chimoio",Standard,2,7500,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,20,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Inter Chimoio",Superior,2,9000,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Inter Chimoio",Familiar,4,11300,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Inter Chimoio",Suite,2,15000,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Amirana",Standard,2,5500,Wi-Fi; TV; casa de banho privativa; centro de fitness; restaurante,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Amirana",Superior,2,6600,Wi-Fi; TV; casa de banho privativa; centro de fitness; restaurante,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Amirana",Familiar,4,8300,Wi-Fi; TV; casa de banho privativa; centro de fitness; restaurante,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Amirana",Suite,2,11000,Wi-Fi; TV; casa de banho privativa; centro de fitness; restaurante,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Castelo Branco",Standard,2,3400,Wi-Fi; TV; casa de banho privativa; piscina; estacionamento,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Castelo Branco",Superior,2,4100,Wi-Fi; TV; casa de banho privativa; piscina; estacionamento,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Castelo Branco",Familiar,4,5100,Wi-Fi; TV; casa de banho privativa; piscina; estacionamento,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hotel Castelo Branco",Suite,2,6800,Wi-Fi; TV; casa de banho privativa; piscina; estacionamento,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hostel Pensão Ya Mute",Standard,2,2200,Ventoinha; cozinha partilhada; jardim; recepção 24 horas,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hostel Pensão Ya Mute",Superior,2,2600,Ventoinha; cozinha partilhada; jardim; recepção 24 horas,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hostel Pensão Ya Mute",Familiar,4,3300,Ventoinha; cozinha partilhada; jardim; recepção 24 horas,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
-Manica,Chimoio,"Hostel Pensão Ya Mute",Suite,2,4400,Ventoinha; cozinha partilhada; jardim; recepção 24 horas,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Polana Serena Hotel,Standard,2,13500,Ar condicionado; Wi-Fi; TV; mini-bar; piscina; pequeno-almoço,20,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Polana Serena Hotel,Superior,2,15800,Ar condicionado; Wi-Fi; TV; mini-bar; piscina; spa; pequeno-almoço,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Polana Serena Hotel,Familiar,4,19500,Ar condicionado; Wi-Fi; TV; mini-bar; piscina; camas adicionais; pequeno-almoço,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Polana Serena Hotel,Suite,2,28000,Ar condicionado; Wi-Fi; TV; mini-bar; sala de estar; piscina; spa; pequeno-almoço,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Radisson Blu Hotel & Residence Maputo,Standard,2,11800,Ar condicionado; Wi-Fi; TV; secretária; ginásio; piscina,18,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Radisson Blu Hotel & Residence Maputo,Superior,2,13900,Ar condicionado; Wi-Fi; TV; secretária; ginásio; piscina; acesso ao lounge,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Radisson Blu Hotel & Residence Maputo,Familiar,4,17200,Ar condicionado; Wi-Fi; TV; cozinha equipada; ginásio; piscina,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Radisson Blu Hotel & Residence Maputo,Suite,2,24500,Ar condicionado; Wi-Fi; TV; sala de estar; ginásio; piscina; acesso ao lounge,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Southern Sun Maputo,Standard,2,8200,Ar condicionado; Wi-Fi; TV; piscina; ginásio,25,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Southern Sun Maputo,Superior,2,9600,Ar condicionado; Wi-Fi; TV; piscina; ginásio; vista mar (alguns quartos),15,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Southern Sun Maputo,Familiar,4,12400,Ar condicionado; Wi-Fi; TV; piscina; camas adicionais,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Southern Sun Maputo,Suite,2,16800,Ar condicionado; Wi-Fi; TV; piscina; sala de estar; vista mar,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Hotel Cardoso,Standard,2,6800,Ar condicionado; Wi-Fi; TV; piscina; pequeno-almoço buffet,18,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Hotel Cardoso,Superior,2,7900,Ar condicionado; Wi-Fi; TV; piscina; vista baía; pequeno-almoço buffet,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Hotel Cardoso,Familiar,4,10300,Ar condicionado; Wi-Fi; TV; piscina; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Hotel Cardoso,Suite,2,14200,Ar condicionado; Wi-Fi; TV; piscina; sala de estar; vista baía,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Hotel Terminus,Standard,2,4600,Ar condicionado; Wi-Fi; TV; piscina,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Hotel Terminus,Superior,2,5400,Ar condicionado; Wi-Fi; TV; piscina; secretária,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Hotel Terminus,Familiar,4,7200,Ar condicionado; Wi-Fi; TV; piscina; camas adicionais,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Hotel Terminus,Suite,2,9000,Ar condicionado; Wi-Fi; TV; piscina; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Residencial Duqueza de Connaught,Standard,2,1900,Ventoinha; casa de banho privativa; TV,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Residencial Duqueza de Connaught,Superior,2,2400,Ar condicionado; casa de banho privativa; TV,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Residencial Duqueza de Connaught,Familiar,4,3300,Ar condicionado; casa de banho privativa; TV; camas adicionais,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Cidade,Maputo,Residencial Duqueza de Connaught,Suite,2,4200,Ar condicionado; casa de banho privativa; TV; espaço de estar,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Machangulo,Machangulo Beach Lodge,Standard,2,17500,Piscina; restaurante; pequeno-almoço; actividades de praia; Wi-Fi nas áreas comuns,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Machangulo,Machangulo Beach Lodge,Superior,2,20500,Piscina; restaurante; pequeno-almoço; varanda; actividades de praia,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Machangulo,Machangulo Beach Lodge,Familiar,4,26000,Piscina; restaurante; pequeno-almoço; camas adicionais; actividades de praia,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Machangulo,Machangulo Beach Lodge,Suite,2,32000,Piscina; restaurante; pequeno-almoço; sala de estar; varanda com vista mar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta Milibangalala,Montebelo Milibangalala Bay Resort,Standard,2,12500,Ar condicionado; Wi-Fi; TV; piscina; restaurante,15,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta Milibangalala,Montebelo Milibangalala Bay Resort,Superior,2,14800,Ar condicionado; Wi-Fi; TV; piscina; restaurante; varanda,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta Milibangalala,Montebelo Milibangalala Bay Resort,Familiar,4,18400,Ar condicionado; Wi-Fi; TV; piscina; restaurante; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta Milibangalala,Montebelo Milibangalala Bay Resort,Suite,2,23000,Ar condicionado; Wi-Fi; TV; piscina; sala de estar; vista mar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta do Ouro,Gala-Gala Eco Resort,Standard,2,2900,Ventoinha; casa de banho privativa; piscina; pequeno-almoço; Wi-Fi,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta do Ouro,Gala-Gala Eco Resort,Superior,2,3800,Ar condicionado; casa de banho privativa; piscina; pequeno-almoço; Wi-Fi,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta do Ouro,Gala-Gala Eco Resort,Familiar,4,5400,Ar condicionado; casa de banho privativa; piscina; camas adicionais; Wi-Fi,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta do Ouro,Gala-Gala Eco Resort,Suite,2,7200,Ar condicionado; casa de banho privativa; piscina; spa; sala de estar; Wi-Fi,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Macaneta (Marracuene),Macaneta Holiday Resort,Standard,2,3200,Ventoinha; casa de banho privativa; piscina; restaurante,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Macaneta (Marracuene),Macaneta Holiday Resort,Superior,2,4100,Ar condicionado; casa de banho privativa; piscina; restaurante,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Macaneta (Marracuene),Macaneta Holiday Resort,Familiar,4,5600,Ar condicionado; casa de banho privativa; piscina; camas adicionais,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Macaneta (Marracuene),Macaneta Holiday Resort,Suite,2,7000,Ar condicionado; casa de banho privativa; piscina; vista rio,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta do Ouro,DEVOCEAN Eco Lodge,Standard,2,1800,Ventoinha; casa de banho privativa; restaurante no local,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta do Ouro,DEVOCEAN Eco Lodge,Superior,2,2300,Ventoinha; casa de banho privativa; restaurante no local; varanda,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta do Ouro,DEVOCEAN Eco Lodge,Familiar,4,3400,Ventoinha; casa de banho privativa; camas adicionais; restaurante no local,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Ponta do Ouro,DEVOCEAN Eco Lodge,Suite,2,4300,Ar condicionado; casa de banho privativa; espaço de estar; restaurante no local,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Matola,Matola View Residence,Standard,2,2200,Ar condicionado; casa de banho privativa; TV; estacionamento,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Matola,Matola View Residence,Superior,2,2900,Ar condicionado; casa de banho privativa; TV; kitchenette; estacionamento,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Matola,Matola View Residence,Familiar,4,4100,Ar condicionado; casa de banho privativa; TV; kitchenette; camas adicionais; estacionamento,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Maputo Província,Matola,Matola View Residence,Suite,2,5200,Ar condicionado; casa de banho privativa; TV; cozinha; sala de estar; estacionamento,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,San Martinho Hotel,Standard,2,8800,Ar condicionado; Wi-Fi; TV; piscina; ginásio,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,San Martinho Hotel,Superior,2,10200,Ar condicionado; Wi-Fi; TV; piscina; ginásio; varanda,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,San Martinho Hotel,Familiar,4,13400,Ar condicionado; Wi-Fi; TV; piscina; camas adicionais,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,San Martinho Hotel,Suite,2,17000,Ar condicionado; Wi-Fi; TV; piscina; sala de estar; vista lagoa,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,Ossanzaia Bilene Lodge,Standard,2,6200,Ar condicionado; Wi-Fi; piscina; casa de banho privativa,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,Ossanzaia Bilene Lodge,Superior,2,7400,Ar condicionado; Wi-Fi; piscina; varanda; casa de banho privativa,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,Ossanzaia Bilene Lodge,Familiar,4,9800,Ar condicionado; Wi-Fi; piscina; camas adicionais,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,Ossanzaia Bilene Lodge,Suite,2,12500,Ar condicionado; Wi-Fi; piscina; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Xai-Xai,Go Wild Resort,Standard,2,4700,Ventoinha; Wi-Fi; casa de banho privativa; estacionamento,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Xai-Xai,Go Wild Resort,Superior,2,5600,Ar condicionado; Wi-Fi; casa de banho privativa; estacionamento,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Xai-Xai,Go Wild Resort,Familiar,4,7500,Ar condicionado; Wi-Fi; camas adicionais; estacionamento,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Xai-Xai,Go Wild Resort,Suite,2,9500,Ar condicionado; Wi-Fi; espaço de estar; vista mar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,CFM Bilene Resort,Standard,2,4400,Ar condicionado; casa de banho privativa; TV,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,CFM Bilene Resort,Superior,2,5300,Ar condicionado; casa de banho privativa; TV; varanda,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,CFM Bilene Resort,Familiar,4,7100,Ar condicionado; casa de banho privativa; TV; camas adicionais,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,CFM Bilene Resort,Suite,2,9000,Ar condicionado; casa de banho privativa; TV; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,Hotel Bilene,Standard,2,2800,Ventoinha; casa de banho privativa,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,Hotel Bilene,Superior,2,3600,Ar condicionado; casa de banho privativa; TV,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,Hotel Bilene,Familiar,4,5100,Ar condicionado; casa de banho privativa; TV; camas adicionais,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Praia do Bilene,Hotel Bilene,Suite,2,6500,Ar condicionado; casa de banho privativa; TV; espaço de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Xai-Xai,Casa Marilita,Standard,2,2600,Ventoinha; casa de banho privativa; estacionamento,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Xai-Xai,Casa Marilita,Superior,2,3200,Ar condicionado; casa de banho privativa; estacionamento,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Xai-Xai,Casa Marilita,Familiar,4,4400,Ar condicionado; casa de banho privativa; camas adicionais; estacionamento,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Gaza,Xai-Xai,Casa Marilita,Suite,2,5600,Ar condicionado; casa de banho privativa; piscina; espaço de estar,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Blue Ocean Tofo Hotel & Resort,Standard,2,7200,Ar condicionado; Wi-Fi nas áreas comuns; TV; casa de banho privativa; varanda (conforme quarto); restaurante; bar,18,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Blue Ocean Tofo Hotel & Resort,Superior,2,8700,Ar condicionado; Wi-Fi nas áreas comuns; TV; casa de banho privativa; varanda (conforme quarto); restaurante; bar,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Blue Ocean Tofo Hotel & Resort,Familiar,4,10900,Ar condicionado; Wi-Fi nas áreas comuns; TV; casa de banho privativa; varanda (conforme quarto); restaurante; bar,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Blue Ocean Tofo Hotel & Resort,Suite,2,14500,Ar condicionado; Wi-Fi nas áreas comuns; TV; casa de banho privativa; varanda (conforme quarto); restaurante; bar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Mango Beach Resort,Standard,2,6200,Ventoinha; acesso à praia; jardim; piscina; restaurante,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Mango Beach Resort,Superior,2,7400,Ventoinha; acesso à praia; jardim; piscina; restaurante,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Mango Beach Resort,Familiar,4,9300,Ventoinha; acesso à praia; jardim; piscina; restaurante,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Mango Beach Resort,Suite,2,12400,Ventoinha; acesso à praia; jardim; piscina; restaurante,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Inhambane,Hotel Bom Amigo,Standard,2,4800,Wi-Fi; TV; casa de banho privativa; ar condicionado conforme quarto; restaurante,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Inhambane,Hotel Bom Amigo,Superior,2,5800,Wi-Fi; TV; casa de banho privativa; ar condicionado conforme quarto; restaurante,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Inhambane,Hotel Bom Amigo,Familiar,4,7200,Wi-Fi; TV; casa de banho privativa; ar condicionado conforme quarto; restaurante,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Inhambane,Hotel Bom Amigo,Suite,2,9600,Wi-Fi; TV; casa de banho privativa; ar condicionado conforme quarto; restaurante,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia da Barra,umbila:Barra,Standard,2,7600,Ventoinha; casa de banho privativa; varanda; acesso à piscina; jardim,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia da Barra,umbila:Barra,Superior,2,9100,Ventoinha; casa de banho privativa; varanda; acesso à piscina; jardim,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia da Barra,umbila:Barra,Familiar,4,11400,Ventoinha; casa de banho privativa; varanda; acesso à piscina; jardim,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia da Barra,umbila:Barra,Suite,2,15200,Ventoinha; casa de banho privativa; varanda; acesso à piscina; jardim,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Singila Ocean Lodge,Standard,2,2600,Ventoinha; cama; casa de banho conforme unidade; terraço; acesso à praia,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Singila Ocean Lodge,Superior,2,3100,Ventoinha; cama; casa de banho conforme unidade; terraço; acesso à praia,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Singila Ocean Lodge,Familiar,4,3900,Ventoinha; cama; casa de banho conforme unidade; terraço; acesso à praia,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Praia do Tofo,Singila Ocean Lodge,Suite,2,5200,Ventoinha; cama; casa de banho conforme unidade; terraço; acesso à praia,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Maxixe,Silver Fish Resort,Standard,2,3300,Ventoinha; casa de banho privativa; terraço; acesso à piscina,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Maxixe,Silver Fish Resort,Superior,2,4000,Ventoinha; casa de banho privativa; terraço; acesso à piscina,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Maxixe,Silver Fish Resort,Familiar,4,5000,Ventoinha; casa de banho privativa; terraço; acesso à piscina,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Inhambane,Maxixe,Silver Fish Resort,Suite,2,6600,Ventoinha; casa de banho privativa; terraço; acesso à piscina,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Parque Nacional da Gorongosa,Muzimu Lodge,Standard,2,17800,Casa de banho privativa; ventoinha; varanda; actividades de natureza; restaurante,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Parque Nacional da Gorongosa,Muzimu Lodge,Superior,2,21400,Casa de banho privativa; ventoinha; varanda; actividades de natureza; restaurante,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Parque Nacional da Gorongosa,Muzimu Lodge,Familiar,4,26700,Casa de banho privativa; ventoinha; varanda; actividades de natureza; restaurante,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Parque Nacional da Gorongosa,Muzimu Lodge,Suite,2,35600,Casa de banho privativa; ventoinha; varanda; actividades de natureza; restaurante,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Parque Nacional da Gorongosa,Montebelo Gorongosa Lodge & Safari,Standard,2,14500,Casa de banho privativa; ventoinha; varanda; restaurante; actividades de safari,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Parque Nacional da Gorongosa,Montebelo Gorongosa Lodge & Safari,Superior,2,17400,Casa de banho privativa; ventoinha; varanda; restaurante; actividades de safari,9,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Parque Nacional da Gorongosa,Montebelo Gorongosa Lodge & Safari,Familiar,4,21800,Casa de banho privativa; ventoinha; varanda; restaurante; actividades de safari,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Parque Nacional da Gorongosa,Montebelo Gorongosa Lodge & Safari,Suite,2,29000,Casa de banho privativa; ventoinha; varanda; restaurante; actividades de safari,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Golden Peacock Resort Hotel,Standard,2,7900,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,20,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Golden Peacock Resort Hotel,Superior,2,9500,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Golden Peacock Resort Hotel,Familiar,4,11900,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Golden Peacock Resort Hotel,Suite,2,15800,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Beira Terrace Hotel,Standard,2,6800,Ar condicionado; Wi-Fi; TV; casa de banho privativa; restaurante,16,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Beira Terrace Hotel,Superior,2,8200,Ar condicionado; Wi-Fi; TV; casa de banho privativa; restaurante,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Beira Terrace Hotel,Familiar,4,10200,Ar condicionado; Wi-Fi; TV; casa de banho privativa; restaurante,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Beira Terrace Hotel,Suite,2,13600,Ar condicionado; Wi-Fi; TV; casa de banho privativa; restaurante,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Hotel Tivoli Beira,Standard,2,4300,Ar condicionado; Wi-Fi; casa de banho privativa; bar,15,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Hotel Tivoli Beira,Superior,2,5200,Ar condicionado; Wi-Fi; casa de banho privativa; bar,9,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Hotel Tivoli Beira,Familiar,4,6500,Ar condicionado; Wi-Fi; casa de banho privativa; bar,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Hotel Tivoli Beira,Suite,2,8600,Ar condicionado; Wi-Fi; casa de banho privativa; bar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Guest House Bobonito,Standard,2,2300,Ventoinha; TV; casa de banho privativa conforme quarto; bar,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Guest House Bobonito,Superior,2,2800,Ventoinha; TV; casa de banho privativa conforme quarto; bar,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Guest House Bobonito,Familiar,4,3500,Ventoinha; TV; casa de banho privativa conforme quarto; bar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Sofala,Beira,Guest House Bobonito,Suite,2,4600,Ventoinha; TV; casa de banho privativa conforme quarto; bar,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Messica,Casa Msika Lodge,Standard,2,16500,Casa de banho privativa; ventoinha; restaurante; actividades de natureza; espaço exterior,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Messica,Casa Msika Lodge,Superior,2,19800,Casa de banho privativa; ventoinha; restaurante; actividades de natureza; espaço exterior,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Messica,Casa Msika Lodge,Familiar,4,24800,Casa de banho privativa; ventoinha; restaurante; actividades de natureza; espaço exterior,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Messica,Casa Msika Lodge,Suite,2,33000,Casa de banho privativa; ventoinha; restaurante; actividades de natureza; espaço exterior,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Executive Manica Hotel,Standard,2,13200,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Executive Manica Hotel,Superior,2,15800,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Executive Manica Hotel,Familiar,4,19800,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Executive Manica Hotel,Suite,2,26400,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Inter Chimoio,Standard,2,7500,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,20,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Inter Chimoio,Superior,2,9000,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Inter Chimoio,Familiar,4,11300,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Inter Chimoio,Suite,2,15000,Ar condicionado; Wi-Fi; TV; casa de banho privativa; piscina; restaurante,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Amirana,Standard,2,5500,Wi-Fi; TV; casa de banho privativa; centro de fitness; restaurante,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Amirana,Superior,2,6600,Wi-Fi; TV; casa de banho privativa; centro de fitness; restaurante,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Amirana,Familiar,4,8300,Wi-Fi; TV; casa de banho privativa; centro de fitness; restaurante,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Amirana,Suite,2,11000,Wi-Fi; TV; casa de banho privativa; centro de fitness; restaurante,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Castelo Branco,Standard,2,3400,Wi-Fi; TV; casa de banho privativa; piscina; estacionamento,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Castelo Branco,Superior,2,4100,Wi-Fi; TV; casa de banho privativa; piscina; estacionamento,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Castelo Branco,Familiar,4,5100,Wi-Fi; TV; casa de banho privativa; piscina; estacionamento,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hotel Castelo Branco,Suite,2,6800,Wi-Fi; TV; casa de banho privativa; piscina; estacionamento,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hostel Pensão Ya Mute,Standard,2,2200,Ventoinha; cozinha partilhada; jardim; recepção 24 horas,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hostel Pensão Ya Mute,Superior,2,2600,Ventoinha; cozinha partilhada; jardim; recepção 24 horas,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hostel Pensão Ya Mute,Familiar,4,3300,Ventoinha; cozinha partilhada; jardim; recepção 24 horas,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Manica,Chimoio,Hostel Pensão Ya Mute,Suite,2,4400,Ventoinha; cozinha partilhada; jardim; recepção 24 horas,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,VIP Executive Tete,Standard,2,4700,Ar condicionado; Wi-Fi gratuito; TV; piscina; restaurante; estacionamento gratuito,20,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,VIP Executive Tete,Superior,2,5600,Ar condicionado; Wi-Fi gratuito; TV; piscina; restaurante; estacionamento gratuito; varanda,13,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,VIP Executive Tete,Familiar,4,7300,Ar condicionado; Wi-Fi gratuito; TV; piscina; restaurante; estacionamento gratuito; camas adicionais,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,VIP Executive Tete,Suite,2,9900,Ar condicionado; Wi-Fi gratuito; TV; piscina; restaurante; estacionamento gratuito; sala de estar,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Tete Ferry Sun,Standard,2,7200,Ar condicionado; Wi-Fi; TV; piscina; restaurante; vista rio,24,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Tete Ferry Sun,Superior,2,8600,Ar condicionado; Wi-Fi; TV; piscina; restaurante; vista rio; varanda,16,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Tete Ferry Sun,Familiar,4,11200,Ar condicionado; Wi-Fi; TV; piscina; restaurante; vista rio; camas adicionais,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Tete Ferry Sun,Suite,2,15100,Ar condicionado; Wi-Fi; TV; piscina; restaurante; vista rio; sala de estar,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Tete Palm Hotel,Standard,2,3800,Ar condicionado; Wi-Fi; TV; piscina; jardim; restaurante,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Tete Palm Hotel,Superior,2,4600,Ar condicionado; Wi-Fi; TV; piscina; jardim; restaurante; varanda,9,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Tete Palm Hotel,Familiar,4,5900,Ar condicionado; Wi-Fi; TV; piscina; jardim; restaurante; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Tete Palm Hotel,Suite,2,8000,Ar condicionado; Wi-Fi; TV; piscina; jardim; restaurante; sala de estar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Kassuende,Standard,2,3300,Ar condicionado; Wi-Fi; TV; restaurante,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Kassuende,Superior,2,4000,Ar condicionado; Wi-Fi; TV; restaurante; varanda,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Kassuende,Familiar,4,5100,Ar condicionado; Wi-Fi; TV; restaurante; camas adicionais,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Kassuende,Suite,2,6900,Ar condicionado; Wi-Fi; TV; restaurante; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Zambeze,Standard,2,2300,Ventoinha; casa de banho privativa; TV; restaurante,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Zambeze,Superior,2,2800,Ventoinha; casa de banho privativa; TV; restaurante; varanda,9,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Zambeze,Familiar,4,3600,Ventoinha; casa de banho privativa; TV; restaurante; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Zambeze,Suite,2,4800,Ventoinha; casa de banho privativa; TV; restaurante; sala de estar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Fatima,Standard,2,3000,Ar condicionado; Wi-Fi gratuito; TV; jardim; ginásio,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Fatima,Superior,2,3600,Ar condicionado; Wi-Fi gratuito; TV; jardim; ginásio; varanda,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Fatima,Familiar,4,4600,Ar condicionado; Wi-Fi gratuito; TV; jardim; ginásio; camas adicionais,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Tete,Tete,Hotel Fatima,Suite,2,6300,Ar condicionado; Wi-Fi gratuito; TV; jardim; ginásio; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Elite,Standard,2,4200,Ar condicionado; Wi-Fi; TV; restaurante,16,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Elite,Superior,2,5000,Ar condicionado; Wi-Fi; TV; restaurante; varanda,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Elite,Familiar,4,6500,Ar condicionado; Wi-Fi; TV; restaurante; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Elite,Suite,2,8800,Ar condicionado; Wi-Fi; TV; restaurante; sala de estar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel 1 de Julho,Standard,2,1900,Ventoinha; casa de banho privativa; TV,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel 1 de Julho,Superior,2,2300,Ventoinha; casa de banho privativa; TV; varanda,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel 1 de Julho,Familiar,4,2900,Ventoinha; casa de banho privativa; TV; camas adicionais,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel 1 de Julho,Suite,2,4000,Ventoinha; casa de banho privativa; TV; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Flamingo,Standard,2,2100,Ventoinha; casa de banho privativa; TV; restaurante,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Flamingo,Superior,2,2500,Ventoinha; casa de banho privativa; TV; restaurante; varanda,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Flamingo,Familiar,4,3300,Ventoinha; casa de banho privativa; TV; restaurante; camas adicionais,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Flamingo,Suite,2,4400,Ventoinha; casa de banho privativa; TV; restaurante; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Chuabo,Standard,2,3500,Ar condicionado; Wi-Fi; TV; restaurante,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Chuabo,Superior,2,4200,Ar condicionado; Wi-Fi; TV; restaurante; varanda,9,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Chuabo,Familiar,4,5400,Ar condicionado; Wi-Fi; TV; restaurante; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Hotel Chuabo,Suite,2,7400,Ar condicionado; Wi-Fi; TV; restaurante; sala de estar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Milénio Hotel,Standard,2,2400,Ar condicionado; casa de banho privativa; TV,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Milénio Hotel,Superior,2,2900,Ar condicionado; casa de banho privativa; TV; varanda,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Milénio Hotel,Familiar,4,3700,Ar condicionado; casa de banho privativa; TV; camas adicionais,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Quelimane,Milénio Hotel,Suite,2,5000,Ar condicionado; casa de banho privativa; TV; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Mocuba,Elite Plaza Hotel,Standard,2,3600,Ar condicionado; Wi-Fi; TV; restaurante,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Mocuba,Elite Plaza Hotel,Superior,2,4300,Ar condicionado; Wi-Fi; TV; restaurante; varanda,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Mocuba,Elite Plaza Hotel,Familiar,4,5600,Ar condicionado; Wi-Fi; TV; restaurante; camas adicionais,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Zambézia,Mocuba,Elite Plaza Hotel,Suite,2,7600,Ar condicionado; Wi-Fi; TV; restaurante; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Grand Plaza Hotel Nampula,Standard,2,7800,Ar condicionado; Wi-Fi; TV; piscina; restaurante; salas de reuniões,22,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Grand Plaza Hotel Nampula,Superior,2,9400,Ar condicionado; Wi-Fi; TV; piscina; restaurante; salas de reuniões; varanda,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Grand Plaza Hotel Nampula,Familiar,4,12100,Ar condicionado; Wi-Fi; TV; piscina; restaurante; salas de reuniões; camas adicionais,9,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Grand Plaza Hotel Nampula,Suite,2,16400,Ar condicionado; Wi-Fi; TV; piscina; restaurante; salas de reuniões; sala de estar,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,New Hotel,Standard,2,3700,Ar condicionado; Wi-Fi; TV; restaurante,16,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,New Hotel,Superior,2,4400,Ar condicionado; Wi-Fi; TV; restaurante; varanda,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,New Hotel,Familiar,4,5700,Ar condicionado; Wi-Fi; TV; restaurante; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,New Hotel,Suite,2,7800,Ar condicionado; Wi-Fi; TV; restaurante; sala de estar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Hotel Milénio,Standard,2,4300,Ar condicionado; Wi-Fi; TV; piscina; jardim; restaurante,18,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Hotel Milénio,Superior,2,5200,Ar condicionado; Wi-Fi; TV; piscina; jardim; restaurante; varanda,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Hotel Milénio,Familiar,4,6700,Ar condicionado; Wi-Fi; TV; piscina; jardim; restaurante; camas adicionais,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Hotel Milénio,Suite,2,9000,Ar condicionado; Wi-Fi; TV; piscina; jardim; restaurante; sala de estar,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Residencial Universo,Standard,2,1700,Ventoinha; casa de banho privativa; TV,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Residencial Universo,Superior,2,2000,Ventoinha; casa de banho privativa; TV; varanda,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Residencial Universo,Familiar,4,2600,Ventoinha; casa de banho privativa; TV; camas adicionais,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nampula,Residencial Universo,Suite,2,3600,Ventoinha; casa de banho privativa; TV; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Ilha de Moçambique,Feitoria Boutique Hotel,Standard,2,11500,Ar condicionado; Wi-Fi; edifício histórico; restaurante; vista mar,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Ilha de Moçambique,Feitoria Boutique Hotel,Superior,2,13800,Ar condicionado; Wi-Fi; edifício histórico; restaurante; vista mar; varanda,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Ilha de Moçambique,Feitoria Boutique Hotel,Familiar,4,17800,Ar condicionado; Wi-Fi; edifício histórico; restaurante; vista mar; camas adicionais,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Ilha de Moçambique,Feitoria Boutique Hotel,Suite,2,24200,Ar condicionado; Wi-Fi; edifício histórico; restaurante; vista mar; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nacala,Nacala Plaza Business Design Hotel,Standard,2,4800,Ar condicionado; Wi-Fi; TV; restaurante; salas de reuniões,16,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nacala,Nacala Plaza Business Design Hotel,Superior,2,5800,Ar condicionado; Wi-Fi; TV; restaurante; salas de reuniões; varanda,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nacala,Nacala Plaza Business Design Hotel,Familiar,4,7400,Ar condicionado; Wi-Fi; TV; restaurante; salas de reuniões; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Nampula,Nacala,Nacala Plaza Business Design Hotel,Suite,2,10100,Ar condicionado; Wi-Fi; TV; restaurante; salas de reuniões; sala de estar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Avani Pemba Beach Hotel,Standard,2,12800,Ar condicionado; Wi-Fi; TV; piscina; acesso à praia; restaurante; spa,26,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Avani Pemba Beach Hotel,Superior,2,15400,Ar condicionado; Wi-Fi; TV; piscina; acesso à praia; restaurante; spa; varanda,17,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Avani Pemba Beach Hotel,Familiar,4,19800,Ar condicionado; Wi-Fi; TV; piscina; acesso à praia; restaurante; spa; camas adicionais,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Avani Pemba Beach Hotel,Suite,2,26900,Ar condicionado; Wi-Fi; TV; piscina; acesso à praia; restaurante; spa; sala de estar,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,The Nautilus Hotel,Standard,2,5200,Ar condicionado; Wi-Fi; TV; piscina; restaurante,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,The Nautilus Hotel,Superior,2,6200,Ar condicionado; Wi-Fi; TV; piscina; restaurante; varanda,9,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,The Nautilus Hotel,Familiar,4,8100,Ar condicionado; Wi-Fi; TV; piscina; restaurante; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,The Nautilus Hotel,Suite,2,10900,Ar condicionado; Wi-Fi; TV; piscina; restaurante; sala de estar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Pemba Express Hotel,Standard,2,3900,Ar condicionado; Wi-Fi; TV; restaurante,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Pemba Express Hotel,Superior,2,4700,Ar condicionado; Wi-Fi; TV; restaurante; varanda,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Pemba Express Hotel,Familiar,4,6000,Ar condicionado; Wi-Fi; TV; restaurante; camas adicionais,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Pemba Express Hotel,Suite,2,8200,Ar condicionado; Wi-Fi; TV; restaurante; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Raphael's Hotel,Standard,2,4400,Ar condicionado; Wi-Fi; TV; piscina; restaurante,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Raphael's Hotel,Superior,2,5300,Ar condicionado; Wi-Fi; TV; piscina; restaurante; varanda,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Raphael's Hotel,Familiar,4,6800,Ar condicionado; Wi-Fi; TV; piscina; restaurante; camas adicionais,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Pemba,Raphael's Hotel,Suite,2,9200,Ar condicionado; Wi-Fi; TV; piscina; restaurante; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Ilha do Ibo,Ibo Island Lodge,Standard,2,16500,Ventoinha; casa de banho privativa; pequeno-almoço; passeios de barco; Wi-Fi limitado,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Ilha do Ibo,Ibo Island Lodge,Superior,2,19800,Ventoinha; casa de banho privativa; pequeno-almoço; passeios de barco; Wi-Fi limitado; varanda,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Ilha do Ibo,Ibo Island Lodge,Familiar,4,25600,Ventoinha; casa de banho privativa; pequeno-almoço; passeios de barco; Wi-Fi limitado; camas adicionais,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Ilha do Ibo,Ibo Island Lodge,Suite,2,34600,Ventoinha; casa de banho privativa; pequeno-almoço; passeios de barco; Wi-Fi limitado; sala de estar,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Ilha do Ibo,Miti Miwiri,Standard,2,6200,Ventoinha; casa de banho privativa; restaurante; jardim,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Ilha do Ibo,Miti Miwiri,Superior,2,7400,Ventoinha; casa de banho privativa; restaurante; jardim; varanda,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Ilha do Ibo,Miti Miwiri,Familiar,4,9600,Ventoinha; casa de banho privativa; restaurante; jardim; camas adicionais,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Cabo Delgado,Ilha do Ibo,Miti Miwiri,Suite,2,13000,Ventoinha; casa de banho privativa; restaurante; jardim; sala de estar,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Lichinga,Lichinga Hotel by Montebelo,Standard,2,7400,Ar condicionado; Wi-Fi; TV; piscina; restaurante; pequeno-almoço; estacionamento gratuito,18,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Lichinga,Lichinga Hotel by Montebelo,Superior,2,8900,Ar condicionado; Wi-Fi; TV; piscina; restaurante; pequeno-almoço; estacionamento gratuito; varanda,12,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Lichinga,Lichinga Hotel by Montebelo,Familiar,4,11500,Ar condicionado; Wi-Fi; TV; piscina; restaurante; pequeno-almoço; estacionamento gratuito; camas adicionais,7,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Lichinga,Lichinga Hotel by Montebelo,Suite,2,15500,Ar condicionado; Wi-Fi; TV; piscina; restaurante; pequeno-almoço; estacionamento gratuito; sala de estar,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cóbuè,Nkwichi Lodge,Standard,2,15000,Chalé junto ao lago; energia solar; restaurante; actividades no lago; sem TV; sem Wi-Fi nos quartos,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cóbuè,Nkwichi Lodge,Superior,2,18000,Chalé junto ao lago; energia solar; restaurante; actividades no lago; sem TV; sem Wi-Fi nos quartos; varanda,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cóbuè,Nkwichi Lodge,Familiar,4,23200,Chalé junto ao lago; energia solar; restaurante; actividades no lago; sem TV; sem Wi-Fi nos quartos; camas adicionais,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cóbuè,Nkwichi Lodge,Suite,2,31500,Chalé junto ao lago; energia solar; restaurante; actividades no lago; sem TV; sem Wi-Fi nos quartos; sala de estar,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Metangula,Mbuna Bay Lodge,Standard,2,6800,Chalé; vista lago; restaurante; actividades no lago; Wi-Fi limitado,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Metangula,Mbuna Bay Lodge,Superior,2,8200,Chalé; vista lago; restaurante; actividades no lago; Wi-Fi limitado; varanda,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Metangula,Mbuna Bay Lodge,Familiar,4,10500,Chalé; vista lago; restaurante; actividades no lago; Wi-Fi limitado; camas adicionais,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Metangula,Mbuna Bay Lodge,Suite,2,14300,Chalé; vista lago; restaurante; actividades no lago; Wi-Fi limitado; sala de estar,1,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Metangula,Jasmine Bay Hotel & Spa,Standard,2,7600,Ar condicionado; Wi-Fi gratuito; TV; piscina; spa; restaurante; estacionamento gratuito,21,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Metangula,Jasmine Bay Hotel & Spa,Superior,2,9100,Ar condicionado; Wi-Fi gratuito; TV; piscina; spa; restaurante; estacionamento gratuito; varanda,14,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Metangula,Jasmine Bay Hotel & Spa,Familiar,4,11800,Ar condicionado; Wi-Fi gratuito; TV; piscina; spa; restaurante; estacionamento gratuito; camas adicionais,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Metangula,Jasmine Bay Hotel & Spa,Suite,2,16000,Ar condicionado; Wi-Fi gratuito; TV; piscina; spa; restaurante; estacionamento gratuito; sala de estar,4,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cuamba,Hotel Vision 2000,Standard,2,2600,Ventoinha; casa de banho privativa; TV; jardim,15,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cuamba,Hotel Vision 2000,Superior,2,3100,Ventoinha; casa de banho privativa; TV; jardim; varanda,10,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cuamba,Hotel Vision 2000,Familiar,4,4000,Ventoinha; casa de banho privativa; TV; jardim; camas adicionais,6,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cuamba,Hotel Vision 2000,Suite,2,5500,Ventoinha; casa de banho privativa; TV; jardim; sala de estar,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cuamba,Hotel Catupe,Standard,2,1700,Ventoinha; casa de banho privativa,8,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cuamba,Hotel Catupe,Superior,2,2000,Ventoinha; casa de banho privativa; varanda,5,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cuamba,Hotel Catupe,Familiar,4,2600,Ventoinha; casa de banho privativa; camas adicionais,3,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
+Niassa,Cuamba,Hotel Catupe,Suite,2,3600,Ventoinha; casa de banho privativa; sala de estar,2,SIMULADO - não é tarifa oficial nem disponibilidade confirmada
