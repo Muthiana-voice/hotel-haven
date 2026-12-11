@@ -11,15 +11,15 @@ import { HotelsMapView } from '@/components/HotelsMapView';
 import { ImagePlaceholder } from '@/components/ImagePlaceholder';
 import { DestinationTiles } from '@/components/DestinationTiles';
 import { FiltersSheet, DEFAULT_FILTERS, countActiveFilters, type Filters } from '@/components/FiltersSheet';
-import { LocationWelcome } from '@/components/LocationWelcome';
 import { RouteError, friendlyErrorMessage } from '@/components/RouteError';
 import { hotelsQuery } from '@/lib/hotels';
 import { availableRoomsQuery, formatDatePt, validStay } from '@/lib/availability';
-import { MAX_AUTO_DISTANCE_KM, NEARBY_KM, getAvailableRoomPrices, hasAmenity, isBeach, matchesPriceRange, normalizeText, toHotelView } from '@/lib/hotel-utils';
+import { NEARBY_KM, getAvailableRoomPrices, hasAmenity, isBeach, matchesPriceRange, normalizeText, toHotelView } from '@/lib/hotel-utils';
 import { formatMZN } from '@/lib/format';
 import { useFavorites } from '@/lib/favorites';
 import { getCurrentLocation } from '@/lib/route';
 import { cn } from '@/lib/utils';
+import { MOZAMBIQUE_PROVINCES, nearestProvince } from '@/lib/provinces';
 
 const searchSchema = z.object({
   city: z.string().optional(),
@@ -94,14 +94,57 @@ function Home() {
   const [mapFocus, setMapFocus] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [message, setMessage] = useState('');
-  const autoDone = useRef(false);
-  const cityTouched = useRef(false);
+  const [provinceNotice, setProvinceNotice] = useState('Para mostrar os hotéis perto de si');
+  const manualProvinceRef = useRef(false);
 
   const patch = (change: Partial<Filters>) => setFilters((current) => ({ ...current, ...change }));
 
-  // A pesquisa digitada (URL) manda sobre tudo o resto.
+  // A província fica guardada no browser. Só na primeira visita pedimos localização;
+  // a selecção manual passa sempre a ter prioridade sobre a sugestão automática.
   useEffect(() => {
-    if (search.city !== undefined) { cityTouched.current = true; setCity(search.city); }
+    let cancelled = false;
+    const storageKey = 'luvconect:province-selection';
+    const save = (province: string, source: 'manual' | 'auto' | 'fallback') => {
+      try { window.localStorage.setItem(storageKey, JSON.stringify({ province, source })); } catch { /* armazenamento opcional */ }
+    };
+    const fallback = () => {
+      if (cancelled || manualProvinceRef.current) return;
+      setFilters((current) => ({ ...current, province: '' }));
+      setProvinceNotice('Localização indisponível. A mostrar Todo o país.');
+      save('Todo o país', 'fallback');
+    };
+
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as { province?: string; source?: string };
+        const valid = saved.province === 'Todo o país' || MOZAMBIQUE_PROVINCES.includes(saved.province as (typeof MOZAMBIQUE_PROVINCES)[number]);
+        if (valid) {
+          manualProvinceRef.current = saved.source === 'manual';
+          setFilters((current) => ({ ...current, province: saved.province === 'Todo o país' ? '' : saved.province! }));
+          setProvinceNotice(saved.source === 'auto' && saved.province !== 'Todo o país' ? `Mostrando hotéis em ${saved.province}. Alterar` : '');
+          return;
+        }
+      }
+    } catch { /* modo privado ou valor inválido: tentar localização sem bloquear */ }
+
+    if (!navigator.geolocation) { fallback(); return; }
+    navigator.geolocation.getCurrentPosition((position) => {
+      if (cancelled || manualProvinceRef.current) return;
+      const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
+      const nearest = nearestProvince(coords);
+      setUserPos(coords);
+      setUserAccuracy(position.coords.accuracy || null);
+      setFilters((current) => ({ ...current, province: nearest }));
+      setProvinceNotice(`Mostrando hotéis em ${nearest}. Alterar`);
+      save(nearest, 'auto');
+    }, fallback, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+    return () => { cancelled = true; };
+  }, []);
+
+  // A pesquisa digitada (URL) continua a filtrar por cidade, independentemente da província.
+  useEffect(() => {
+    if (search.city !== undefined) setCity(search.city);
   }, [search.city]);
 
   const views = useMemo(() => (data ?? []).map((h) => toHotelView(h, userPos)), [data, userPos]);
@@ -110,23 +153,6 @@ function Home() {
     [views],
   );
   const heroPhotos = useMemo(() => views.filter((h) => !!h.image_url).slice(0, 3), [views]);
-
-  // A localização só é pedida quando a pessoa carrega em "Perto de si" (ver toggleNearby).
-  // Nada disto é guardado no navegador. Se já houver localização, sugere a cidade mais próxima.
-  useEffect(() => {
-    if (autoDone.current || !userPos || cityTouched.current || !data) return;
-    autoDone.current = true;
-    let nearest = null as (typeof views)[number] | null;
-    for (const h of views) {
-      if (h.distanceKm != null && (nearest === null || h.distanceKm < (nearest.distanceKm ?? Infinity))) nearest = h;
-    }
-    if (nearest && nearest.distanceKm !== null && nearest.distanceKm <= MAX_AUTO_DISTANCE_KM) {
-      setCity(nearest.city);
-      setMessage('A mostrar hotéis em ' + nearest.city + ', o destino mais perto de si.');
-    } else {
-      setMessage('Não há hotéis a menos de ' + MAX_AUTO_DISTANCE_KM + ' km. A mostrar todos os destinos.');
-    }
-  }, [userPos, views, data]);
 
   const visible = useMemo(() => {
     // Com datas seleccionadas, preço e filtro usam os mesmos quartos que a consulta confirmou livres.
@@ -179,9 +205,27 @@ function Home() {
   ].filter(Boolean).join(' · ');
   const filtersActive = activeCount > 0 || !!city || !!search.maxPrice;
 
+  function chooseProvince(value: string) {
+    manualProvinceRef.current = true;
+    const next = value === 'Todo o país' ? '' : value;
+    setFilters((current) => ({ ...current, province: next }));
+    setProvinceNotice('');
+    try { window.localStorage.setItem('luvconect:province-selection', JSON.stringify({ province: value, source: 'manual' })); } catch { /* armazenamento opcional */ }
+  }
+
+  function changeFilters(next: Filters) {
+    if (next.province !== filters.province) {
+      manualProvinceRef.current = true;
+      const value = next.province || 'Todo o país';
+      setProvinceNotice('');
+      try { window.localStorage.setItem('luvconect:province-selection', JSON.stringify({ province: value, source: 'manual' })); } catch { /* armazenamento opcional */ }
+    }
+    setFilters(next);
+  }
+
   function resetAll() {
-    cityTouched.current = true;
     setCity(undefined);
+    chooseProvince('Todo o país');
     setFilters(DEFAULT_FILTERS);
     setSort('relevance');
     setMessage('A mostrar todos os hotéis.');
@@ -189,7 +233,6 @@ function Home() {
   }
 
   function pickCity(name: string) {
-    cityTouched.current = true;
     setCity((current) => (current && normalizeText(current) === normalizeText(name) ? undefined : name));
     setTimeout(() => document.getElementById('hoteis')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
@@ -224,7 +267,20 @@ function Home() {
 
   return (
     <main className='pb-28 md:pb-12'>
-      <LocationWelcome loaded={loaded} hasCity={search.city !== undefined} onUseLocation={() => void toggleNearby()} />
+      <section className='mx-auto w-full max-w-[1440px] px-4 pt-5 md:px-8' aria-label='Escolha da província'>
+        <div className='flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between'>
+          <div className='min-w-0'>
+            <label htmlFor='province-select' className='block text-sm font-extrabold'>Explore hotéis por província</label>
+            <p className='mt-0.5 text-xs text-muted-foreground' aria-live='polite'>
+              {provinceNotice.startsWith('Mostrando hotéis em ') ? <>{provinceNotice.replace('. Alterar', '. ')}<button type='button' className='font-bold text-primary underline underline-offset-2' onClick={() => document.getElementById('province-select')?.focus()}>Alterar</button></> : provinceNotice || 'Escolha uma província ou explore todo o país.'}
+            </p>
+          </div>
+          <select id='province-select' value={filters.province || 'Todo o país'} onChange={(event) => chooseProvince(event.target.value)} className='h-12 w-full rounded-xl border bg-background px-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 sm:max-w-xs'>
+            <option value='Todo o país'>Todo o país</option>
+            {MOZAMBIQUE_PROVINCES.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+        </div>
+      </section>
       {/* Topo: título à esquerda, colagem de fotos reais à direita. A pesquisa "flutua" por baixo. */}
       <section className='relative isolate overflow-hidden bg-hero px-4 pb-20 pt-8 md:px-6 md:pb-24 md:pt-12'>
         <div aria-hidden='true' className='pointer-events-none absolute -right-24 top-0 size-80 rounded-full bg-primary/10 blur-3xl' />
@@ -385,7 +441,7 @@ function Home() {
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
         filters={filters}
-        onChange={setFilters}
+        onChange={changeFilters}
         provinces={provinces}
         hasPosition={!!userPos}
         resultCount={visible.length}
