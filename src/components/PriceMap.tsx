@@ -76,10 +76,12 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       const remaining = hotels.filter(validHotel).map((hotel) => ({ hotel, point: map.project([hotel.latitude, hotel.longitude], map.getZoom()) }));
       const groups: Array<typeof remaining> = [];
       while (remaining.length) {
-        const first = remaining.shift()!;
+        const first = remaining.shift();
+        if (!first) continue;
         const group = [first];
         for (let i = remaining.length - 1; i >= 0; i--) {
-          if (first.point.distanceTo(remaining[i].point) < 58) group.push(...remaining.splice(i, 1));
+          const candidate = remaining[i];
+          if (candidate && first.point.distanceTo(candidate.point) < 58) group.push(...remaining.splice(i, 1));
         }
         groups.push(group);
       }

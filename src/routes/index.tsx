@@ -250,7 +250,6 @@ function Home() {
         toast.warning('A precisão indicada é de ±' + Math.round(current.accuracy) + ' m. Active o GPS para melhorar a leitura.');
       }
       setCity(undefined);
-      cityTouched.current = true;
       patch({ nearby: true });
       setSort('near');
     } catch (e) {
