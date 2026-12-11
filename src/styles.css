@@ -273,3 +273,19 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Clusters de hotéis no mapa: compactos, legíveis e coerentes com as etiquetas de preço. */
+.hotel-cluster-wrapper { background: transparent; border: 0; }
+.hotel-cluster {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  background: #3158d8;
+  color: #fff;
+  box-shadow: 0 3px 12px rgb(15 23 42 / 24%);
+  font: 800 13px/1 Manrope, Arial, sans-serif;
+}

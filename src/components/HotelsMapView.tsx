@@ -29,6 +29,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
   const [mode, setMode] = useState<Mode>('car');
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [focusUser, setFocusUser] = useState(false);
 
   useEffect(() => { if (focusId) setSelectedId(focusId); }, [focusId]);
   useEffect(() => {
@@ -63,6 +64,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
       const current = await getCurrentLocation();
       setMe(current.position);
       setAccuracy(current.accuracy);
+      setFocusUser(true);
       setRoute(null);
       if (!current.accuracy) {
         toast.warning('Localização encontrada, mas o dispositivo não indicou a margem de precisão.');
@@ -132,6 +134,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
         onSelect={setSelectedId}
         userLocation={me}
         userAccuracy={accuracy}
+        focusUser={focusUser}
         route={route?.points ?? null}
       />
 
@@ -144,7 +147,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
         className='absolute right-3 top-3 z-[1000] h-11 rounded-full border bg-card/95 px-4 font-bold shadow-soft backdrop-blur hover:bg-card'
       >
         {locating ? <Loader2 className='size-4 animate-spin' /> : <LocateFixed className='size-4' />}
-        <span>{locating ? 'A localizar…' : 'A minha localização'}</span>
+        <span>{locating ? 'A localizar…' : 'Perto de mim'}</span>
       </Button>
 
       {me && (
@@ -175,7 +178,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
                 {selected.city}{formatKm(route ? route.distanceKm : straightKm) ? ' · ' + formatKm(route ? route.distanceKm : straightKm) + ' de si' : ''}
               </p>
               <p className='text-sm'>
-                Nota {formatRating(selected.rating)}{selected.minPrice != null ? ' · ' + formatMZN(selected.minPrice) : ''}
+                Nota {formatRating(selected.rating)}{selected.minPrice != null ? ' · Desde ' + formatMZN(selected.minPrice) + '/noite' : ' · Preço indisponível'}
               </p>
               {addressLine && <p className='truncate text-xs text-muted-foreground'>{addressLine}</p>}
             </div>
