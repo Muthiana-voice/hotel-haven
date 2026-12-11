@@ -74,7 +74,7 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
     const renderMarkers = () => {
       layer.clearLayers();
       const remaining = hotels.filter(validHotel).map((hotel) => ({ hotel, point: map.project([hotel.latitude, hotel.longitude], map.getZoom()) }));
-      const groups: typeof remaining[] = [];
+      const groups: Array<typeof remaining> = [];
       while (remaining.length) {
         const first = remaining.shift()!;
         const group = [first];
@@ -85,6 +85,8 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       }
 
       groups.forEach((group) => {
+        const firstItem = group[0];
+        if (!firstItem) return;
         if (group.length > 1) {
           const lat = group.reduce((sum, item) => sum + item.hotel.latitude, 0) / group.length;
           const lng = group.reduce((sum, item) => sum + item.hotel.longitude, 0) / group.length;
@@ -104,7 +106,7 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
           return;
         }
 
-        const hotel = group[0].hotel;
+        const hotel = firstItem.hotel;
         const selected = hotel.id === selectedId;
         const icon = L.divIcon({
           className: 'price-pin-wrapper',
@@ -121,7 +123,7 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
     renderMarkers();
     map.on('zoomend moveend', renderMarkers);
     const key = hotels.filter(validHotel).map((hotel) => hotel.id + ':' + hotel.latitude + ':' + hotel.longitude).join(',');
-    if (key && fittedRef.current !== key) {
+    if (fittedRef.current !== key) {
       fittedRef.current = key;
       const points = hotels.filter(validHotel).map((hotel) => [hotel.latitude, hotel.longitude] as [number, number]);
       if (points.length === 1) map.setView(points[0], 13);

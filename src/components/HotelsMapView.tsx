@@ -37,7 +37,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
     setMe(userPos);
     setAccuracy(userAccuracy);
   }, [userPos, userAccuracy]);
-  useEffect(() => { setRoute(null); setMode('car'); }, [selectedId]);
+  useEffect(() => { setRoute(null); setMode('car'); setFocusUser(false); }, [selectedId]);
 
   const selected = useMemo(() => hotels.find((h) => h.id === selectedId) ?? null, [hotels, selectedId]);
   const mappable = useMemo(() => hotels.filter((h) =>
