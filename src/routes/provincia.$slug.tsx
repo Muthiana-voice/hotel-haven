@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, createFileRoute, notFound, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, ChevronLeft, Compass, Info, MapPin, Scale } from 'lucide-react';
+import { Building2, ChevronLeft, Compass, Info, List, Map as MapIcon, MapPin, Scale } from 'lucide-react';
 import { z } from 'zod';
 import { zodValidator } from '@tanstack/zod-adapter';
 import { toast } from 'sonner';
 import { HotelCard } from '@/components/HotelCard';
+import { HotelsMapView } from '@/components/HotelsMapView';
 import { RouteError, friendlyErrorMessage } from '@/components/RouteError';
 import { hotelsQuery } from '@/lib/hotels';
 import { formatMZN } from '@/lib/format';
@@ -94,6 +95,8 @@ function ProvincePage() {
   const [minText, setMinText] = useState('');
   const [maxText, setMaxText] = useState('');
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [view, setView] = useState<'list' | 'map'>('list');
+  const [mapFocus, setMapFocus] = useState<string | null>(null);
 
   // Quem escolhe uma província fica com essa escolha guardada, para a página inicial a respeitar.
   useEffect(() => {
@@ -110,6 +113,8 @@ function ProvincePage() {
     setCompareIds([]);
     setMinText('');
     setMaxText('');
+    setMapFocus(null);
+    setView('list');
   }, [province]);
 
   const minPrice = parsePriceInput(minText);
@@ -146,7 +151,7 @@ function ProvincePage() {
     void navigate({ to: '/provincia/$slug', params: { slug: provinceSlug(value) } });
   }
 
-  async function useMyLocation() {
+  async function locateMe() {
     setLocating(true);
     try {
       const current = await getCurrentLocation();
@@ -158,8 +163,10 @@ function ProvincePage() {
     }
   }
 
+  // O mapa fica dentro da província: só mostra os hotéis desta página, nunca os do resto do país.
   function showOnMap(id: string) {
-    void navigate({ to: '/mapa', search: { hotel: id } });
+    setMapFocus(id);
+    setView('map');
   }
 
   function toggleCompare(id: string) {
@@ -216,7 +223,7 @@ function ProvincePage() {
           <p className='text-sm text-[var(--luv-muted)]'>
             {userPos ? 'Hotéis desta província ordenados do mais perto para o mais longe.' : 'Active a localização para ver a distância até cada hotel desta província.'}
           </p>
-          <button type='button' onClick={() => void useMyLocation()} disabled={locating} className='luv-button-secondary w-full sm:w-auto'>
+          <button type='button' onClick={() => void locateMe()} disabled={locating} className='luv-button-secondary w-full sm:w-auto'>
             <Compass className='luv-icon' /> {locating ? 'A localizar…' : userPos ? 'Atualizar localização' : 'Usar a minha localização'}
           </button>
         </section>
@@ -282,10 +289,24 @@ function ProvincePage() {
             </div>
           ) : (
             <>
-              <p className='text-sm font-semibold' aria-live='polite'>{visible.length} resultado(s)</p>
-              <div className='grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4'>
-                {visible.map((hotel) => <HotelCard key={hotel.id} hotel={hotel} search={{}} onShowMap={showOnMap} />)}
+              <div className='flex items-center justify-between gap-3'>
+                <p className='text-sm font-semibold' aria-live='polite'>{visible.length} resultado(s)</p>
+                <div role='group' aria-label='Modo de visualização' className='flex shrink-0 gap-1 rounded-full border bg-card p-1 shadow-soft'>
+                  <button type='button' aria-pressed={view === 'list'} onClick={() => setView('list')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'list' ? 'bg-[var(--luv-ocean)] text-white' : 'text-muted-foreground hover:text-foreground')}>
+                    <List className='luv-icon' />Lista
+                  </button>
+                  <button type='button' aria-pressed={view === 'map'} onClick={() => setView('map')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'map' ? 'bg-[var(--luv-ocean)] text-white' : 'text-muted-foreground hover:text-foreground')}>
+                    <MapIcon className='luv-icon' />Mapa
+                  </button>
+                </div>
               </div>
+              {view === 'map' ? (
+                <HotelsMapView hotels={visible} focusId={mapFocus} userPos={userPos} className='h-[calc(100dvh-14rem)] min-h-[420px]' />
+              ) : (
+                <div className='grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4'>
+                  {visible.map((hotel) => <HotelCard key={hotel.id} hotel={hotel} search={{}} onShowMap={showOnMap} />)}
+                </div>
+              )}
             </>
           )}
         </section>
