@@ -82,6 +82,16 @@
 
 :root {
   --radius: 1rem;
+
+  /* Paleta LUV CONECT — regra 60/30/10: areia, oceano e coral. */
+  --luv-sand: #F5F2E9;
+  --luv-ocean: #0B6570;
+  --luv-ocean-deep: #084B54;
+  --luv-coral: #E77D62;
+  --luv-ink: #193C40;
+  --luv-muted: #6D7C78;
+  --luv-line: #E4E7DE;
+  --luv-white: #FFFFFF;
   --background: oklch(0.99 0.004 265);
   --foreground: oklch(0.21 0.03 265);
   --card: oklch(1 0 0);
@@ -288,4 +298,110 @@
   color: #fff;
   box-shadow: 0 3px 12px rgb(15 23 42 / 24%);
   font: 800 13px/1 Manrope, Arial, sans-serif;
+}
+
+
+/* Componentes visuais reutilizáveis da identidade LUV CONECT. */
+@layer components {
+  .luv-home {
+    background: var(--luv-sand);
+    color: var(--luv-ink);
+  }
+
+  .luv-card {
+    border: 1px solid var(--luv-line);
+    border-radius: 1.5rem;
+    background: var(--luv-white);
+    box-shadow: 0 8px 26px rgb(25 60 64 / 6%);
+  }
+
+  .luv-button-primary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--luv-ocean);
+    border-radius: 999px;
+    background: var(--luv-ocean);
+    padding: 0.7rem 1.25rem;
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 800;
+    transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  }
+
+  .luv-button-primary:hover {
+    background: var(--luv-ocean-deep);
+    box-shadow: 0 8px 20px rgb(11 101 112 / 20%);
+    transform: translateY(-1px);
+  }
+
+  .luv-button-secondary {
+    display: inline-flex;
+    min-height: 2.65rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--luv-line);
+    border-radius: 999px;
+    background: white;
+    padding: 0.65rem 1.1rem;
+    color: var(--luv-ink);
+    font-size: 0.875rem;
+    font-weight: 750;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .luv-button-secondary:hover {
+    border-color: var(--luv-ocean);
+    background: #F0F7F5;
+  }
+
+  .luv-badge {
+    display: inline-flex;
+    min-height: 1.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid rgb(11 101 112 / 12%);
+    border-radius: 999px;
+    background: #EAF3F1;
+    padding: 0.25rem 0.7rem;
+    color: var(--luv-ocean-deep);
+    font-size: 0.72rem;
+    font-weight: 750;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .luv-badge-accent {
+    border-color: rgb(231 125 98 / 22%);
+    background: #FFF0EA;
+    color: #9B4D39;
+  }
+
+  .luv-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    stroke-width: 1.8;
+  }
+
+  .luv-field {
+    min-width: 0;
+    height: 2.75rem;
+    border: 1px solid var(--luv-line);
+    border-radius: 0.85rem;
+    background: white;
+    padding: 0 0.75rem;
+    color: var(--luv-ink);
+    font-size: 0.875rem;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .luv-field:focus-visible {
+    border-color: var(--luv-ocean);
+    box-shadow: 0 0 0 3px rgb(11 101 112 / 12%);
+  }
 }
