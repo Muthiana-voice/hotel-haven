@@ -23,12 +23,12 @@ import {
   type ProvinceTab,
 } from '@/lib/province-page';
 import { getCurrentLocation } from '@/lib/route';
+import { readProvinceSelection, saveProvinceSelection } from '@/lib/province-preference';
 import { cn } from '@/lib/utils';
 
 const searchSchema = z.object({ tab: z.enum(PROVINCE_TAB_IDS).optional() });
 
 const MAX_COMPARE_HOTELS = 3;
-const SELECTION_KEY = 'luvconect:province-selection';
 
 export const Route = createFileRoute('/provincia/$slug')({
   validateSearch: zodValidator(searchSchema),
@@ -98,14 +98,13 @@ function ProvincePage() {
   const [view, setView] = useState<'list' | 'map'>('list');
   const [mapFocus, setMapFocus] = useState<string | null>(null);
 
-  // Quem escolhe uma província fica com essa escolha guardada, para a página inicial a respeitar.
+  // Abrir a página de uma província guarda essa escolha, a não ser que seja a que a localização
+  // já detectou (assim a detecção automática continua a funcionar nas visitas seguintes).
   useEffect(() => {
     if (!province) return;
-    try {
-      window.localStorage.setItem(SELECTION_KEY, JSON.stringify({ province, source: 'manual' }));
-    } catch {
-      /* armazenamento opcional */
-    }
+    const saved = readProvinceSelection();
+    if (saved?.source === 'auto' && saved.province === province) return;
+    saveProvinceSelection({ province, source: 'manual' });
   }, [province]);
 
   // Trocar de província limpa o que era específico da anterior.
@@ -140,11 +139,7 @@ function ProvincePage() {
 
   function changeProvince(value: string) {
     if (value === 'Todo o país') {
-      try {
-        window.localStorage.setItem(SELECTION_KEY, JSON.stringify({ province: 'Todo o país', source: 'manual' }));
-      } catch {
-        /* armazenamento opcional */
-      }
+      saveProvinceSelection({ province: '', source: 'manual' });
       void navigate({ to: '/', search: {} });
       return;
     }
