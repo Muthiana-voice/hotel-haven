@@ -20,6 +20,7 @@ import { useFavorites } from '@/lib/favorites';
 import { getCurrentLocation } from '@/lib/route';
 import { cn } from '@/lib/utils';
 import { MOZAMBIQUE_PROVINCES, nearestProvince } from '@/lib/provinces';
+import { provinceSlug } from '@/lib/province-page';
 
 const searchSchema = z.object({
   city: z.string().optional(),
@@ -219,6 +220,8 @@ function Home() {
     setFilters((current) => ({ ...current, province: next }));
     setProvinceNotice('');
     try { window.localStorage.setItem('luvconect:province-selection', JSON.stringify({ province: value, source: 'manual' })); } catch { /* armazenamento opcional */ }
+    // Escolher uma província leva à página própria dessa província. "Todo o país" fica aqui.
+    if (next) void navigate({ to: '/provincia/$slug', params: { slug: provinceSlug(next) } });
   }
 
   function changeFilters(next: Filters) {
@@ -227,6 +230,7 @@ function Home() {
       const value = next.province || 'Todo o país';
       setProvinceNotice('');
       try { window.localStorage.setItem('luvconect:province-selection', JSON.stringify({ province: value, source: 'manual' })); } catch { /* armazenamento opcional */ }
+      if (next.province) { void navigate({ to: '/provincia/$slug', params: { slug: provinceSlug(next.province) } }); return; }
     }
     setFilters(next);
   }
