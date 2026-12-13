@@ -10,18 +10,29 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as HotelIdRouteImport } from './routes/hotel.$id'
+import { Route as AjudaRouteImport } from './routes/ajuda'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as CompletarPerfilRouteImport } from './routes/completar-perfil'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as MapaRouteImport } from './routes/mapa'
+import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as ReservasRouteImport } from './routes/reservas'
+import { Route as TermosRouteImport } from './routes/termos'
+import { Route as AdminGeralRouteImport } from './routes/admin.geral'
+import { Route as AdminHotelRouteImport } from './routes/admin.hotel'
+import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
+import { Route as HotelIdRouteImport } from './routes/hotel.$id'
+import { Route as ProvinciaSlugRouteImport } from './routes/provincia.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HotelIdRoute = HotelIdRouteImport.update({
-  id: '/hotel/$id',
-  path: '/hotel/$id',
+const AjudaRoute = AjudaRouteImport.update({
+  id: '/ajuda',
+  path: '/ajuda',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -29,44 +40,189 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompletarPerfilRoute = CompletarPerfilRouteImport.update({
+  id: '/completar-perfil',
+  path: '/completar-perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapaRoute = MapaRouteImport.update({
+  id: '/mapa',
+  path: '/mapa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReservasRoute = ReservasRouteImport.update({
+  id: '/reservas',
+  path: '/reservas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminGeralRoute = AdminGeralRouteImport.update({
+  id: '/admin/geral',
+  path: '/admin/geral',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminHotelRoute = AdminHotelRouteImport.update({
+  id: '/admin/hotel',
+  path: '/admin/hotel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: '/auth/callback',
+  id: '/auth_/callback',
   path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HotelIdRoute = HotelIdRouteImport.update({
+  id: '/hotel/$id',
+  path: '/hotel/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProvinciaSlugRoute = ProvinciaSlugRouteImport.update({
+  id: '/provincia/$slug',
+  path: '/provincia/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/hotel/$id': typeof HotelIdRoute
+  '/ajuda': typeof AjudaRoute
   '/auth': typeof AuthRoute
+  '/completar-perfil': typeof CompletarPerfilRoute
+  '/cookies': typeof CookiesRoute
+  '/mapa': typeof MapaRoute
+  '/perfil': typeof PerfilRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/reservas': typeof ReservasRoute
+  '/termos': typeof TermosRoute
+  '/admin/geral': typeof AdminGeralRoute
+  '/admin/hotel': typeof AdminHotelRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/hotel/$id': typeof HotelIdRoute
+  '/provincia/$slug': typeof ProvinciaSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/hotel/$id': typeof HotelIdRoute
+  '/ajuda': typeof AjudaRoute
   '/auth': typeof AuthRoute
+  '/completar-perfil': typeof CompletarPerfilRoute
+  '/cookies': typeof CookiesRoute
+  '/mapa': typeof MapaRoute
+  '/perfil': typeof PerfilRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/reservas': typeof ReservasRoute
+  '/termos': typeof TermosRoute
+  '/admin/geral': typeof AdminGeralRoute
+  '/admin/hotel': typeof AdminHotelRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/hotel/$id': typeof HotelIdRoute
+  '/provincia/$slug': typeof ProvinciaSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/hotel/$id': typeof HotelIdRoute
+  '/ajuda': typeof AjudaRoute
   '/auth': typeof AuthRoute
-  '/auth/callback': typeof AuthCallbackRoute
+  '/completar-perfil': typeof CompletarPerfilRoute
+  '/cookies': typeof CookiesRoute
+  '/mapa': typeof MapaRoute
+  '/perfil': typeof PerfilRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/reservas': typeof ReservasRoute
+  '/termos': typeof TermosRoute
+  '/admin/geral': typeof AdminGeralRoute
+  '/admin/hotel': typeof AdminHotelRoute
+  '/auth_/callback': typeof AuthCallbackRoute
+  '/hotel/$id': typeof HotelIdRoute
+  '/provincia/$slug': typeof ProvinciaSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/hotel/$id' | '/auth' | '/auth/callback'
+  fullPaths:
+    | '/'
+    | '/ajuda'
+    | '/auth'
+    | '/completar-perfil'
+    | '/cookies'
+    | '/mapa'
+    | '/perfil'
+    | '/privacidade'
+    | '/reservas'
+    | '/termos'
+    | '/admin/geral'
+    | '/admin/hotel'
+    | '/auth/callback'
+    | '/hotel/$id'
+    | '/provincia/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/hotel/$id' | '/auth' | '/auth/callback'
-  id: '__root__' | '/' | '/hotel/$id' | '/auth' | '/auth/callback'
+  to:
+    | '/'
+    | '/ajuda'
+    | '/auth'
+    | '/completar-perfil'
+    | '/cookies'
+    | '/mapa'
+    | '/perfil'
+    | '/privacidade'
+    | '/reservas'
+    | '/termos'
+    | '/admin/geral'
+    | '/admin/hotel'
+    | '/auth/callback'
+    | '/hotel/$id'
+    | '/provincia/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/ajuda'
+    | '/auth'
+    | '/completar-perfil'
+    | '/cookies'
+    | '/mapa'
+    | '/perfil'
+    | '/privacidade'
+    | '/reservas'
+    | '/termos'
+    | '/admin/geral'
+    | '/admin/hotel'
+    | '/auth_/callback'
+    | '/hotel/$id'
+    | '/provincia/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  HotelIdRoute: typeof HotelIdRoute
+  AjudaRoute: typeof AjudaRoute
   AuthRoute: typeof AuthRoute
+  CompletarPerfilRoute: typeof CompletarPerfilRoute
+  CookiesRoute: typeof CookiesRoute
+  MapaRoute: typeof MapaRoute
+  PerfilRoute: typeof PerfilRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
+  ReservasRoute: typeof ReservasRoute
+  TermosRoute: typeof TermosRoute
+  AdminGeralRoute: typeof AdminGeralRoute
+  AdminHotelRoute: typeof AdminHotelRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  HotelIdRoute: typeof HotelIdRoute
+  ProvinciaSlugRoute: typeof ProvinciaSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,11 +234,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/hotel/$id': {
-      id: '/hotel/$id'
-      path: '/hotel/$id'
-      fullPath: '/hotel/$id'
-      preLoaderRoute: typeof HotelIdRouteImport
+    '/ajuda': {
+      id: '/ajuda'
+      path: '/ajuda'
+      fullPath: '/ajuda'
+      preLoaderRoute: typeof AjudaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -92,11 +248,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/callback': {
-      id: '/auth/callback'
+    '/completar-perfil': {
+      id: '/completar-perfil'
+      path: '/completar-perfil'
+      fullPath: '/completar-perfil'
+      preLoaderRoute: typeof CompletarPerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mapa': {
+      id: '/mapa'
+      path: '/mapa'
+      fullPath: '/mapa'
+      preLoaderRoute: typeof MapaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reservas': {
+      id: '/reservas'
+      path: '/reservas'
+      fullPath: '/reservas'
+      preLoaderRoute: typeof ReservasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/geral': {
+      id: '/admin/geral'
+      path: '/admin/geral'
+      fullPath: '/admin/geral'
+      preLoaderRoute: typeof AdminGeralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/hotel': {
+      id: '/admin/hotel'
+      path: '/admin/hotel'
+      fullPath: '/admin/hotel'
+      preLoaderRoute: typeof AdminHotelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth_/callback': {
+      id: '/auth_/callback'
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hotel/$id': {
+      id: '/hotel/$id'
+      path: '/hotel/$id'
+      fullPath: '/hotel/$id'
+      preLoaderRoute: typeof HotelIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/provincia/$slug': {
+      id: '/provincia/$slug'
+      path: '/provincia/$slug'
+      fullPath: '/provincia/$slug'
+      preLoaderRoute: typeof ProvinciaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -104,9 +337,20 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  HotelIdRoute: HotelIdRoute,
+  AjudaRoute: AjudaRoute,
   AuthRoute: AuthRoute,
+  CompletarPerfilRoute: CompletarPerfilRoute,
+  CookiesRoute: CookiesRoute,
+  MapaRoute: MapaRoute,
+  PerfilRoute: PerfilRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
+  ReservasRoute: ReservasRoute,
+  TermosRoute: TermosRoute,
+  AdminGeralRoute: AdminGeralRoute,
+  AdminHotelRoute: AdminHotelRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  HotelIdRoute: HotelIdRoute,
+  ProvinciaSlugRoute: ProvinciaSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
