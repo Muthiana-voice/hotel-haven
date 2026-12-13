@@ -58,7 +58,7 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
 
         <span className='absolute left-3 top-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-white/95 px-3 text-xs font-extrabold text-[var(--luv-ink)] shadow-soft'>
           {hotel.rating > 0 ? (
-            <><Star className='size-3.5 fill-amber-400 text-amber-400' />{formatRating(hotel.rating)}</>
+            <><Star className='luv-icon fill-amber-400 text-amber-400' />{formatRating(hotel.rating)}</>
           ) : (
             'Sem avaliações'
           )}
@@ -72,7 +72,7 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
           title={isFavorite ? 'Remover dos favoritos' : 'Guardar nos favoritos'}
           className='absolute right-3 top-3 grid size-10 place-items-center rounded-full border border-white/30 bg-black/35 text-white shadow-soft backdrop-blur-sm transition hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
         >
-          <Heart className={cn('size-5', isFavorite && 'fill-rose-400 text-rose-400')} />
+          <Heart className={cn('luv-icon', isFavorite && 'fill-rose-400 text-rose-400')} />
         </button>
 
         <div className='pointer-events-none absolute inset-x-0 bottom-0 p-3.5'>
@@ -89,7 +89,7 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
           </Link>
           <div className='mt-1 flex min-w-0 flex-wrap items-center gap-2'>
             <p className='flex min-w-0 items-center gap-1.5 text-sm text-[var(--luv-muted)]'>
-              <MapPin className='size-4 shrink-0' />
+              <MapPin className='luv-icon shrink-0' />
               <span className='truncate'>{[hotel.city, hotel.province && hotel.province !== hotel.city ? hotel.province : null].filter(Boolean).join(', ') || 'Moçambique'}</span>
             </p>
             {distance && <span className='luv-badge'>{distance}</span>}
@@ -116,7 +116,7 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
               selected ? 'border-violet bg-violet text-violet-foreground' : 'bg-card text-foreground hover:bg-muted',
             )}
           >
-            {selected ? <Check className='size-4 shrink-0' /> : <Plus className='size-4 shrink-0' />}
+            {selected ? <Check className='luv-icon shrink-0' /> : <Plus className='luv-icon shrink-0' />}
             <span className='hidden sm:inline'>{selected ? 'Na comparação' : 'Comparar'}</span>
           </button>
           <button
@@ -126,7 +126,7 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
             title='Ver no mapa'
             className='inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border bg-card px-2 text-xs font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-11 sm:gap-1.5 sm:rounded-full sm:px-3 sm:text-sm'
           >
-            <MapPin className='size-4 shrink-0' />
+            <MapPin className='luv-icon shrink-0' />
             <span className='hidden min-[380px]:inline'>Mapa</span>
           </button>
           <Button asChild className='col-span-2 h-10 min-w-0 rounded-xl px-3 text-sm font-bold shadow-soft sm:h-11 sm:rounded-full'>
