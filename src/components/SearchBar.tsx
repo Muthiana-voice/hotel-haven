@@ -186,7 +186,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
           </div>
         </div>
 
-        <Button type='submit' size='lg' className='col-span-2 h-12 rounded-2xl text-base font-extrabold shadow-lift md:col-span-1 md:rounded-full md:px-7'>
+        <Button type='submit' size='lg' className='col-span-2 h-12 rounded-full bg-[var(--luv-ocean)] text-base font-extrabold text-white shadow-lift hover:bg-[var(--luv-ocean-deep)] md:col-span-1 md:px-7'>
           <Search />Buscar
         </Button>
       </form>
