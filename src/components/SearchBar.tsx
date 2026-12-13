@@ -121,17 +121,17 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
         className='luv-card grid grid-cols-2 gap-2.5 border-0 p-3 shadow-lift md:grid-cols-[1.2fr_1.35fr_0.62fr_1.35fr_auto] md:items-center md:gap-3 md:p-4'
       >
         <label className='col-span-2 flex flex-col gap-1 rounded-xl bg-[#F7F8F4] px-3.5 py-2.5 md:col-span-1 md:bg-transparent md:p-0'>
-          <span className={label}><MapPin className='size-3.5' />Destino</span>
+          <span className={label}><MapPin className='luv-icon' />Destino</span>
           <input className={input} placeholder='Cidade ou província' value={v.city ?? ''} onChange={(e) => setV({ ...v, city: e.target.value })} />
         </label>
 
         <div className='col-span-2 flex flex-col gap-1 rounded-xl bg-[#F7F8F4] px-3.5 py-2.5 md:col-span-1 md:border-l md:bg-transparent md:py-0 md:pl-4'>
-          <span className={label}><CalendarDays className='size-3.5' />Datas</span>
+          <span className={label}><CalendarDays className='luv-icon' />Datas</span>
           <div className='flex items-center gap-1.5'>
             <Popover open={checkinOpen} onOpenChange={setCheckinOpen}>
               <PopoverTrigger asChild>
                 <button type='button' aria-label={'Entrada: ' + displayDate(v.checkin)} className='inline-flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-transparent px-2 py-2 text-left transition hover:border-border hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
-                  <CalendarDays className='size-4 shrink-0 text-muted-foreground' />
+                  <CalendarDays className='luv-icon shrink-0 text-muted-foreground' />
                   <span className='min-w-0'><span className='block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'>Entrada</span><span className='block truncate text-xs font-bold sm:text-sm'>{displayDate(v.checkin)}</span></span>
                 </button>
               </PopoverTrigger>
@@ -148,7 +148,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
             <Popover open={checkoutOpen} onOpenChange={setCheckoutOpen}>
               <PopoverTrigger asChild>
                 <button type='button' aria-label={'Saída: ' + displayDate(v.checkout)} className='inline-flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-transparent px-2 py-2 text-left transition hover:border-border hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
-                  <CalendarDays className='size-4 shrink-0 text-muted-foreground' />
+                  <CalendarDays className='luv-icon shrink-0 text-muted-foreground' />
                   <span className='min-w-0'><span className='block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'>Saída</span><span className='block truncate text-xs font-bold sm:text-sm'>{displayDate(v.checkout)}</span></span>
                 </button>
               </PopoverTrigger>
@@ -164,7 +164,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
         </div>
 
         <label className='flex flex-col gap-1 rounded-xl bg-[#F7F8F4] px-3.5 py-2.5 md:border-l md:bg-transparent md:py-0 md:pl-4'>
-          <span className={label}><Users className='size-3.5' />Hóspedes</span>
+          <span className={label}><Users className='luv-icon' />Hóspedes</span>
           <input type='number' min={1} max={20} className={input} value={v.guests} onChange={(e) => setV({ ...v, guests: Math.max(1, Math.min(20, Number(e.target.value) || 1)) })} />
         </label>
 
@@ -178,22 +178,22 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
             <div className='min-w-0'>
               <span className='mb-1 block text-[10px] font-semibold text-[var(--luv-muted)]'>Máximo</span>
               <div className='flex h-11 min-w-0 items-center justify-between gap-1 rounded-[0.85rem] border border-[var(--luv-line)] bg-white px-1.5'>
-                <button type='button' aria-label='Diminuir preço máximo' disabled={!v.maxPrice} onClick={() => changePrice(-1)} className='grid size-8 shrink-0 place-items-center rounded-full text-[var(--luv-ocean)] transition hover:bg-[#EAF3F1] disabled:cursor-not-allowed disabled:opacity-35'><Minus className='size-4' /></button>
+                <button type='button' aria-label='Diminuir preço máximo' disabled={!v.maxPrice} onClick={() => changePrice(-1)} className='grid size-8 shrink-0 place-items-center rounded-full text-[var(--luv-ocean)] transition hover:bg-[#EAF3F1] disabled:cursor-not-allowed disabled:opacity-35'><Minus className='luv-icon' /></button>
                 <span className='min-w-0 flex-1 truncate text-center text-[11px] font-extrabold text-[var(--luv-ink)]'>{v.maxPrice ? formatMZN(v.maxPrice) : 'Sem limite'}</span>
-                <button type='button' aria-label='Aumentar preço máximo' disabled={(v.maxPrice ?? 0) >= MAX_NIGHTLY_PRICE} onClick={() => changePrice(1)} className='grid size-8 shrink-0 place-items-center rounded-full text-[var(--luv-ocean)] transition hover:bg-[#EAF3F1] disabled:cursor-not-allowed disabled:opacity-35'><Plus className='size-4' /></button>
+                <button type='button' aria-label='Aumentar preço máximo' disabled={(v.maxPrice ?? 0) >= MAX_NIGHTLY_PRICE} onClick={() => changePrice(1)} className='grid size-8 shrink-0 place-items-center rounded-full text-[var(--luv-ocean)] transition hover:bg-[#EAF3F1] disabled:cursor-not-allowed disabled:opacity-35'><Plus className='luv-icon' /></button>
               </div>
             </div>
           </div>
         </div>
 
         <Button type='submit' size='lg' className='col-span-2 h-12 rounded-full bg-[var(--luv-ocean)] text-base font-extrabold text-white shadow-lift hover:bg-[var(--luv-ocean-deep)] md:col-span-1 md:px-7'>
-          <Search />Buscar
+          <Search className='luv-icon' />Buscar
         </Button>
       </form>
 
       {recents.length > 0 && (
         <div className='mt-3 flex flex-wrap items-center gap-2 px-1'>
-          <span className='inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground'><History className='size-4' />Recentes</span>
+          <span className='inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground'><History className='luv-icon' />Recentes</span>
           {recents.map((r) => (
             <button key={JSON.stringify(r)} type='button' onClick={() => applyRecent(r)} className='inline-flex h-9 max-w-full items-center rounded-full border bg-card px-3.5 text-sm font-medium shadow-soft transition hover:bg-muted'>
               <span className='truncate'>{describeSearch(r)}</span>
