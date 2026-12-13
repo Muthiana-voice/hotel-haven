@@ -7,6 +7,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useSignOut } from '@/lib/auth';
 import { formatMzPhone, normalizeMzPhone } from '@/lib/phone';
 import { passwordProblem } from '@/lib/password';
+import { MOZAMBIQUE_PROVINCES } from '@/lib/provinces';
+import { ALL_COUNTRY, clearProvinceSelection, readProvinceSelection, saveProvinceSelection } from '@/lib/province-preference';
 import { ROLE_LABEL, useAccount, type Account } from '@/lib/use-account';
 
 export const Route = createFileRoute('/perfil')({
@@ -49,6 +51,7 @@ function ProfilePage() {
             </p>
           )}
           <PersonalDataForm account={account} onSaved={refresh} />
+          <ProvincePreference />
           <PasswordForm account={account} onSaved={refresh} />
           <p className='rounded-2xl border bg-card p-4 text-sm font-semibold text-muted-foreground shadow-sm'>Idioma e moeda: PT · MZN</p>
           <Button type='button' variant='outline' className='h-12 w-full rounded-full' onClick={() => void signOut()}>
@@ -170,5 +173,42 @@ function PasswordForm({ account, onSaved }: { account: Account; onSaved: () => P
         {busy ? <><Loader2 className='animate-spin' />A guardar…</> : title}
       </Button>
     </form>
+  );
+}
+
+const AUTO_PROVINCE = 'auto';
+
+function ProvincePreference() {
+  const [value, setValue] = useState(AUTO_PROVINCE);
+
+  // O valor guardado só existe no navegador, por isso lê-se depois de a página abrir.
+  useEffect(() => {
+    const saved = readProvinceSelection();
+    if (saved?.source === 'manual') setValue(saved.province || ALL_COUNTRY);
+  }, []);
+
+  function change(next: string) {
+    setValue(next);
+    if (next === AUTO_PROVINCE) {
+      clearProvinceSelection();
+      toast.success('A província passa a ser escolhida pela sua localização.');
+      return;
+    }
+    saveProvinceSelection({ province: next === ALL_COUNTRY ? '' : next, source: 'manual' });
+    toast.success('Província guardada: ' + next + '.');
+  }
+
+  return (
+    <section className='space-y-3 rounded-[1.6rem] border bg-card p-5 shadow-soft sm:p-6'>
+      <h2 className='font-display text-lg font-extrabold'>Província</h2>
+      <label className='block text-sm font-medium'>Mostrar hotéis de
+        <select value={value} onChange={(e) => change(e.target.value)} className={input}>
+          <option value={AUTO_PROVINCE}>Automático (pela minha localização)</option>
+          <option value={ALL_COUNTRY}>{ALL_COUNTRY}</option>
+          {MOZAMBIQUE_PROVINCES.map((item) => <option key={item} value={item}>{item}</option>)}
+        </select>
+        <span className='mt-1.5 block text-xs text-muted-foreground'>Por omissão, o LUV CONECT detecta a província onde está. Escolha uma só se quiser ver outra.</span>
+      </label>
+    </section>
   );
 }
