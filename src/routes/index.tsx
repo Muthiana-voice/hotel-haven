@@ -43,11 +43,11 @@ const chip = (active: boolean, tone: 'primary' | 'success' | 'rose' = 'primary')
     'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition',
     active
       ? tone === 'success'
-        ? 'border-success bg-success-soft text-success-ink'
+        ? 'border-[var(--luv-ocean)] bg-[#EAF3F1] text-[var(--luv-ocean-deep)]'
         : tone === 'rose'
-          ? 'border-rose-300 bg-rose-50 text-rose-700'
-          : 'border-primary bg-primary text-primary-foreground shadow-soft'
-      : 'bg-card text-foreground hover:bg-muted',
+          ? 'border-[#F2D2C7] bg-[#FFF0EA] text-[#9B4D39]'
+          : 'border-[var(--luv-ocean)] bg-[var(--luv-ocean)] text-white shadow-soft'
+      : 'border-[var(--luv-line)] bg-white text-[var(--luv-ink)] hover:bg-[#F7F8F4]',
   );
 
 export const Route = createFileRoute('/')({
@@ -402,10 +402,10 @@ function Home() {
               </div>
               <div className='flex max-w-full flex-wrap items-center justify-end gap-2'>
                 <div role='group' aria-label='Modo de visualização' className='flex shrink-0 gap-1 rounded-full border bg-card p-1 shadow-soft'>
-                  <button type='button' aria-pressed={view === 'list'} onClick={() => setView('list')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'list' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+                  <button type='button' aria-pressed={view === 'list'} onClick={() => setView('list')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'list' ? 'bg-[var(--luv-ocean)] text-white' : 'text-muted-foreground hover:text-foreground')}>
                     <List className='size-4' />Lista
                   </button>
-                  <button type='button' aria-pressed={view === 'map'} onClick={() => setView('map')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'map' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+                  <button type='button' aria-pressed={view === 'map'} onClick={() => setView('map')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'map' ? 'bg-[var(--luv-ocean)] text-white' : 'text-muted-foreground hover:text-foreground')}>
                     <MapIcon className='size-4' />Mapa
                   </button>
                 </div>
@@ -420,7 +420,7 @@ function Home() {
                       onClick={() => setSort(s.id)}
                       className={cn(
                         'h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40',
-                        sort === s.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
+                        sort === s.id ? 'bg-[var(--luv-ocean)] text-white' : 'text-muted-foreground hover:text-foreground',
                       )}
                     >
                       {s.label}
