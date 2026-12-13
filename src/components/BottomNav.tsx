@@ -12,7 +12,7 @@ const on = 'border-primary/10 bg-primary/10 font-extrabold text-primary';
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const compare = useCompare();
-  const exploring = pathname === '/' || pathname.startsWith('/hotel');
+  const exploring = pathname === '/' || pathname.startsWith('/hotel') || pathname.startsWith('/provincia');
   const tab = (active: boolean) => cn(base, active ? on : idle);
   const current = (active: boolean) => (active ? 'page' : undefined);
 
