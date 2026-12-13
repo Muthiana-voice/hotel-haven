@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, ChevronLeft, ChevronRight, Compass, Heart, List, Map as MapIcon, MapPin, ShieldCheck, SlidersHorizontal, Wallet, Banknote } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Heart, List, Map as MapIcon, ShieldCheck, SlidersHorizontal, Wallet, Banknote } from 'lucide-react';
 import { z } from 'zod';
 import { zodValidator } from '@tanstack/zod-adapter';
 import { toast } from 'sonner';
@@ -19,8 +19,9 @@ import { formatMZN } from '@/lib/format';
 import { useFavorites } from '@/lib/favorites';
 import { getCurrentLocation } from '@/lib/route';
 import { cn } from '@/lib/utils';
-import { MOZAMBIQUE_PROVINCES, nearestProvince } from '@/lib/provinces';
+import { nearestProvince } from '@/lib/provinces';
 import { provinceSlug } from '@/lib/province-page';
+import { readProvinceSelection, saveProvinceSelection } from '@/lib/province-preference';
 
 const searchSchema = z.object({
   city: z.string().optional(),
@@ -96,51 +97,37 @@ function Home() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [heroSlide, setHeroSlide] = useState(0);
-  const [provinceNotice, setProvinceNotice] = useState('Para mostrar os hotéis perto de si');
   const manualProvinceRef = useRef(false);
 
   const patch = (change: Partial<Filters>) => setFilters((current) => ({ ...current, ...change }));
 
-  // A província fica guardada no browser. Só na primeira visita pedimos localização;
-  // a selecção manual passa sempre a ter prioridade sobre a sugestão automática.
+  // A província vem da localização do dispositivo: ao entrar, o navegador pede autorização
+  // e o site escolhe sozinho a província mais próxima. Só uma escolha manual (feita no perfil)
+  // tem prioridade sobre a localização. Se a pessoa recusar, o site mostra todo o país.
   useEffect(() => {
     let cancelled = false;
-    const storageKey = 'luvconect:province-selection';
-    const save = (province: string, source: 'manual' | 'auto' | 'fallback') => {
-      try { window.localStorage.setItem(storageKey, JSON.stringify({ province, source })); } catch { /* armazenamento opcional */ }
-    };
-    const fallback = () => {
-      if (cancelled || manualProvinceRef.current) return;
-      setFilters((current) => ({ ...current, province: '' }));
-      setProvinceNotice('Localização indisponível. A mostrar Todo o país.');
-      save('Todo o país', 'fallback');
-    };
-
-    try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (raw) {
-        const saved = JSON.parse(raw) as { province?: string; source?: string };
-        const valid = saved.province === 'Todo o país' || MOZAMBIQUE_PROVINCES.includes(saved.province as (typeof MOZAMBIQUE_PROVINCES)[number]);
-        if (valid) {
-          manualProvinceRef.current = saved.source === 'manual';
-          setFilters((current) => ({ ...current, province: saved.province === 'Todo o país' ? '' : saved.province! }));
-          setProvinceNotice(saved.source === 'auto' && saved.province !== 'Todo o país' ? `Mostrando hotéis em ${saved.province}. Alterar` : '');
-          return;
-        }
-      }
-    } catch { /* modo privado ou valor inválido: tentar localização sem bloquear */ }
-
-    if (!navigator.geolocation) { fallback(); return; }
-    navigator.geolocation.getCurrentPosition((position) => {
-      if (cancelled || manualProvinceRef.current) return;
-      const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
-      const nearest = nearestProvince(coords);
-      setUserPos(coords);
-      setUserAccuracy(position.coords.accuracy || null);
-      setFilters((current) => ({ ...current, province: nearest }));
-      setProvinceNotice(`Mostrando hotéis em ${nearest}. Alterar`);
-      save(nearest, 'auto');
-    }, fallback, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+    const saved = readProvinceSelection();
+    if (saved?.source === 'manual') {
+      manualProvinceRef.current = true;
+      setFilters((current) => ({ ...current, province: saved.province }));
+      return;
+    }
+    // Última província detectada: aparece logo, enquanto a posição actual é confirmada.
+    if (saved?.province) setFilters((current) => ({ ...current, province: saved.province }));
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (cancelled || manualProvinceRef.current) return;
+        const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
+        const nearest = nearestProvince(coords);
+        setUserPos(coords);
+        setUserAccuracy(position.coords.accuracy || null);
+        setFilters((current) => ({ ...current, province: nearest }));
+        saveProvinceSelection({ province: nearest, source: 'auto' });
+      },
+      () => { /* sem autorização ou sem sinal: mantém o que já está a mostrar */ },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    );
     return () => { cancelled = true; };
   }, []);
 
@@ -214,30 +201,18 @@ function Home() {
   ].filter(Boolean).join(' · ');
   const filtersActive = activeCount > 0 || !!city || !!search.maxPrice;
 
-  function chooseProvince(value: string) {
-    manualProvinceRef.current = true;
-    const next = value === 'Todo o país' ? '' : value;
-    setFilters((current) => ({ ...current, province: next }));
-    setProvinceNotice('');
-    try { window.localStorage.setItem('luvconect:province-selection', JSON.stringify({ province: value, source: 'manual' })); } catch { /* armazenamento opcional */ }
-    // Escolher uma província leva à página própria dessa província. "Todo o país" fica aqui.
-    if (next) void navigate({ to: '/provincia/$slug', params: { slug: provinceSlug(next) } });
-  }
-
+  // Mudar a província na gaveta de filtros leva à página dessa província.
   function changeFilters(next: Filters) {
-    if (next.province !== filters.province) {
-      manualProvinceRef.current = true;
-      const value = next.province || 'Todo o país';
-      setProvinceNotice('');
-      try { window.localStorage.setItem('luvconect:province-selection', JSON.stringify({ province: value, source: 'manual' })); } catch { /* armazenamento opcional */ }
-      if (next.province) { void navigate({ to: '/provincia/$slug', params: { slug: provinceSlug(next.province) } }); return; }
+    if (next.province !== filters.province && next.province) {
+      saveProvinceSelection({ province: next.province, source: 'manual' });
+      void navigate({ to: '/provincia/$slug', params: { slug: provinceSlug(next.province) } });
+      return;
     }
     setFilters(next);
   }
 
   function resetAll() {
     setCity(undefined);
-    chooseProvince('Todo o país');
     setFilters(DEFAULT_FILTERS);
     setSort('relevance');
     setMessage('A mostrar todos os hotéis.');
@@ -278,28 +253,6 @@ function Home() {
 
   return (
     <main className='luv-home pb-28 md:pb-12'>
-      <section className='mx-auto w-full max-w-[1440px] px-4 pt-4 md:px-8' aria-label='Destino e localização'>
-        <div className='flex flex-col gap-3 rounded-2xl border border-[var(--luv-line)] bg-white/90 p-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5'>
-          <div className='flex min-w-0 items-center gap-3'>
-            <span className='grid size-10 shrink-0 place-items-center rounded-full bg-[#EAF3F1] text-[var(--luv-ocean)]'><MapPin className='luv-icon' /></span>
-            <div className='min-w-0'>
-              <label htmlFor='province-select' className='block text-sm font-extrabold text-[var(--luv-ink)]'>Onde pretende ficar?</label>
-              <p className='truncate text-xs text-[var(--luv-muted)]' aria-live='polite'>
-                {provinceNotice.startsWith('Mostrando hotéis em ') ? provinceNotice.replace('. Alterar', '') : provinceNotice || 'Escolha uma província ou explore todo o país.'}
-              </p>
-            </div>
-          </div>
-          <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
-            <select id='province-select' value={filters.province || 'Todo o país'} onChange={(event) => chooseProvince(event.target.value)} className='luv-field w-full sm:min-w-56'>
-              <option value='Todo o país'>Todo o país</option>
-              {MOZAMBIQUE_PROVINCES.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-            <button type='button' onClick={() => void toggleNearby()} className='luv-button-secondary w-full sm:w-auto'>
-              <Compass className='luv-icon' /> Perto de mim
-            </button>
-          </div>
-        </div>
-      </section>
       <section className='px-4 pb-2 pt-5 md:px-8 md:pt-7' aria-label='Destaques LUV CONECT'>
         <div className='relative mx-auto min-h-[390px] max-w-[1440px] overflow-hidden rounded-[2rem] bg-[var(--luv-ocean-deep)] shadow-[0_24px_60px_-28px_rgba(8,75,84,0.55)] sm:min-h-[440px]'>
           {heroPhoto ? (
@@ -394,7 +347,7 @@ function Home() {
           {loaded && (
             <div className='flex flex-wrap items-end justify-between gap-3'>
               <div className='min-w-0'>
-                <h2 className='font-display text-xl font-extrabold tracking-tight md:text-2xl'>{city ? 'Hotéis em ' + city : 'Todos os hotéis'}</h2>
+                <h2 className='font-display text-xl font-extrabold tracking-tight md:text-2xl'>{city ? 'Hotéis em ' + city : filters.province ? 'Hotéis em ' + filters.province : 'Todos os hotéis'}</h2>
                 <p className='mt-0.5 text-sm text-muted-foreground' aria-live='polite'>
                   <span className='font-semibold text-foreground'>{visible.length} resultado(s)</span>
                   {stay && availability.isPending ? ' · A verificar disponibilidade…' : ''}
@@ -403,6 +356,7 @@ function Home() {
                   {message ? ' · ' + message : ''}
                 </p>
                 {filtersActive && <button type='button' onClick={resetAll} className='mt-1 text-sm font-semibold text-primary underline'>Limpar filtros</button>}
+                {filters.province && !city && <button type='button' onClick={() => void navigate({ to: '/provincia/$slug', params: { slug: provinceSlug(filters.province) } })} className='mt-1 block text-sm font-semibold text-primary underline'>Abrir a página de {filters.province}</button>}
               </div>
               <div className='flex max-w-full flex-wrap items-center justify-end gap-2'>
                 <div role='group' aria-label='Modo de visualização' className='flex shrink-0 gap-1 rounded-full border bg-card p-1 shadow-soft'>
