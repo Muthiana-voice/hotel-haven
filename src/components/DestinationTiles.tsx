@@ -29,12 +29,11 @@ export function DestinationTiles({ hotels, active, onPick }: Props) {
   if (destinations.length === 0) return null;
 
   return (
-    <section aria-labelledby='destinos-titulo'>
+    <section id='destinos' aria-labelledby='destinos-titulo'>
       <div className='flex flex-wrap items-end justify-between gap-3'>
         <div>
-          <p className='text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary'>Inspire-se</p>
-          <h2 id='destinos-titulo' className='mt-1 font-display text-xl font-extrabold tracking-tight md:text-2xl'>Explore destinos em Moçambique</h2>
-          <p className='mt-1 text-sm text-muted-foreground'>Escolha uma cidade e descubra os alojamentos disponíveis.</p>
+          <p className='text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--luv-ocean)]'>Destinos em destaque</p>
+          <h2 id='destinos-titulo' className='mt-1 font-display text-xl font-extrabold tracking-tight text-[var(--luv-ink)] md:text-2xl'>Escolha onde ficar</h2>
         </div>
       </div>
       <div className='-mx-4 mt-5 flex snap-x gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 xl:grid-cols-6'>
@@ -47,7 +46,7 @@ export function DestinationTiles({ hotels, active, onPick }: Props) {
               onClick={() => onPick(d.city)}
               aria-pressed={selected}
               className={cn(
-                'group relative aspect-[5/4] w-56 shrink-0 snap-start overflow-hidden rounded-[1.5rem] border text-left shadow-soft transition md:w-auto',
+                'group relative aspect-[5/4] w-56 shrink-0 snap-start overflow-hidden rounded-[1.5rem] border border-white/60 text-left shadow-soft transition md:w-auto',
                 selected ? 'ring-4 ring-primary/60' : 'hover:-translate-y-0.5 hover:shadow-lift',
               )}
             >
@@ -58,9 +57,11 @@ export function DestinationTiles({ hotels, active, onPick }: Props) {
               )}
               <div className='absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent' />
               <div className='absolute inset-x-0 bottom-0 p-4 text-white'>
-                <p className='flex items-center gap-1 text-base font-extrabold leading-tight'><MapPin className='size-3.5 shrink-0' />{d.city}</p>
-                <p className='mt-0.5 text-xs font-medium text-white/85'>{d.count} {d.count === 1 ? 'hotel' : 'hotéis'}</p>
-                {d.minPrice != null && <p className='text-xs font-semibold text-white/95'>desde {formatMZN(d.minPrice)}</p>}
+                <p className='flex items-center gap-1 text-base font-extrabold leading-tight'><MapPin className='size-4 shrink-0' />{d.city}</p>
+                <div className='mt-2 flex flex-wrap gap-1.5'>
+                  <span className='inline-flex h-6 items-center rounded-full bg-white/20 px-2.5 text-[10px] font-bold text-white backdrop-blur-sm'>{d.count} {d.count === 1 ? 'hotel' : 'hotéis'}</span>
+                  {d.minPrice != null && <span className='inline-flex h-6 items-center rounded-full bg-white/95 px-2.5 text-[10px] font-extrabold text-[var(--luv-ocean-deep)]'>Desde {formatMZN(d.minPrice)}</span>}
+                </div>
               </div>
             </button>
           );
