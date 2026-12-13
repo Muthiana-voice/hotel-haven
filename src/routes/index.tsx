@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, Heart, List, Map as MapIcon, ShieldCheck, SlidersHorizontal, Wallet, Banknote } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Compass, Heart, List, Map as MapIcon, MapPin, ShieldCheck, SlidersHorizontal, Wallet, Banknote } from 'lucide-react';
 import { z } from 'zod';
 import { zodValidator } from '@tanstack/zod-adapter';
 import { toast } from 'sonner';
@@ -94,6 +94,7 @@ function Home() {
   const [mapFocus, setMapFocus] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [message, setMessage] = useState('');
+  const [heroSlide, setHeroSlide] = useState(0);
   const [provinceNotice, setProvinceNotice] = useState('Para mostrar os hotéis perto de si');
   const manualProvinceRef = useRef(false);
 
@@ -153,6 +154,13 @@ function Home() {
     [views],
   );
   const heroPhotos = useMemo(() => views.filter((h) => !!h.image_url).slice(0, 3), [views]);
+  const heroPhoto = heroPhotos[heroSlide]?.image_url ?? heroPhotos[0]?.image_url;
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(() => setHeroSlide((current) => (current + 1) % 2), 7000);
+    return () => window.clearTimeout(timer);
+  }, [heroSlide]);
 
   const visible = useMemo(() => {
     // Com datas seleccionadas, preço e filtro usam os mesmos quartos que a consulta confirmou livres.
@@ -265,71 +273,94 @@ function Home() {
   const loaded = !isPending && !isError;
 
   return (
-    <main className='pb-28 md:pb-12'>
-      <section className='mx-auto w-full max-w-[1440px] px-4 pt-5 md:px-8' aria-label='Escolha da província'>
-        <div className='flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between'>
-          <div className='min-w-0'>
-            <label htmlFor='province-select' className='block text-sm font-extrabold'>Explore hotéis por província</label>
-            <p className='mt-0.5 text-xs text-muted-foreground' aria-live='polite'>
-              {provinceNotice.startsWith('Mostrando hotéis em ') ? <>{provinceNotice.replace('. Alterar', '. ')}<button type='button' className='font-bold text-primary underline underline-offset-2' onClick={() => document.getElementById('province-select')?.focus()}>Alterar</button></> : provinceNotice || 'Escolha uma província ou explore todo o país.'}
-            </p>
+    <main className='luv-home pb-28 md:pb-12'>
+      <section className='mx-auto w-full max-w-[1440px] px-4 pt-4 md:px-8' aria-label='Destino e localização'>
+        <div className='flex flex-col gap-3 rounded-2xl border border-[var(--luv-line)] bg-white/90 p-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5'>
+          <div className='flex min-w-0 items-center gap-3'>
+            <span className='grid size-10 shrink-0 place-items-center rounded-full bg-[#EAF3F1] text-[var(--luv-ocean)]'><MapPin className='luv-icon' /></span>
+            <div className='min-w-0'>
+              <label htmlFor='province-select' className='block text-sm font-extrabold text-[var(--luv-ink)]'>Onde pretende ficar?</label>
+              <p className='truncate text-xs text-[var(--luv-muted)]' aria-live='polite'>
+                {provinceNotice.startsWith('Mostrando hotéis em ') ? provinceNotice.replace('. Alterar', '') : provinceNotice || 'Escolha uma província ou explore todo o país.'}
+              </p>
+            </div>
           </div>
-          <select id='province-select' value={filters.province || 'Todo o país'} onChange={(event) => chooseProvince(event.target.value)} className='h-12 w-full rounded-xl border bg-background px-3 text-sm font-semibold text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 sm:max-w-xs'>
-            <option value='Todo o país'>Todo o país</option>
-            {MOZAMBIQUE_PROVINCES.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
+          <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
+            <select id='province-select' value={filters.province || 'Todo o país'} onChange={(event) => chooseProvince(event.target.value)} className='luv-field w-full sm:min-w-56'>
+              <option value='Todo o país'>Todo o país</option>
+              {MOZAMBIQUE_PROVINCES.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+            <button type='button' onClick={() => void toggleNearby()} className='luv-button-secondary w-full sm:w-auto'>
+              <Compass className='luv-icon' /> Perto de mim
+            </button>
+          </div>
         </div>
       </section>
-      {/* Topo: título à esquerda, colagem de fotos reais à direita. A pesquisa "flutua" por baixo. */}
-      <section className='relative isolate overflow-hidden bg-hero px-4 pb-20 pt-8 md:px-6 md:pb-24 md:pt-12'>
-        <div aria-hidden='true' className='pointer-events-none absolute -right-24 top-0 size-80 rounded-full bg-primary/10 blur-3xl' />
-        <div aria-hidden='true' className='pointer-events-none absolute -bottom-32 left-1/3 size-96 rounded-full bg-violet/10 blur-3xl' />
-        <div className='relative mx-auto grid max-w-[1440px] gap-7 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12'>
-          <div className='max-w-2xl py-2 sm:py-5'>
-            <span className='inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/85 px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary shadow-soft'>
-              LUV CONECT <span className='h-1 w-1 rounded-full bg-violet' /> Moçambique
-            </span>
-            <h1 className='mt-5 max-w-2xl font-display text-[2.55rem] font-extrabold leading-[1.04] tracking-[-0.045em] text-foreground sm:text-5xl lg:text-[3.7rem]'>
-              A sua próxima estadia começa <span className='text-primary'>aqui.</span>
-            </h1>
-            <p className='mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base'>
-              Encontre hotéis, compare quartos e escolha onde ficar. Pesquise com confiança e faça a reserva directamente na plataforma.
-            </p>
-            <div className='mt-6 flex flex-wrap gap-2.5'>
-              <span className='inline-flex h-10 items-center gap-2 rounded-full border border-success/15 bg-success-soft px-4 text-xs font-bold text-success-ink'>
-                <Banknote className='size-4' />Pague no hotel
+      <section className='px-4 pb-2 pt-5 md:px-8 md:pt-7' aria-label='Destaques LUV CONECT'>
+        <div className='relative mx-auto min-h-[390px] max-w-[1440px] overflow-hidden rounded-[2rem] bg-[var(--luv-ocean-deep)] shadow-[0_24px_60px_-28px_rgba(8,75,84,0.55)] sm:min-h-[440px]'>
+          {heroPhoto ? (
+            <ImagePlaceholder src={heroPhoto} alt={heroSlide === 0 ? 'Alojamento em destaque em Moçambique' : 'Hotel e serviços de alojamento disponíveis'} width={1600} eager className='absolute inset-0 size-full object-cover' />
+          ) : (
+            <div className='absolute inset-0 bg-gradient-to-br from-[#0B6570] via-[#0C5961] to-[#193C40]' />
+          )}
+          <div className='absolute inset-0 bg-gradient-to-r from-[#082F35]/95 via-[#082F35]/75 to-[#082F35]/15' />
+          <div className='relative flex min-h-[390px] flex-col justify-between p-6 text-white sm:min-h-[440px] sm:p-10 lg:p-14'>
+            <div className='max-w-2xl'>
+              <span className='inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/90 backdrop-blur-sm'>
+                LUV CONECT <span className='size-1 rounded-full bg-[var(--luv-coral)]' /> O mundo mais perto de si
               </span>
-              <span className='inline-flex h-10 items-center gap-2 rounded-full border bg-card/80 px-4 text-xs font-bold text-foreground shadow-sm'>
-                <Wallet className='size-4 text-primary' />Preços em MZN
-              </span>
-              <span className='inline-flex h-10 items-center gap-2 rounded-full border bg-card/80 px-4 text-xs font-bold text-foreground shadow-sm'>
-                <ShieldCheck className='size-4 text-violet' />Hotéis aprovados
-              </span>
-            </div>
-          </div>
-
-          <div className='relative mx-auto grid w-full max-w-2xl grid-cols-[1.12fr_0.88fr] gap-3 lg:max-w-none' aria-label='Fotografias de alojamentos disponíveis'>
-            <div className='relative row-span-2 min-h-[235px] overflow-hidden rounded-[1.75rem] border border-white/70 bg-secondary shadow-lift sm:min-h-[340px] lg:min-h-[440px]'>
-              {heroPhotos[0]?.image_url ? (
-                <ImagePlaceholder src={heroPhotos[0].image_url} alt='Alojamento em destaque em Moçambique' width={900} eager className='absolute inset-0 size-full' />
+              {heroSlide === 0 ? (
+                <>
+                  <h1 className='mt-6 max-w-xl font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] sm:text-5xl lg:text-6xl'>
+                    Descubra Moçambique. <span className='text-[#FFC0A9]'>Fique onde importa.</span>
+                  </h1>
+                  <p className='mt-4 max-w-lg text-sm leading-6 text-white/85 sm:text-base'>
+                    Encontre e reserve o seu próximo alojamento num só lugar.
+                  </p>
+                </>
               ) : (
-                <div className='absolute inset-0 bg-gradient-to-br from-primary/35 via-secondary to-violet/25' />
+                <>
+                  <h1 className='mt-6 max-w-xl font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] sm:text-5xl lg:text-6xl'>
+                    Tudo para uma estadia <span className='text-[#FFC0A9]'>sem complicações.</span>
+                  </h1>
+                  <p className='mt-4 max-w-lg text-sm leading-6 text-white/85 sm:text-base'>
+                    Compare hotéis e quartos, consulte preços e escolha como reservar.
+                  </p>
+                </>
               )}
-              <div className='absolute inset-0 bg-gradient-to-t from-[#111C3B]/75 via-transparent to-transparent' />
-              <div className='absolute inset-x-0 bottom-0 p-4 text-white sm:p-5'>
-                <span className='text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/75'>Descubra Moçambique</span>
-                <p className='mt-1 font-display text-lg font-extrabold sm:text-2xl'>Encontre o seu lugar.</p>
+              <div className='mt-7 flex flex-wrap items-center gap-2.5'>
+                <a href='#hoteis' className='inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-extrabold text-[var(--luv-ocean-deep)] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#FFF4EE]'>
+                  Explorar hotéis <ChevronRight className='luv-icon' />
+                </a>
+                <span className='inline-flex h-10 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white/95 backdrop-blur-sm'>
+                  <Banknote className='mr-1.5 size-4' /> Pague no hotel
+                </span>
+                <span className='inline-flex h-10 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white/95 backdrop-blur-sm'>
+                  <Wallet className='mr-1.5 size-4' /> Preços em MZN
+                </span>
+                {heroSlide === 1 && (
+                  <span className='inline-flex h-10 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white/95 backdrop-blur-sm'>
+                    <ShieldCheck className='mr-1.5 size-4' /> Hotéis aprovados
+                  </span>
+                )}
               </div>
             </div>
-            <div className='relative min-h-[110px] overflow-hidden rounded-[1.5rem] border border-white/70 bg-secondary shadow-soft sm:min-h-[160px] lg:min-h-[210px]'>
-              {heroPhotos[1]?.image_url ? <ImagePlaceholder src={heroPhotos[1].image_url} alt='Hotel disponível para reserva' width={560} className='absolute inset-0 size-full' /> : <div className='absolute inset-0 bg-gradient-to-br from-violet/20 to-primary/25' />}
-              <div className='absolute inset-0 bg-gradient-to-t from-[#111C3B]/45 to-transparent' />
+            <div className='mt-8 flex items-center justify-between'>
+              <div className='flex items-center gap-2' aria-label='Navegação dos destaques'>
+                {[0, 1].map((slide) => (
+                  <button key={slide} type='button' aria-label={'Ver slide ' + (slide + 1)} aria-pressed={heroSlide === slide} onClick={() => setHeroSlide(slide)} className={cn('h-2.5 rounded-full transition-all', heroSlide === slide ? 'w-9 bg-white' : 'w-2.5 bg-white/45 hover:bg-white/75')} />
+                ))}
+                <span className='ml-2 text-xs font-semibold text-white/75'>{heroSlide + 1} / 2</span>
+              </div>
+              <div className='flex gap-2'>
+                <button type='button' aria-label='Slide anterior' onClick={() => setHeroSlide((current) => (current + 1) % 2)} className='grid size-10 place-items-center rounded-full border border-white/35 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20'>
+                  <ChevronLeft className='luv-icon' />
+                </button>
+                <button type='button' aria-label='Slide seguinte' onClick={() => setHeroSlide((current) => (current + 1) % 2)} className='grid size-10 place-items-center rounded-full border border-white/35 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20'>
+                  <ChevronRight className='luv-icon' />
+                </button>
+              </div>
             </div>
-            <div className='relative min-h-[110px] overflow-hidden rounded-[1.5rem] border border-white/70 bg-secondary shadow-soft sm:min-h-[160px] lg:min-h-[210px]'>
-              {heroPhotos[2]?.image_url ? <ImagePlaceholder src={heroPhotos[2].image_url} alt='Quarto de hotel disponível' width={560} className='absolute inset-0 size-full' /> : <div className='absolute inset-0 bg-gradient-to-br from-success/20 to-primary/25' />}
-              <div className='absolute inset-0 bg-gradient-to-t from-[#111C3B]/45 to-transparent' />
-            </div>
-            <span className='absolute -bottom-3 right-3 rounded-full border border-white/70 bg-card px-3.5 py-2 text-[11px] font-extrabold text-primary shadow-lift sm:right-5 sm:text-xs'>Reservas simples · Sem complicações</span>
           </div>
         </div>
       </section>
