@@ -380,10 +380,10 @@ function Home() {
             <button type='button' className={chip(filters.beachOnly)} aria-pressed={filters.beachOnly} onClick={() => patch({ beachOnly: !filters.beachOnly })}>Praia</button>
             <button type='button' className={chip(priceFilterActive)} aria-pressed={priceFilterActive} onClick={() => setFiltersOpen(true)}>Preço{priceFilterActive ? ' · ' + priceSummary : ''}</button>
             <button type='button' className={chip(filters.favoritesOnly, 'rose')} aria-pressed={filters.favoritesOnly} onClick={() => patch({ favoritesOnly: !filters.favoritesOnly })}>
-              <Heart className={cn('size-4', filters.favoritesOnly && 'fill-rose-500 text-rose-500')} />Favoritos{favorites.length > 0 ? ' (' + favorites.length + ')' : ''}
+              <Heart className={cn('luv-icon', filters.favoritesOnly && 'fill-rose-500 text-rose-500')} />Favoritos{favorites.length > 0 ? ' (' + favorites.length + ')' : ''}
             </button>
             <button type='button' className={cn(chip(activeCount > 0), 'ml-auto')} onClick={() => setFiltersOpen(true)}>
-              <SlidersHorizontal className='size-4' />Filtros{activeCount > 0 ? ' (' + activeCount + ')' : ''}
+              <SlidersHorizontal className='luv-icon' />Filtros{activeCount > 0 ? ' (' + activeCount + ')' : ''}
             </button>
           </div>
 
@@ -403,10 +403,10 @@ function Home() {
               <div className='flex max-w-full flex-wrap items-center justify-end gap-2'>
                 <div role='group' aria-label='Modo de visualização' className='flex shrink-0 gap-1 rounded-full border bg-card p-1 shadow-soft'>
                   <button type='button' aria-pressed={view === 'list'} onClick={() => setView('list')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'list' ? 'bg-[var(--luv-ocean)] text-white' : 'text-muted-foreground hover:text-foreground')}>
-                    <List className='size-4' />Lista
+                    <List className='luv-icon' />Lista
                   </button>
                   <button type='button' aria-pressed={view === 'map'} onClick={() => setView('map')} className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition', view === 'map' ? 'bg-[var(--luv-ocean)] text-white' : 'text-muted-foreground hover:text-foreground')}>
-                    <MapIcon className='size-4' />Mapa
+                    <MapIcon className='luv-icon' />Mapa
                   </button>
                 </div>
                 <div role='group' aria-label='Ordenar' className='flex max-w-full gap-1 overflow-x-auto rounded-full border bg-card p-1 shadow-soft'>
