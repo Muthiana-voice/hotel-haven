@@ -57,7 +57,7 @@ export function DestinationTiles({ hotels, active, onPick }: Props) {
               )}
               <div className='absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent' />
               <div className='absolute inset-x-0 bottom-0 p-4 text-white'>
-                <p className='flex items-center gap-1 text-base font-extrabold leading-tight'><MapPin className='size-4 shrink-0' />{d.city}</p>
+                <p className='flex items-center gap-1 text-base font-extrabold leading-tight'><MapPin className='luv-icon shrink-0' />{d.city}</p>
                 <div className='mt-2 flex flex-wrap gap-1.5'>
                   <span className='inline-flex h-6 items-center rounded-full bg-white/20 px-2.5 text-[10px] font-bold text-white backdrop-blur-sm'>{d.count} {d.count === 1 ? 'hotel' : 'hotéis'}</span>
                   {d.minPrice != null && <span className='inline-flex h-6 items-center rounded-full bg-white/95 px-2.5 text-[10px] font-extrabold text-[var(--luv-ocean-deep)]'>Desde {formatMZN(d.minPrice)}</span>}
