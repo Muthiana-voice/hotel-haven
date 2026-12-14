@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { zodValidator } from '@tanstack/zod-adapter';
 import { toast } from 'sonner';
 import { SearchBar } from '@/components/SearchBar';
+import { PriceFilter } from '@/components/PriceFilter';
 import { HotelCard } from '@/components/HotelCard';
 import { HotelsMapView } from '@/components/HotelsMapView';
 import { ImagePlaceholder } from '@/components/ImagePlaceholder';
@@ -38,6 +39,10 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: 'rating', label: 'Melhor nota' },
   { id: 'near', label: 'Mais perto' },
 ];
+
+// Cartão de destaque: até 6 fotos diferentes, troca rápida (4 s) com transição suave.
+const HERO_PHOTOS = 6;
+const HERO_INTERVAL_MS = 4000;
 
 const chip = (active: boolean, tone: 'primary' | 'success' | 'rose' = 'primary') =>
   cn(
@@ -130,9 +135,9 @@ function Home() {
     return () => { cancelled = true; };
   }, []);
 
-  // A pesquisa digitada (URL) continua a filtrar por cidade, independentemente da província.
+  // O destino escrito (URL) acompanha sempre a pesquisa, inclusive quando é apagado.
   useEffect(() => {
-    if (search.city !== undefined) setCity(search.city);
+    setCity(search.city);
   }, [search.city]);
 
   const views = useMemo(() => (data ?? []).map((h) => toHotelView(h, userPos)), [data, userPos]);
@@ -140,14 +145,28 @@ function Home() {
     () => Array.from(new Set(views.map((h) => h.province).filter((p): p is string => !!p))).sort((a, b) => a.localeCompare(b, 'pt')),
     [views],
   );
-  const heroPhotos = useMemo(() => views.filter((h) => !!h.image_url).slice(0, 3), [views]);
-  const heroPhoto = heroPhotos[heroSlide]?.image_url ?? heroPhotos[0]?.image_url;
+
+  // Fotos do cartão de destaque: imagens diferentes entre si.
+  const heroPhotos = useMemo(() => {
+    const seen = new Set<string>();
+    const photos: typeof views = [];
+    for (const hotel of views) {
+      if (!hotel.image_url || seen.has(hotel.image_url)) continue;
+      seen.add(hotel.image_url);
+      photos.push(hotel);
+      if (photos.length >= HERO_PHOTOS) break;
+    }
+    return photos;
+  }, [views]);
+  const heroCount = Math.max(heroPhotos.length, 1);
+  const activeSlide = heroSlide % heroCount;
 
   useEffect(() => {
+    if (heroCount < 2) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setTimeout(() => setHeroSlide((current) => (current + 1) % 2), 7000);
+    const timer = window.setTimeout(() => setHeroSlide((current) => (current + 1) % heroCount), HERO_INTERVAL_MS);
     return () => window.clearTimeout(timer);
-  }, [heroSlide]);
+  }, [heroSlide, heroCount]);
 
   const visible = useMemo(() => {
     // Com datas seleccionadas, preço e filtro usam os mesmos quartos que a consulta confirmou livres.
@@ -162,7 +181,8 @@ function Home() {
       };
     }).filter((h) => {
       if (city && !normalizeText(h.city + ' ' + (h.province ?? '')).includes(normalizeText(city))) return false;
-      if (filters.province && h.province !== filters.province) return false;
+      // O destino escrito manda: só filtra pela província detectada quando não há destino.
+      if (!city && filters.province && h.province !== filters.province) return false;
       if (!matchesPriceRange(h.prices, filters.minPrice, filters.maxPrice)) return false;
       if (search.maxPrice && !matchesPriceRange(h.prices, 0, search.maxPrice)) return false;
       if (filters.minRating && h.rating < filters.minRating) return false;
@@ -243,80 +263,93 @@ function Home() {
     setView('map');
   }
 
+  function goToSlide(next: number) {
+    setHeroSlide(((next % heroCount) + heroCount) % heroCount);
+  }
+
   const loaded = !isPending && !isError;
 
   return (
     <main className='luv-home pb-28 md:pb-12'>
-      <section className='px-4 pb-2 pt-5 md:px-8 md:pt-7' aria-label='Destaques LUV CONECT'>
-        <div className='relative mx-auto min-h-[390px] max-w-[1440px] overflow-hidden rounded-[2rem] bg-[var(--luv-ocean-deep)] shadow-[0_24px_60px_-28px_rgba(8,75,84,0.55)] sm:min-h-[440px]'>
-          {heroPhoto ? (
-            <ImagePlaceholder src={heroPhoto} alt={heroSlide === 0 ? 'Alojamento em destaque em Moçambique' : 'Hotel e serviços de alojamento disponíveis'} width={1600} eager className='absolute inset-0 size-full object-cover' />
+      <section className='px-4 pb-2 pt-4 md:px-8 md:pt-7' aria-label='Destaques LUV CONECT'>
+        <div className='relative mx-auto min-h-[210px] max-w-[1440px] overflow-hidden rounded-[1.5rem] bg-[var(--luv-ocean-deep)] shadow-[0_24px_60px_-28px_rgba(8,75,84,0.55)] sm:min-h-[340px] sm:rounded-[2rem] lg:min-h-[380px]'>
+          {heroPhotos.length > 0 ? (
+            heroPhotos.map((hotel, index) => (
+              <div
+                key={hotel.id}
+                aria-hidden={index !== activeSlide}
+                className={cn('absolute inset-0 transition-opacity duration-700 ease-in-out', index === activeSlide ? 'opacity-100' : 'opacity-0')}
+              >
+                <ImagePlaceholder src={hotel.image_url ?? ''} alt={'Alojamento em destaque: ' + hotel.name} width={1600} eager={index === 0} className='absolute inset-0 size-full object-cover' />
+              </div>
+            ))
           ) : (
             <div className='absolute inset-0 bg-gradient-to-br from-[#0B6570] via-[#0C5961] to-[#193C40]' />
           )}
-          <div className='absolute inset-0 bg-gradient-to-r from-[#082F35]/95 via-[#082F35]/75 to-[#082F35]/15' />
-          <div className='relative flex min-h-[390px] flex-col justify-between p-6 text-white sm:min-h-[440px] sm:p-10 lg:p-14'>
+          <div className='absolute inset-0 bg-gradient-to-r from-[#082F35]/95 via-[#082F35]/70 to-[#082F35]/20' />
+          <div className='relative flex min-h-[210px] flex-col justify-between p-4 pb-12 text-white sm:min-h-[340px] sm:p-10 lg:min-h-[380px] lg:p-12'>
             <div className='max-w-2xl'>
-              <span className='inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/90 backdrop-blur-sm'>
+              <span className='inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.16em] text-white/90 backdrop-blur-sm sm:px-3.5 sm:py-2 sm:text-[10px]'>
                 LUV CONECT <span className='size-1 rounded-full bg-[var(--luv-coral)]' /> O mundo mais perto de si
               </span>
-              {heroSlide === 0 ? (
+              {activeSlide % 2 === 0 ? (
                 <>
-                  <h1 className='mt-6 max-w-xl font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] sm:text-5xl lg:text-6xl'>
+                  <h1 className='mt-3 max-w-xl font-display text-2xl font-extrabold leading-[1.08] tracking-[-0.03em] sm:mt-6 sm:text-5xl lg:text-6xl'>
                     Descubra Moçambique. <span className='text-[#FFC0A9]'>Fique onde importa.</span>
                   </h1>
-                  <p className='mt-4 max-w-lg text-sm leading-6 text-white/85 sm:text-base'>
+                  <p className='mt-3 hidden max-w-lg text-sm leading-6 text-white/85 sm:block sm:text-base'>
                     Encontre e reserve o seu próximo alojamento num só lugar.
                   </p>
                 </>
               ) : (
                 <>
-                  <h1 className='mt-6 max-w-xl font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] sm:text-5xl lg:text-6xl'>
+                  <h1 className='mt-3 max-w-xl font-display text-2xl font-extrabold leading-[1.08] tracking-[-0.03em] sm:mt-6 sm:text-5xl lg:text-6xl'>
                     Tudo para uma estadia <span className='text-[#FFC0A9]'>sem complicações.</span>
                   </h1>
-                  <p className='mt-4 max-w-lg text-sm leading-6 text-white/85 sm:text-base'>
+                  <p className='mt-3 hidden max-w-lg text-sm leading-6 text-white/85 sm:block sm:text-base'>
                     Compare hotéis e quartos, consulte preços e escolha como reservar.
                   </p>
                 </>
               )}
-              <div className='mt-7 flex flex-wrap items-center gap-2.5'>
-                <a href='#hoteis' className='inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-extrabold text-[var(--luv-ocean-deep)] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#FFF4EE]'>
+              <div className='mt-4 flex flex-wrap items-center gap-2.5 sm:mt-7'>
+                <a href='#hoteis' className='inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-extrabold text-[var(--luv-ocean-deep)] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#FFF4EE] sm:h-12 sm:px-5'>
                   Explorar hotéis <ChevronRight className='luv-icon' />
                 </a>
-                <span className='inline-flex h-10 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white/95 backdrop-blur-sm'>
+                <span className='hidden h-10 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white/95 backdrop-blur-sm sm:inline-flex'>
                   <Banknote className='mr-1.5 size-4' /> Pague no hotel
                 </span>
-                <span className='inline-flex h-10 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white/95 backdrop-blur-sm'>
+                <span className='hidden h-10 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white/95 backdrop-blur-sm sm:inline-flex'>
                   <Wallet className='mr-1.5 size-4' /> Preços em MZN
                 </span>
-                {heroSlide === 1 && (
-                  <span className='inline-flex h-10 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white/95 backdrop-blur-sm'>
+                {activeSlide % 2 === 1 && (
+                  <span className='hidden h-10 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white/95 backdrop-blur-sm sm:inline-flex'>
                     <ShieldCheck className='mr-1.5 size-4' /> Hotéis aprovados
                   </span>
                 )}
               </div>
             </div>
-            <div className='mt-8 flex items-center justify-between'>
-              <div className='flex items-center gap-2' aria-label='Navegação dos destaques'>
-                {[0, 1].map((slide) => (
-                  <button key={slide} type='button' aria-label={'Ver slide ' + (slide + 1)} aria-pressed={heroSlide === slide} onClick={() => setHeroSlide(slide)} className={cn('h-2.5 rounded-full transition-all', heroSlide === slide ? 'w-9 bg-white' : 'w-2.5 bg-white/45 hover:bg-white/75')} />
-                ))}
-                <span className='ml-2 text-xs font-semibold text-white/75'>{heroSlide + 1} / 2</span>
+            {heroPhotos.length > 1 && (
+              <div className='absolute inset-x-4 bottom-3 flex items-center justify-between sm:inset-x-10 sm:bottom-5'>
+                <div className='flex items-center gap-1.5' aria-label='Navegação dos destaques'>
+                  {heroPhotos.map((hotel, slide) => (
+                    <button key={hotel.id} type='button' aria-label={'Ver foto ' + (slide + 1)} aria-pressed={activeSlide === slide} onClick={() => goToSlide(slide)} className={cn('h-2 rounded-full transition-all', activeSlide === slide ? 'w-7 bg-white' : 'w-2 bg-white/45 hover:bg-white/75')} />
+                  ))}
+                </div>
+                <div className='flex gap-2'>
+                  <button type='button' aria-label='Foto anterior' onClick={() => goToSlide(activeSlide - 1)} className='grid size-8 place-items-center rounded-full border border-white/35 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 sm:size-10'>
+                    <ChevronLeft className='luv-icon' />
+                  </button>
+                  <button type='button' aria-label='Foto seguinte' onClick={() => goToSlide(activeSlide + 1)} className='grid size-8 place-items-center rounded-full border border-white/35 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 sm:size-10'>
+                    <ChevronRight className='luv-icon' />
+                  </button>
+                </div>
               </div>
-              <div className='flex gap-2'>
-                <button type='button' aria-label='Slide anterior' onClick={() => setHeroSlide((current) => (current + 1) % 2)} className='grid size-10 place-items-center rounded-full border border-white/35 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20'>
-                  <ChevronLeft className='luv-icon' />
-                </button>
-                <button type='button' aria-label='Slide seguinte' onClick={() => setHeroSlide((current) => (current + 1) % 2)} className='grid size-10 place-items-center rounded-full border border-white/35 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20'>
-                  <ChevronRight className='luv-icon' />
-                </button>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
-      <div className='relative z-10 mx-auto -mt-12 max-w-5xl px-4 md:-mt-14 md:px-6'>
+      <div className='relative z-10 mx-auto -mt-6 max-w-5xl px-4 md:-mt-14 md:px-6'>
         <SearchBar initial={search} />
       </div>
 
@@ -327,7 +360,13 @@ function Home() {
             <button type='button' className={chip(filters.nearby)} aria-pressed={filters.nearby} onClick={() => void toggleNearby()}>Perto de si</button>
             <button type='button' className={chip(filters.payOnly, 'success')} aria-pressed={filters.payOnly} onClick={() => patch({ payOnly: !filters.payOnly })}>Pagar no hotel</button>
             <button type='button' className={chip(filters.beachOnly)} aria-pressed={filters.beachOnly} onClick={() => patch({ beachOnly: !filters.beachOnly })}>Praia</button>
-            <button type='button' className={chip(priceFilterActive)} aria-pressed={priceFilterActive} onClick={() => setFiltersOpen(true)}>Preço{priceFilterActive ? ' · ' + priceSummary : ''}</button>
+            <PriceFilter
+              value={search.maxPrice}
+              summary={priceSummary}
+              active={priceFilterActive}
+              className={chip(priceFilterActive)}
+              onChange={(maxPrice) => void navigate({ to: '/', search: (current) => ({ ...current, maxPrice }) })}
+            />
             <button type='button' className={chip(filters.favoritesOnly, 'rose')} aria-pressed={filters.favoritesOnly} onClick={() => patch({ favoritesOnly: !filters.favoritesOnly })}>
               <Heart className={cn('luv-icon', filters.favoritesOnly && 'fill-rose-500 text-rose-500')} />Favoritos{favorites.length > 0 ? ' (' + favorites.length + ')' : ''}
             </button>
