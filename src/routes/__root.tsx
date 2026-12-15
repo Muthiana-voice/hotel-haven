@@ -126,34 +126,40 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { account, loading: accountLoading } = useAccount();
-  const isAdmin = account?.role === 'super_admin' || account?.role === 'hotel_admin';
-  // A navegação pública não faz parte da experiência dos painéis de administração.
-  const hidePublicChrome = isAdmin;
-  // O ecrã de login ocupa a página toda, sem menu lateral nem barra inferior.
-  const bare = pathname === '/auth' || pathname.startsWith('/auth/');
-  // Sem barra de baixo no login, nos painéis de admin e na página do hotel.
-  const hideBottomNav = bare || pathname === '/completar-perfil' || pathname.startsWith('/admin') || pathname.startsWith('/hotel/');
-
   return (
     <QueryClientProvider client={queryClient}>
       <AccountProvider>
-        {bare ? (
-          <Outlet />
-        ) : (
-          <div className='flex min-h-screen flex-col bg-background'>
-            {!hidePublicChrome && <SiteHeader />}
-            <div className={hideBottomNav || hidePublicChrome ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
-              <Outlet />
-            </div>
-            {!hidePublicChrome && <SiteFooter />}
-          </div>
-        )}
-        {!hideBottomNav && !hidePublicChrome && <BottomNav />}
-        {!bare && !hidePublicChrome && <CompareBar />}
-        <Toaster />
+        <RootContent />
       </AccountProvider>
     </QueryClientProvider>
+  );
+}
+
+function RootContent() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { account } = useAccount();
+  const isAdmin = account?.role === 'super_admin' || account?.role === 'hotel_admin';
+  // A navegação pública não faz parte da experiência dos painéis de administração.
+  const hidePublicChrome = isAdmin;
+  const bare = pathname === '/auth' || pathname.startsWith('/auth/');
+  const hideBottomNav = bare || pathname === '/completar-perfil' || pathname.startsWith('/admin') || pathname.startsWith('/hotel/');
+
+  return (
+    <>
+      {bare ? (
+        <Outlet />
+      ) : (
+        <div className='flex min-h-screen flex-col bg-background'>
+          {!hidePublicChrome && <SiteHeader />}
+          <div className={hideBottomNav || hidePublicChrome ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
+            <Outlet />
+          </div>
+          {!hidePublicChrome && <SiteFooter />}
+        </div>
+      )}
+      {!hideBottomNav && !hidePublicChrome && <BottomNav />}
+      {!bare && !hidePublicChrome && <CompareBar />}
+      <Toaster />
+    </>
   );
 }
