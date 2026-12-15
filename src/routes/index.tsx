@@ -148,11 +148,17 @@ function Home() {
     () => Array.from(new Set(views.map((h) => h.province).filter((p): p is string => !!p))).sort((a, b) => a.localeCompare(b, 'pt')),
     [views],
   );
-  // Fotos do topo: por agora, as dos hotéis; a escolha na área de administração entra aqui depois.
-  const heroSlides = useMemo(
-    () => buildHeroSlides(views.map((h) => h.image_url).filter((url): url is string => !!url)),
-    [views],
-  );
+  // Fotos do topo: as escolhidas em "Fotos de destaque" (área de administração), pela ordem definida;
+  // se forem menos de 5, completam-se com fotos de outros hotéis.
+  const heroSlides = useMemo(() => {
+    const rows = data ?? [];
+    const featured = rows
+      .filter((h) => h.hero_featured && h.image_url)
+      .sort((x, y) => (x.hero_order ?? 999) - (y.hero_order ?? 999))
+      .map((h) => h.image_url as string);
+    const others = rows.filter((h) => !h.hero_featured && h.image_url).map((h) => h.image_url as string);
+    return buildHeroSlides(featured, others);
+  }, [data]);
   const touchStartX = useRef<number | null>(null);
   const goHero = (delta: number) => setHeroSlide((current) => (current + delta + heroSlides.length) % heroSlides.length);
 
