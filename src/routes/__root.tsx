@@ -16,7 +16,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { BottomNav } from '@/components/BottomNav';
 import { CompareBar } from '@/components/CompareBar';
 import { Toaster } from '@/components/ui/sonner';
-import { AccountProvider } from '@/lib/use-account';
+import { AccountProvider, useAccount } from '@/lib/use-account';
 import appCss from '../styles.css?url';
 import { reportLovableError } from '../lib/lovable-error-reporting';
 
@@ -127,29 +127,31 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { account, loading: accountLoading } = useAccount();
+  const isAdmin = account?.role === 'super_admin' || account?.role === 'hotel_admin';
+  // A navegação pública não faz parte da experiência dos painéis de administração.
+  const hidePublicChrome = isAdmin;
   // O ecrã de login ocupa a página toda, sem menu lateral nem barra inferior.
   const bare = pathname === '/auth' || pathname.startsWith('/auth/');
-  // Sem barra de baixo no login, nos painéis de admin e na página do hotel
-  // (a página do hotel tem a sua própria barra fixa "Escolher quarto").
+  // Sem barra de baixo no login, nos painéis de admin e na página do hotel.
   const hideBottomNav = bare || pathname === '/completar-perfil' || pathname.startsWith('/admin') || pathname.startsWith('/hotel/');
 
   return (
     <QueryClientProvider client={queryClient}>
       <AccountProvider>
         {bare ? (
-          // Required: nested routes render here. Removing <Outlet /> breaks all child routes.
           <Outlet />
         ) : (
           <div className='flex min-h-screen flex-col bg-background'>
-            <SiteHeader />
-            <div className={hideBottomNav ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
+            {!hidePublicChrome && <SiteHeader />}
+            <div className={hideBottomNav || hidePublicChrome ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
               <Outlet />
             </div>
-            <SiteFooter />
+            {!hidePublicChrome && <SiteFooter />}
           </div>
         )}
-        {!hideBottomNav && <BottomNav />}
-        {!bare && <CompareBar />}
+        {!hideBottomNav && !hidePublicChrome && <BottomNav />}
+        {!bare && !hidePublicChrome && <CompareBar />}
         <Toaster />
       </AccountProvider>
     </QueryClientProvider>
