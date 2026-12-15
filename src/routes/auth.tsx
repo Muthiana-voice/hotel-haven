@@ -20,6 +20,7 @@ const SOFT = 'shadow-sm';
 const field = 'mt-2 h-12 w-full rounded-2xl border border-input bg-background px-4 text-[15px] text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
 const primaryBtn = 'h-12 w-full rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lift transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60';
 const softBtn = 'flex h-12 w-full items-center justify-center gap-3 rounded-full border bg-card px-4 text-[15px] font-semibold text-foreground transition hover:border-primary/30 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60 ' + SOFT;
+const legalLink = 'font-semibold text-primary underline underline-offset-2 hover:opacity-80';
 
 function GoogleGlyph() {
   return (
@@ -49,8 +50,11 @@ function AuthPage() {
   const [recovering, setRecovering] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  // Para criar conta (por e-mail ou Google) é preciso aceitar os Termos e a Política de Privacidade.
+  const [accepted, setAccepted] = useState(false);
 
   const isRegister = mode === 'register';
+  const consentMissing = isRegister && !accepted;
 
   // Link de recuperação de palavra-passe: mostra o formulário de nova palavra-passe
   // e impede o redireccionamento automático.
@@ -89,6 +93,7 @@ function AuthPage() {
   }
 
   async function signInWithGoogle() {
+    if (consentMissing) { toast.error('Aceite os Termos e a Política de Privacidade para criar a conta.'); return; }
     setBusy(true);
     try {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -104,7 +109,7 @@ function AuthPage() {
 
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    let signUpData: { first_name: string; last_name: string; full_name: string; phone: string } | null = null;
+    let signUpData: { first_name: string; last_name: string; full_name: string; phone: string; terms_accepted_at: string } | null = null;
     if (isRegister) {
       const first = firstName.trim();
       const last = lastName.trim();
@@ -114,7 +119,8 @@ function AuthPage() {
       const problem = passwordProblem(password);
       if (problem) { toast.error(problem); return; }
       if (password !== confirmPassword) { toast.error('As palavras-passe não coincidem.'); return; }
-      signUpData = { first_name: first, last_name: last, full_name: first + ' ' + last, phone: phoneE164 };
+      if (!accepted) { toast.error('Aceite os Termos e a Política de Privacidade para criar a conta.'); return; }
+      signUpData = { first_name: first, last_name: last, full_name: first + ' ' + last, phone: phoneE164, terms_accepted_at: new Date().toISOString() };
     }
     setBusy(true);
     try {
@@ -251,7 +257,22 @@ function AuthPage() {
 
                 <h1 className='mt-8 font-display text-3xl font-extrabold tracking-tight'>{isRegister ? 'Criar conta' : 'Entrar'}</h1>
 
-                <button type='button' onClick={signInWithGoogle} disabled={busy} className={'mt-6 ' + softBtn}>
+                {isRegister && (
+                  <label className='mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border bg-muted/40 p-3.5 text-sm leading-relaxed'>
+                    <input
+                      type='checkbox'
+                      checked={accepted}
+                      onChange={(e) => setAccepted(e.target.checked)}
+                      className='mt-0.5 size-5 shrink-0 accent-[var(--luv-ocean)]'
+                    />
+                    <span>
+                      Li e aceito os <Link to='/termos' target='_blank' rel='noopener' className={legalLink}>Termos de Utilização</Link> e a{' '}
+                      <Link to='/privacidade' target='_blank' rel='noopener' className={legalLink}>Política de Privacidade</Link> do LUV CONECT.
+                    </span>
+                  </label>
+                )}
+
+                <button type='button' onClick={signInWithGoogle} disabled={busy || consentMissing} className={(isRegister ? 'mt-4 ' : 'mt-6 ') + softBtn}>
                   <GoogleGlyph />{isRegister ? 'Criar conta com Google' : 'Continuar com Google'}
                 </button>
 
@@ -296,14 +317,17 @@ function AuthPage() {
                       <button type='button' onClick={forgotPassword} className='text-sm font-medium text-primary hover:underline'>Esqueci a palavra-passe</button>
                     </div>
                   )}
-                  <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A processar…' : isRegister ? 'Criar conta' : 'Entrar'}</button>
+                  <button type='submit' className={primaryBtn} disabled={busy || consentMissing}>{busy ? 'A processar…' : isRegister ? 'Criar conta' : 'Entrar'}</button>
+                  {consentMissing && <p className='text-center text-xs text-muted-foreground'>Marque a caixa dos Termos e da Política de Privacidade para criar a conta.</p>}
                 </form>
 
                 <button type='button' className={'mt-5 ' + softBtn + ' font-bold text-primary'} onClick={() => void navigate({ to: '/', search: {} })}>
                   Continuar como convidado
                 </button>
 
-                <p className='mt-6 text-center text-xs text-muted-foreground'>Ao continuar, aceita os Termos e a Política de Privacidade.</p>
+                <p className='mt-6 text-center text-xs text-muted-foreground'>
+                  Ao {isRegister ? 'criar conta' : 'entrar'}, concorda com os <Link to='/termos' target='_blank' rel='noopener' className={legalLink}>Termos</Link>, a <Link to='/privacidade' target='_blank' rel='noopener' className={legalLink}>Política de Privacidade</Link> e os <Link to='/cookies' target='_blank' rel='noopener' className={legalLink}>Cookies</Link>.
+                </p>
               </>
             )}
           </div>
