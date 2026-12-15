@@ -85,6 +85,8 @@ export type Database = {
           city: string
           created_at: string
           description: string | null
+          hero_featured: boolean
+          hero_order: number | null
           id: string
           image_url: string | null
           latitude: number | null
@@ -104,6 +106,8 @@ export type Database = {
           city: string
           created_at?: string
           description?: string | null
+          hero_featured?: boolean
+          hero_order?: number | null
           id?: string
           image_url?: string | null
           latitude?: number | null
@@ -122,6 +126,8 @@ export type Database = {
           city?: string
           created_at?: string
           description?: string | null
+          hero_featured?: boolean
+          hero_order?: number | null
           id?: string
           image_url?: string | null
           latitude?: number | null
