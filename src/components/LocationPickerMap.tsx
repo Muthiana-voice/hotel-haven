@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap, Marker, LeafletMouseEvent } from "leaflet";
-import { Loader2, LocateFixed } from "lucide-react";
+import { ClipboardPaste, Loader2, LocateFixed } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { getCurrentLocation } from "@/lib/route";
+import { GOOGLE_LOCATION_MESSAGE, parseGoogleMapsLocation } from "@/lib/google-maps-location";
 
 type Props = { latitude: number; longitude: number; onChange: (latitude: number, longitude: number) => void };
 
@@ -15,6 +16,8 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
   const changeRef = useRef(onChange);
   const [locating, setLocating] = useState(false);
   const [accuracy, setAccuracy] = useState<number | null>(null);
+  const [pasted, setPasted] = useState("");
+  const [pasteMessage, setPasteMessage] = useState<{ tone: "ok" | "warn" | "error"; text: string } | null>(null);
 
   useEffect(() => { changeRef.current = onChange; }, [onChange]);
 
@@ -55,7 +58,24 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
     }
   }, [latitude, longitude]);
 
-  async function useGps() {
+  // O texto colado só serve para ler dois números (latitude e longitude); não é guardado.
+  function applyPastedLocation() {
+    const result = parseGoogleMapsLocation(pasted);
+    if (!result.ok) {
+      setPasteMessage({ tone: "error", text: GOOGLE_LOCATION_MESSAGE[result.reason] });
+      return;
+    }
+    const { lat, lng, inMozambique } = result.location;
+    markerRef.current?.setLatLng([lat, lng]);
+    mapRef.current?.flyTo([lat, lng], 17, { duration: 0.7 });
+    changeRef.current(lat, lng);
+    setPasted("");
+    setPasteMessage(inMozambique
+      ? { tone: "ok", text: "Localização lida: " + lat.toFixed(6) + ", " + lng.toFixed(6) + ". Confirme o marcador no mapa e guarde o hotel." }
+      : { tone: "warn", text: "Estas coordenadas ficam fora de Moçambique. Confirme que copiou o hotel certo antes de guardar." });
+  }
+
+  async function captureGps() {
     setLocating(true);
     try {
       const current = await getCurrentLocation();
@@ -82,11 +102,37 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">Arraste o marcador ou clique no ponto exacto. Use o GPS quando estiver no próprio hotel.</p>
-        <Button type="button" variant="outline" size="sm" className="h-10 rounded-full" onClick={() => void useGps()} disabled={locating}>
+        <Button type="button" variant="outline" size="sm" className="h-10 rounded-full" onClick={() => void captureGps()} disabled={locating}>
           {locating ? <Loader2 className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}
           {locating ? "A obter GPS…" : "Usar GPS deste local"}
         </Button>
       </div>
+      <details className="rounded-xl border bg-muted/20 p-3 text-sm">
+        <summary className="flex cursor-pointer items-center gap-2 font-medium"><ClipboardPaste className="size-4" />Colar a localização do Google Maps</summary>
+        <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-xs text-muted-foreground">
+          <li>No Google Maps, encontre o ponto exacto do hotel.</li>
+          <li>Carregue em Partilhar, depois em Incorporar um mapa e em Copiar HTML.</li>
+          <li>Cole aqui o código e carregue em Usar esta localização.</li>
+        </ol>
+        <p className="mt-1 text-xs text-muted-foreground">Também serve o link completo da barra de endereço ou as coordenadas copiadas com o botão direito no mapa.</p>
+        <textarea
+          value={pasted}
+          onChange={(event) => setPasted(event.target.value)}
+          rows={3}
+          spellCheck={false}
+          placeholder="<iframe src=&quot;https://www.google.com/maps/embed?...&quot;></iframe>"
+          aria-label="Código ou link do Google Maps"
+          className="mt-2 w-full rounded-xl border bg-background p-2.5 font-mono text-xs"
+        />
+        <Button type="button" variant="outline" size="sm" className="mt-2 h-10 rounded-full" onClick={applyPastedLocation} disabled={!pasted.trim()}>
+          Usar esta localização
+        </Button>
+        {pasteMessage && (
+          <p role={pasteMessage.tone === "error" ? "alert" : "status"} className={"mt-2 text-xs font-medium " + (pasteMessage.tone === "ok" ? "text-emerald-700" : pasteMessage.tone === "warn" ? "text-amber-700" : "text-destructive")}>
+            {pasteMessage.text}
+          </p>
+        )}
+      </details>
       <div ref={elementRef} className="h-72 w-full overflow-hidden rounded-xl border" aria-label="Seleccione a localização do hotel no mapa" />
       {accuracy !== null && (
         <p className="text-xs text-muted-foreground" aria-live="polite">
