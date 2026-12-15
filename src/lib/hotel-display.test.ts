@@ -61,7 +61,7 @@ describe('toHotelView: pagar no hotel', () => {
   const base: HotelListRow = {
     id: '1', name: 'Hotel', city: 'Maputo', province: null, address: null, description: null, image_url: null,
     latitude: null, longitude: null, rating: 4.5, status: 'active', approved: true, paused: false,
-    owner_id: null, created_at: '2026-01-01', pay_at_hotel: true, rooms: [],
+    owner_id: null, created_at: '2026-01-01', pay_at_hotel: true, hero_featured: false, hero_order: null, rooms: [],
   };
   it('lê o campo pay_at_hotel', () => {
     expect(toHotelView(base, null).payAtHotel).toBe(true);
