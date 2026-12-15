@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { ArrowRight, CalendarCheck, Compass, Map as MapIcon, Scale, ShieldCheck, UserRound } from 'lucide-react';
 import { Logo } from '@/components/Logo';
+import { SideMenu } from '@/components/SideMenu';
 import { useAccount } from '@/lib/use-account';
 import { compareStore, useCompare } from '@/lib/compare';
 import { toast } from 'sonner';
@@ -30,9 +31,12 @@ export function SiteHeader() {
   return (
     <header className='sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl'>
       <div className='mx-auto flex h-[70px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8'>
-        <Link to='/' search={{}} aria-label='LUV CONECT — página inicial' className='flex shrink-0 items-center'>
-          <Logo size={36} />
-        </Link>
+        <div className='flex min-w-0 items-center gap-3'>
+          <SideMenu />
+          <Link to='/' search={{}} aria-label='LUV CONECT — página inicial' className='flex shrink-0 items-center'>
+            <Logo size={36} />
+          </Link>
+        </div>
 
         <nav aria-label='Navegação principal' className='hidden items-center gap-0.5 md:flex xl:gap-1'>
           <Link to='/' search={{}} className={navLink(pathname === '/' || pathname.startsWith('/hotel/'))}>
