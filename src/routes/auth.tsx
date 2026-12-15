@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, MailCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Logo, LogoMark } from '@/components/Logo';
 import type { User } from '@supabase/supabase-js';
@@ -21,6 +21,19 @@ const field = 'mt-2 h-12 w-full rounded-2xl border border-input bg-background px
 const primaryBtn = 'h-12 w-full rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lift transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60';
 const softBtn = 'flex h-12 w-full items-center justify-center gap-3 rounded-full border bg-card px-4 text-[15px] font-semibold text-foreground transition hover:border-primary/30 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60 ' + SOFT;
 const legalLink = 'font-semibold text-primary underline underline-offset-2 hover:opacity-80';
+
+const RESEND_COOLDOWN_SECONDS = 60;
+
+/** Traduz as mensagens técnicas mais comuns do Supabase Auth para português. */
+function ptAuthError(message: string): string {
+  if (/invalid login credentials/i.test(message)) return 'E-mail ou palavra-passe incorretos.';
+  if (/user already registered|already been registered/i.test(message)) return 'Este e-mail já tem conta. Entre, ou use "Esqueci a palavra-passe".';
+  if (/rate limit|too many requests|over_email_send_rate_limit|for security purposes/i.test(message)) return 'Foram feitos demasiados pedidos. Aguarde alguns minutos e tente novamente.';
+  if (/password should be at least|weak password/i.test(message)) return 'A palavra-passe é demasiado fraca. Use pelo menos 8 caracteres, com letras e números.';
+  if (/signup.*disabled|signups not allowed/i.test(message)) return 'Neste momento não é possível criar contas novas.';
+  if (/failed to fetch|network/i.test(message)) return 'Sem ligação ao servidor. Verifique a internet e tente novamente.';
+  return friendlyAuthError(message);
+}
 
 function GoogleGlyph() {
   return (
@@ -52,9 +65,19 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   // Para criar conta (por e-mail ou Google) é preciso aceitar os Termos e a Política de Privacidade.
   const [accepted, setAccepted] = useState(false);
+  // E-mail à espera de confirmação (mostra o ecrã "Verifique o seu e-mail", com reenvio).
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
 
   const isRegister = mode === 'register';
   const consentMissing = isRegister && !accepted;
+
+  // Contagem decrescente do botão "Reenviar e-mail".
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((seconds) => seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   // Link de recuperação de palavra-passe: mostra o formulário de nova palavra-passe
   // e impede o redireccionamento automático.
@@ -102,9 +125,23 @@ function AuthPage() {
       });
       if (error) throw error;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Não foi possível iniciar a autenticação com Google.');
+      toast.error(error instanceof Error ? ptAuthError(error.message) : 'Não foi possível iniciar a autenticação com Google.');
       setBusy(false);
     }
+  }
+
+  async function resendConfirmation() {
+    if (!pendingEmail || cooldown > 0) return;
+    setBusy(true);
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: pendingEmail,
+      options: { emailRedirectTo: window.location.origin + '/auth/callback' },
+    });
+    setBusy(false);
+    if (error) { toast.error(ptAuthError(error.message)); return; }
+    toast.success('E-mail reenviado. Veja também a pasta de spam.');
+    setCooldown(RESEND_COOLDOWN_SECONDS);
   }
 
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
@@ -130,7 +167,7 @@ function AuthPage() {
         // são promovidos pelo administrador principal.
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(), password,
-          options: { data: signUpData },
+          options: { data: signUpData, emailRedirectTo: window.location.origin + '/auth/callback' },
         });
         if (error) throw error;
         // Com confirmação por e-mail, um e-mail já registado volta sem identidades (e sem erro).
@@ -140,8 +177,9 @@ function AuthPage() {
           return;
         }
         if (!data.session) {
-          toast.success('Conta criada. Confirme o seu e-mail para a activar e depois entre.');
-          setMode('login');
+          // O Supabase enviou um e-mail de confirmação: mostra o ecrã de espera, com reenvio.
+          setPendingEmail(email.trim());
+          setCooldown(RESEND_COOLDOWN_SECONDS);
           setPassword('');
           setConfirmPassword('');
           return;
@@ -156,7 +194,15 @@ function AuthPage() {
       }
       await finishLogin(user);
     } catch (error) {
-      toast.error(error instanceof Error ? friendlyAuthError(error.message) : 'Não foi possível autenticar.');
+      const message = error instanceof Error ? error.message : '';
+      if (!isRegister && /email not confirmed/i.test(message)) {
+        // Conta criada mas ainda sem confirmação: oferece o reenvio em vez de um erro seco.
+        setPendingEmail(email.trim());
+        setCooldown(0);
+        toast.error('Ainda não confirmou o seu e-mail. Abra o link que lhe enviámos ou peça um novo.');
+        return;
+      }
+      toast.error(message ? ptAuthError(message) : 'Não foi possível autenticar.');
     } finally { setBusy(false); }
   }
 
@@ -166,8 +212,8 @@ function AuthPage() {
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(value, { redirectTo: window.location.origin + '/auth' });
     setBusy(false);
-    if (error) toast.error(error.message);
-    else toast.success('Enviámos um link para redefinir a palavra-passe.');
+    if (error) toast.error(ptAuthError(error.message));
+    else toast.success('Se este e-mail tiver conta, enviámos um link para redefinir a palavra-passe.');
   }
 
   async function saveNewPassword(event: FormEvent<HTMLFormElement>) {
@@ -184,7 +230,7 @@ function AuthPage() {
       setRecovering(false);
       await finishLogin(data.user);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Não foi possível actualizar a palavra-passe.');
+      toast.error(error instanceof Error ? ptAuthError(error.message) : 'Não foi possível actualizar a palavra-passe.');
     } finally { setBusy(false); }
   }
 
@@ -235,6 +281,23 @@ function AuthPage() {
                 </button>
                 <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A guardar…' : 'Guardar palavra-passe'}</button>
               </form>
+            ) : pendingEmail ? (
+              <div className='space-y-4 text-center' role='status' aria-live='polite'>
+                <span className='mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary'><MailCheck className='size-7' /></span>
+                <h1 className='font-display text-3xl font-extrabold tracking-tight'>Verifique o seu e-mail</h1>
+                <p className='text-sm leading-relaxed text-muted-foreground'>
+                  Enviámos um link de confirmação para <strong className='break-all text-foreground'>{pendingEmail}</strong>. Abra-o para activar a conta e depois entre. Se não o encontrar, veja também a pasta de spam.
+                </p>
+                <button type='button' onClick={() => void resendConfirmation()} disabled={busy || cooldown > 0} className={primaryBtn}>
+                  {busy ? 'A enviar…' : cooldown > 0 ? 'Reenviar e-mail em ' + cooldown + ' s' : 'Reenviar e-mail'}
+                </button>
+                <button type='button' onClick={() => { setPendingEmail(null); setMode('login'); }} className={softBtn + ' font-bold text-primary'}>
+                  Já confirmei, entrar
+                </button>
+                <button type='button' onClick={() => { setPendingEmail(null); setMode('register'); }} className='text-sm font-medium text-muted-foreground underline-offset-4 hover:underline'>
+                  Usar outro e-mail
+                </button>
+              </div>
             ) : (
               <>
                 <div role='tablist' aria-label='Entrar ou criar conta' className='grid grid-cols-2 gap-1.5 rounded-full bg-muted p-1.5'>
