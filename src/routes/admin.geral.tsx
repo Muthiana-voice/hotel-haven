@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { UsersPanel } from "@/components/UsersPanel";
+import { HeroPhotosPanel } from "@/components/HeroPhotosPanel";
 import { AdminPageHeader } from "@/components/AdminPageHeader";
 import { AdminSectionNav } from "@/components/AdminSectionNav";
 import { requireRole } from "@/lib/auth";
@@ -140,6 +141,7 @@ function GeneralAdminPage(){
     <AdminSectionNav items={[
       { id: "overview", label: "Visão geral" },
       { id: "hotels", label: "Hotéis" },
+      { id: "hero", label: "Fotos de destaque" },
       { id: "invites", label: "Gestores e convites" },
       { id: "users", label: "Utilizadores" },
     ]} />
@@ -168,6 +170,7 @@ function GeneralAdminPage(){
         </div>
       </article>)}</div>}
     </section>
+    <HeroPhotosPanel id="hero"/>
     <section id="invites" className="scroll-mt-24 rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
       <p className="text-xs font-bold uppercase tracking-wider text-primary">Acesso e permissões</p><h2 className="mt-1 text-xl font-extrabold">Convidar gestor de hotel</h2>
       <p className="mt-1 text-sm text-muted-foreground">Indique o e-mail da pessoa. Se já tiver conta, passa a Gestor de Hotel de imediato; caso contrário o cargo é aplicado quando entrar no LUV CONECT com esse e-mail.</p>
