@@ -1,14 +1,17 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { z } from "zod";
+import { zodValidator } from "@tanstack/zod-adapter";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { UsersPanel } from "@/components/UsersPanel";
 import { HeroPhotosPanel } from "@/components/HeroPhotosPanel";
 import { AdminPageHeader } from "@/components/AdminPageHeader";
-import { AdminSectionNav } from "@/components/AdminSectionNav";
+import { AdminTabs } from "@/components/AdminTabs";
+import { ADMIN_TAB_IDS, adminPanelId, adminTabId, resolveAdminTab, type AdminTab } from "@/lib/admin-tabs";
 import { requireRole } from "@/lib/auth";
 import { toast } from "sonner";
-import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X, PencilLine } from "lucide-react";
+import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X, PencilLine, Eye, Clock3 } from "lucide-react";
 
 type Hotel={id:string;name:string;city:string;province:string|null;approved:boolean;paused:boolean;image_url:string|null};
 type Role="cliente"|"hotel_admin"|"super_admin";
@@ -16,9 +19,15 @@ type Invite={email:string;role:"hotel_admin";created_at:string;accepted_at:strin
 
 const ROLE_LABEL:Record<Role,string>={cliente:"Cliente",hotel_admin:"Gestor de Hotel",super_admin:"Administrador Geral"};
 
-export const Route=createFileRoute("/admin/geral")({beforeLoad:()=>requireRole(["super_admin"]),component:GeneralAdminPage});
+const searchSchema=z.object({aba:z.enum(ADMIN_TAB_IDS).optional().catch(undefined)});
+
+export const Route=createFileRoute("/admin/geral")({validateSearch:zodValidator(searchSchema),beforeLoad:()=>requireRole(["super_admin"]),component:GeneralAdminPage});
 
 function GeneralAdminPage(){
+  const search=Route.useSearch();
+  const navigate=useNavigate();
+  const tab=resolveAdminTab(search.aba);
+  const goToTab=(next:AdminTab)=>void navigate({to:"/admin/geral",search:{aba:next}});
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState("");
   const [allowed,setAllowed]=useState(false);
@@ -129,8 +138,14 @@ function GeneralAdminPage(){
 
   const pendingInvites=invites.filter(i=>!i.accepted_at);
   const acceptedInvites=invites.filter(i=>i.accepted_at);
+  const pendingHotels=hotels.filter(h=>!h.approved).length;
 
-  return <main className="admin-panel mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+  const panel=(id:AdminTab,children:React.ReactNode)=>tab===id?<div role="tabpanel" id={adminPanelId(id)} aria-labelledby={adminTabId(id)} tabIndex={0} className="space-y-4 focus-visible:outline-none">{children}</div>:null;
+  const statCard=(icon:React.ReactNode,tone:string,value:number,label:string)=><article className="rounded-3xl border bg-card p-5 shadow-soft"><span className={"grid size-10 place-items-center rounded-2xl "+tone}>{icon}</span><p className="mt-4 text-3xl font-extrabold">{value}</p><p className="text-sm text-muted-foreground">{label}</p></article>;
+  // As visualizações ainda não são registadas: os cartões ficam preparados, sem números inventados.
+  const viewCard=(label:string)=><article key={label} className="rounded-3xl border border-dashed bg-card/60 p-5"><span className="grid size-10 place-items-center rounded-2xl bg-muted text-muted-foreground"><Eye className="size-5"/></span><p className="mt-4 text-2xl font-extrabold text-muted-foreground">—</p><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="size-3"/>Em breve</p></article>;
+
+  return <main className="admin-panel mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
     <AdminPageHeader
       section="general"
       showGeneral
@@ -138,19 +153,24 @@ function GeneralAdminPage(){
       title="Administração Geral"
       description="Aprove hotéis, acompanhe a actividade da plataforma e administre utilizadores e permissões num só lugar."
     />
-    <AdminSectionNav items={[
-      { id: "overview", label: "Visão geral" },
-      { id: "hotels", label: "Hotéis" },
-      { id: "hero", label: "Fotos de destaque" },
-      { id: "invites", label: "Gestores e convites" },
-      { id: "users", label: "Utilizadores" },
-    ]} />
-    <section id="overview" className="scroll-mt-24 grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary"><Building2 className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{hotels.length}</p><p className="text-sm text-muted-foreground">Hotéis registados</p></article>
-      <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-violet-soft text-violet-ink"><BedDouble className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{roomCount}</p><p className="text-sm text-muted-foreground">Quartos registados</p></article>
-      <article className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-success-soft text-success-ink"><Users className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{profileCount}</p><p className="text-sm text-muted-foreground">Utilizadores registados</p></article>
-    </section>
-    <section id="hotels" className="scroll-mt-24 rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+    <AdminTabs active={tab} onChange={goToTab} badges={{hoteis:pendingHotels,gestores:pendingInvites.length}}/>
+    {panel("visao-geral",<>
+      <section aria-label="Números da plataforma" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {statCard(<Building2 className="size-5"/>,"bg-primary/10 text-primary",hotels.length,"Hotéis registados")}
+        {statCard(<BedDouble className="size-5"/>,"bg-violet-soft text-violet-ink",roomCount,"Quartos registados")}
+        {statCard(<Users className="size-5"/>,"bg-success-soft text-success-ink",profileCount,"Utilizadores registados")}
+      </section>
+      <section aria-label="Visualizações" className="space-y-3">
+        <div><h2 className="text-lg font-extrabold">Visualizações do site</h2><p className="text-sm text-muted-foreground">Não contam as visitas de administradores.</p></div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{["Hoje","Últimos 7 dias","Últimos 30 dias","Desde sempre"].map(viewCard)}</div>
+      </section>
+      <section aria-label="Pendentes" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <article className="flex items-center justify-between gap-3 rounded-3xl border bg-card p-5 shadow-soft"><div><p className="text-2xl font-extrabold">{pendingHotels}</p><p className="text-sm text-muted-foreground">Hotéis a aguardar aprovação</p></div><Button variant="outline" className="rounded-full" onClick={()=>goToTab("hoteis")}>Ver hotéis</Button></article>
+        <article className="flex items-center justify-between gap-3 rounded-3xl border bg-card p-5 shadow-soft"><div><p className="text-2xl font-extrabold">{pendingInvites.length}</p><p className="text-sm text-muted-foreground">Convites de gestor pendentes</p></div><Button variant="outline" className="rounded-full" onClick={()=>goToTab("gestores")}>Ver convites</Button></article>
+      </section>
+    </>)}
+    {panel("hoteis",
+    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-wider text-primary">Inventário</p><h2 className="mt-1 text-xl font-extrabold">Gestão de hotéis</h2></div>
         <span className="rounded-full border bg-muted/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground">{hotels.filter(h=>!h.approved).length} pendente(s)</span>
@@ -170,8 +190,10 @@ function GeneralAdminPage(){
         </div>
       </article>)}</div>}
     </section>
-    <HeroPhotosPanel id="hero"/>
-    <section id="invites" className="scroll-mt-24 rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+    )}
+    {panel("fotos",<HeroPhotosPanel/>)}
+    {panel("gestores",
+    <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
       <p className="text-xs font-bold uppercase tracking-wider text-primary">Acesso e permissões</p><h2 className="mt-1 text-xl font-extrabold">Convidar gestor de hotel</h2>
       <p className="mt-1 text-sm text-muted-foreground">Indique o e-mail da pessoa. Se já tiver conta, passa a Gestor de Hotel de imediato; caso contrário o cargo é aplicado quando entrar no LUV CONECT com esse e-mail.</p>
       <form onSubmit={inviteHotelAdmin} className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -187,7 +209,8 @@ function GeneralAdminPage(){
       </div>}
       {acceptedInvites.length>0&&<p className="mt-4 text-xs text-muted-foreground">Convites já aceites: {acceptedInvites.length}.</p>}
     </section>
-    <UsersPanel id="users" currentUserId={meId} onChanged={load}/>
+    )}
+    {panel("utilizadores",<UsersPanel currentUserId={meId} onChanged={load}/>)}
     <p className="text-xs text-muted-foreground">As alterações de cargo são validadas no Supabase. A interface não substitui as políticas de segurança da base de dados.</p>
   </main>;
 }
