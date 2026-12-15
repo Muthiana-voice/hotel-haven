@@ -40,8 +40,10 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: 'near', label: 'Mais perto' },
 ];
 
-// Cartão de destaque: até 6 fotos diferentes, troca rápida (4 s) com transição suave.
-const HERO_PHOTOS = 6;
+// Cartão de destaque: troca rápida (4 s) com transição suave.
+// As fotos são as escolhidas pelo administrador geral (até 10); sem escolha, usa 6 hotéis automaticamente.
+const HERO_AUTO_PHOTOS = 6;
+const HERO_MAX_PHOTOS = 10;
 const HERO_INTERVAL_MS = 4000;
 
 const chip = (active: boolean, tone: 'primary' | 'success' | 'rose' = 'primary') =>
@@ -146,18 +148,30 @@ function Home() {
     [views],
   );
 
-  // Fotos do cartão de destaque: imagens diferentes entre si.
+  // Fotos do cartão de destaque: as escolhidas no painel de administração (hero_featured / hero_order)
+  // ou, sem escolha, imagens diferentes entre si de alguns hotéis.
   const heroPhotos = useMemo(() => {
+    const featured = (data ?? [])
+      .map((h) => h as unknown as { id: string; hero_featured?: boolean | null; hero_order?: number | null })
+      .filter((h) => h.hero_featured)
+      .sort((a, b) => (a.hero_order ?? 999) - (b.hero_order ?? 999));
+    if (featured.length > 0) {
+      const byId = new Map(views.map((v) => [v.id, v]));
+      const chosen = featured
+        .map((f) => byId.get(String(f.id)))
+        .filter((v): v is (typeof views)[number] => !!v && !!v.image_url);
+      if (chosen.length > 0) return chosen.slice(0, HERO_MAX_PHOTOS);
+    }
     const seen = new Set<string>();
     const photos: typeof views = [];
     for (const hotel of views) {
       if (!hotel.image_url || seen.has(hotel.image_url)) continue;
       seen.add(hotel.image_url);
       photos.push(hotel);
-      if (photos.length >= HERO_PHOTOS) break;
+      if (photos.length >= HERO_AUTO_PHOTOS) break;
     }
     return photos;
-  }, [views]);
+  }, [data, views]);
   const heroCount = Math.max(heroPhotos.length, 1);
   const activeSlide = heroSlide % heroCount;
 
