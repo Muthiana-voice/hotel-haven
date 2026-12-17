@@ -55,67 +55,80 @@ export function SideMenu() {
           )}
         </SheetHeader>
 
-        <nav aria-label='Menu lateral' className='flex-1 space-y-1 p-3'>
-          <Link to='/' search={{}} onClick={close} className={cn(row, pathname === '/' && rowActive)}>
-            <Compass className='size-5' />Início
-          </Link>
-
-          <Collapsible open={provincesOpen} onOpenChange={setProvincesOpen}>
-            <CollapsibleTrigger className={cn(row, pathname.startsWith('/provincia') && rowActive)}>
-              <MapPin className='size-5' />Hotéis por província
-              <ChevronDown className={cn('ml-auto size-4 transition-transform', provincesOpen && 'rotate-180')} />
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <ul className='ml-5 space-y-0.5 border-l pl-3 pt-1'>
-                {MOZAMBIQUE_PROVINCES.map((province) => (
-                  <li key={province}>
-                    <Link
-                      to='/provincia/$slug'
-                      params={{ slug: provinceSlug(province) }}
-                      onClick={close}
-                      className='flex h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground'
-                    >
-                      {province}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </CollapsibleContent>
-          </Collapsible>
-
-          <Link to='/mapa' onClick={close} className={cn(row, pathname.startsWith('/mapa') && rowActive)}>
-            <MapIcon className='size-5' />Mapa de hotéis
-          </Link>
-          <button
-            type='button'
-            className={row}
-            onClick={() => {
-              close();
-              if (compare.length < 2) toast('Marque pelo menos 2 hotéis ou quartos para comparar.');
-              else compareStore.requestOpen();
-            }}
-          >
-            <Scale className='size-5' />Comparar{compare.length > 0 ? ' (' + compare.length + ')' : ''}
-          </button>
-          <Link to='/reservas' onClick={close} className={cn(row, pathname.startsWith('/reservas') && rowActive)}>
-            <CalendarCheck className='size-5' />As minhas reservas
-          </Link>
-          <Link to='/ajuda' onClick={close} className={cn(row, pathname.startsWith('/ajuda') && rowActive)}>
-            <CircleHelp className='size-5' />Ajuda e contactos
-          </Link>
-        </nav>
+        {isHotelAdmin ? (
+          <nav aria-label='Menu de administração' className='flex-1 space-y-1 p-3'>
+            <Link
+              to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'}
+              search={isSuperAdmin ? {} : undefined}
+              onClick={close}
+              className={cn(row, rowActive)}
+            >
+              {isSuperAdmin ? <ShieldCheck className='size-5' /> : <Building2 className='size-5' />}
+              {isSuperAdmin ? 'Painel de administração' : 'Painel do meu hotel'}
+            </Link>
+            {isSuperAdmin && (
+              <Link to='/admin/hotel' onClick={close} className={cn(row, pathname.startsWith('/admin/hotel') && rowActive)}>
+                <Building2 className='size-5' />Gestão de hotéis
+              </Link>
+            )}
+            <p className='px-3 pt-3 text-xs leading-relaxed text-muted-foreground'>
+              Área reservada. As opções de pesquisa e reserva de alojamentos não estão disponíveis nesta conta.
+            </p>
+          </nav>
+        ) : (
+          <nav aria-label='Menu lateral' className='flex-1 space-y-1 p-3'>
+            <Link to='/' search={{}} onClick={close} className={cn(row, pathname === '/' && rowActive)}>
+              <Compass className='size-5' />Início
+            </Link>
+  
+            <Collapsible open={provincesOpen} onOpenChange={setProvincesOpen}>
+              <CollapsibleTrigger className={cn(row, pathname.startsWith('/provincia') && rowActive)}>
+                <MapPin className='size-5' />Hotéis por província
+                <ChevronDown className={cn('ml-auto size-4 transition-transform', provincesOpen && 'rotate-180')} />
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <ul className='ml-5 space-y-0.5 border-l pl-3 pt-1'>
+                  {MOZAMBIQUE_PROVINCES.map((province) => (
+                    <li key={province}>
+                      <Link
+                        to='/provincia/$slug'
+                        params={{ slug: provinceSlug(province) }}
+                        onClick={close}
+                        className='flex h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground'
+                      >
+                        {province}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </CollapsibleContent>
+            </Collapsible>
+  
+            <Link to='/mapa' onClick={close} className={cn(row, pathname.startsWith('/mapa') && rowActive)}>
+              <MapIcon className='size-5' />Mapa de hotéis
+            </Link>
+            <button
+              type='button'
+              className={row}
+              onClick={() => {
+                close();
+                if (compare.length < 2) toast('Marque pelo menos 2 hotéis ou quartos para comparar.');
+                else compareStore.requestOpen();
+              }}
+            >
+              <Scale className='size-5' />Comparar{compare.length > 0 ? ' (' + compare.length + ')' : ''}
+            </button>
+            <Link to='/reservas' onClick={close} className={cn(row, pathname.startsWith('/reservas') && rowActive)}>
+              <CalendarCheck className='size-5' />As minhas reservas
+            </Link>
+            <Link to='/ajuda' onClick={close} className={cn(row, pathname.startsWith('/ajuda') && rowActive)}>
+              <CircleHelp className='size-5' />Ajuda e contactos
+            </Link>
+          </nav>
+        )}
 
         <div className='space-y-2 border-t p-4'>
-          {isHotelAdmin && (
-            <Button asChild variant='ghost' className='h-11 w-full rounded-full bg-violet-soft font-bold text-violet-ink hover:bg-violet-soft/70'>
-              <Link to='/admin/hotel' onClick={close}><Building2 className='size-4' />Área do hotel</Link>
-            </Button>
-          )}
-          {isSuperAdmin && (
-            <Button asChild variant='ghost' className='h-11 w-full rounded-full bg-violet-soft font-bold text-violet-ink hover:bg-violet-soft/70'>
-              <Link to='/admin/geral' onClick={close}><ShieldCheck className='size-4' />Administração geral</Link>
-            </Button>
-          )}
+
           {account && (
             <Button type='button' variant='outline' className='h-11 w-full rounded-full' onClick={() => { close(); void signOut(); }}>
               <LogOut className='size-4' />Terminar sessão
