@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, MessageCircle, Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { avatarUrl } from '@/lib/avatar-url';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import {
@@ -21,6 +22,7 @@ type UserRow = {
   email: string | null;
   full_name: string | null;
   phone: string | null;
+  avatar_path: string | null;
   role: string;
   account_status: string;
   created_at: string | null;
@@ -85,7 +87,7 @@ export function UsersPanel({
     setLoading(true);
     let q = supabase
       .from('profiles')
-      .select('id, email, full_name, phone, role, account_status, created_at', { count: 'exact' })
+      .select('id, email, full_name, phone, avatar_path, role, account_status, created_at', { count: 'exact' })
       .order('created_at', { ascending: false })
       .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
 
@@ -251,9 +253,13 @@ export function UsersPanel({
                 <article key={u.id} className='rounded-2xl border bg-card p-4 transition hover:border-primary/30 hover:shadow-soft sm:p-5'>
                   <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
                     <div className='flex min-w-0 items-start gap-3'>
-                      <span className='grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-sm font-extrabold text-primary'>
-                        {initials(u.full_name, u.email)}
-                      </span>
+                      {avatarUrl(u.avatar_path) ? (
+                        <img src={avatarUrl(u.avatar_path) ?? ''} alt='' loading='lazy' className='size-11 shrink-0 rounded-2xl border object-cover' />
+                      ) : (
+                        <span className='grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-sm font-extrabold text-primary'>
+                          {initials(u.full_name, u.email)}
+                        </span>
+                      )}
                       <div className='min-w-0'>
                         <p className='truncate text-sm font-bold text-foreground'>
                           {u.full_name || 'Sem nome definido'}{mine ? ' (você)' : ''}

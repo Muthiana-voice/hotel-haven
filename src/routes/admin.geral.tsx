@@ -11,11 +11,12 @@ import { AdminTabs } from "@/components/AdminTabs";
 import { ADMIN_TAB_IDS, adminPanelId, adminTabId, resolveAdminTab, type AdminTab } from "@/lib/admin-tabs";
 import { requireRole } from "@/lib/auth";
 import { toast } from "sonner";
-import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X, PencilLine, Eye, Clock3 } from "lucide-react";
+import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X, PencilLine, Eye } from "lucide-react";
 
 type Hotel={id:string;name:string;city:string;province:string|null;approved:boolean;paused:boolean;image_url:string|null};
 type Role="cliente"|"hotel_admin"|"super_admin";
 type Invite={email:string;role:"hotel_admin";created_at:string;accepted_at:string|null};
+type ViewTotals={today:number;last_7_days:number;last_30_days:number;all_time:number};
 
 const ROLE_LABEL:Record<Role,string>={cliente:"Cliente",hotel_admin:"Gestor de Hotel",super_admin:"Administrador Geral"};
 
@@ -37,6 +38,7 @@ function GeneralAdminPage(){
   const [inviteEmail,setInviteEmail]=useState("");
   const [roomCount,setRoomCount]=useState(0);
   const [meId,setMeId]=useState("");
+  const [viewTotals,setViewTotals]=useState<ViewTotals|null>(null);
 
   async function load(){
     const [h,p,r,i]=await Promise.all([
@@ -50,6 +52,9 @@ function GeneralAdminPage(){
     setProfileCount(p.count??0);
     setRoomCount(r.count??0);
     setInvites((i.data??[]).map(x=>({...x,role:"hotel_admin" as const})));
+    // As visualizações não impedem o resto do painel de carregar.
+    const v=await supabase.rpc("site_view_totals");
+    setViewTotals(!v.error&&v.data?.[0]?v.data[0]:null);
   }
 
   useEffect(()=>{
@@ -142,8 +147,8 @@ function GeneralAdminPage(){
 
   const panel=(id:AdminTab,children:React.ReactNode)=>tab===id?<div role="tabpanel" id={adminPanelId(id)} aria-labelledby={adminTabId(id)} tabIndex={0} className="space-y-4 focus-visible:outline-none">{children}</div>:null;
   const statCard=(icon:React.ReactNode,tone:string,value:number,label:string)=><article className="rounded-3xl border bg-card p-5 shadow-soft"><span className={"grid size-10 place-items-center rounded-2xl "+tone}>{icon}</span><p className="mt-4 text-3xl font-extrabold">{value}</p><p className="text-sm text-muted-foreground">{label}</p></article>;
-  // As visualizações ainda não são registadas: os cartões ficam preparados, sem números inventados.
-  const viewCard=(label:string)=><article key={label} className="rounded-3xl border border-dashed bg-card/60 p-5"><span className="grid size-10 place-items-center rounded-2xl bg-muted text-muted-foreground"><Eye className="size-5"/></span><p className="mt-4 text-2xl font-extrabold text-muted-foreground">—</p><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="size-3"/>Em breve</p></article>;
+  // Se os totais não carregarem, mostra "—" em vez de um número inventado.
+  const viewCard=(label:string,value:number|undefined)=><article key={label} className="rounded-3xl border bg-card p-5 shadow-soft"><span className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary"><Eye className="size-5"/></span><p className="mt-4 text-3xl font-extrabold">{value===undefined?"—":value.toLocaleString("pt-PT")}</p><p className="text-sm text-muted-foreground">{label}</p></article>;
 
   return <main className="admin-panel mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
     <AdminPageHeader
@@ -162,7 +167,7 @@ function GeneralAdminPage(){
       </section>
       <section aria-label="Visualizações" className="space-y-3">
         <div><h2 className="text-lg font-extrabold">Visualizações do site</h2><p className="text-sm text-muted-foreground">Não contam as visitas de administradores.</p></div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{["Hoje","Últimos 7 dias","Últimos 30 dias","Desde sempre"].map(viewCard)}</div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[viewCard("Hoje",viewTotals?.today),viewCard("Últimos 7 dias",viewTotals?.last_7_days),viewCard("Últimos 30 dias",viewTotals?.last_30_days),viewCard("Desde sempre",viewTotals?.all_time)]}</div>
       </section>
       <section aria-label="Pendentes" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <article className="flex items-center justify-between gap-3 rounded-3xl border bg-card p-5 shadow-soft"><div><p className="text-2xl font-extrabold">{pendingHotels}</p><p className="text-sm text-muted-foreground">Hotéis a aguardar aprovação</p></div><Button variant="outline" className="rounded-full" onClick={()=>goToTab("hoteis")}>Ver hotéis</Button></article>

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Eye, EyeOff, Loader2, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
+import { AvatarUploader } from '@/components/AvatarUploader';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useSignOut } from '@/lib/auth';
@@ -37,7 +38,7 @@ function ProfilePage() {
       ) : account ? (
         <div className='mt-5 space-y-5'>
           <div className='flex flex-col items-center gap-3 rounded-[1.6rem] border bg-card p-6 text-center shadow-soft'>
-            <span className='grid size-20 place-items-center rounded-[1.6rem] border-4 border-card bg-primary text-2xl font-extrabold text-primary-foreground shadow-lift'>{account.initials}</span>
+            <AvatarUploader userId={account.id} initials={account.initials} />
             <div>
               <p className='text-lg font-bold'>{account.name}</p>
               {account.email && <p className='text-sm text-muted-foreground'>{account.email}</p>}
