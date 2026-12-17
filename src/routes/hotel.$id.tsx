@@ -157,7 +157,7 @@ function HotelPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-5 sm:px-6 lg:px-8">
+    <main className="hotel-detail-page mx-auto w-full max-w-[1440px] px-4 pb-32 pt-5 sm:px-6 lg:px-8">
       {/* Navegação de regresso */}
       <div className="mb-4 flex items-center justify-between">
         <Link
