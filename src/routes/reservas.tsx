@@ -61,7 +61,7 @@ function ReservationsPage() {
   }
 
   return (
-    <main className='mx-auto w-full max-w-5xl px-4 py-8 pb-28 sm:px-6 sm:py-12 md:pb-14'>
+    <main className='luv-content-page mx-auto w-full max-w-5xl px-4 py-8 pb-28 sm:px-6 sm:py-12 md:pb-14'>
       <header className='relative isolate overflow-hidden rounded-[2rem] border bg-hero p-6 shadow-soft sm:p-9'>
         <div aria-hidden='true' className='pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-primary/10 blur-3xl' />
         <div className='relative'>
