@@ -337,7 +337,7 @@ function Home() {
       </div>
 
       <div className='mx-auto mt-10 max-w-[1440px] space-y-10 px-4 md:px-8'>
-        <section id='hoteis' className='scroll-mt-20 space-y-5'>
+        <section id='hoteis' className='luv-results-section scroll-mt-20 space-y-5'>
           {/* Filtros rápidos em fila; os restantes ficam na gaveta. */}
           <div className='-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0'>
             <button type='button' className={chip(filters.nearby)} aria-pressed={filters.nearby} onClick={() => void toggleNearby()}>Perto de si</button>
