@@ -151,13 +151,18 @@ function RootAppFrame() {
   const isAdmin = account?.role === 'hotel_admin' || account?.role === 'super_admin';
   const panelPath = account?.role === 'super_admin' ? '/admin/geral' : '/admin/hotel';
   const bare = pathname === '/auth' || pathname.startsWith('/auth/');
+  const correctAdminArea = account?.role === 'super_admin'
+    ? pathname.startsWith('/admin/geral')
+    : account?.role === 'hotel_admin'
+      ? pathname.startsWith('/admin/hotel')
+      : false;
   const adminArea = pathname.startsWith('/admin');
 
   useEffect(() => {
-    if (!loading && isAdmin && !adminArea) {
+    if (!loading && isAdmin && !correctAdminArea) {
       void navigate({ to: panelPath, replace: true });
     }
-  }, [loading, isAdmin, adminArea, panelPath, navigate]);
+  }, [loading, isAdmin, correctAdminArea, panelPath, navigate]);
 
   // Evita mostrar por instantes os menus de cliente enquanto se carrega o cargo.
   if (loading && !bare) {
