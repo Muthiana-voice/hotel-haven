@@ -33,7 +33,7 @@ function MapPage() {
   ).length;
 
   return (
-    <main className='mx-auto max-w-[1440px] space-y-5 px-4 py-6 pb-28 sm:px-6 md:py-8 md:pb-10'>
+    <main className='luv-content-page mx-auto max-w-[1440px] space-y-5 px-4 py-6 pb-28 sm:px-6 md:py-8 md:pb-10'>
       <header className='relative isolate overflow-hidden rounded-[2rem] border bg-hero px-5 py-6 shadow-soft sm:px-8 sm:py-8'>
         <div className='absolute -right-10 -top-20 size-64 rounded-full bg-primary/10 blur-3xl' />
         <div className='relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
