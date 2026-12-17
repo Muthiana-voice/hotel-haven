@@ -185,7 +185,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-h-[94vh] max-w-2xl overflow-y-auto rounded-[1.75rem] border-border/70 p-0 shadow-2xl'>
+      <DialogContent className='luv-booking-dialog max-h-[94vh] max-w-2xl overflow-y-auto rounded-[1.75rem] border-border/70 p-0 shadow-2xl'>
         <div className='border-b bg-gradient-to-r from-primary/[0.08] via-background to-secondary/70 px-5 pb-5 pt-6 sm:px-7'>
           <DialogHeader>
             <DialogTitle className='font-display text-2xl font-extrabold tracking-tight sm:text-3xl'>Reserve a sua estadia</DialogTitle>
