@@ -79,6 +79,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(1);
   const [checkinCalendarOpen, setCheckinCalendarOpen] = useState(false);
   const [checkoutCalendarOpen, setCheckoutCalendarOpen] = useState(false);
 
@@ -90,6 +91,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     setGuests(Math.max(1, Math.min(defaults.guests ?? 1, room?.capacity ?? 1)));
     setName(account?.name ?? '');
     setEmail(account?.email ?? '');
+    setStep(1);
     setCheckinCalendarOpen(false);
     setCheckoutCalendarOpen(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,158 +151,218 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     }
   }
 
+  function continueToGuest() {
+    if (!parseLocalDate(checkin) || !parseLocalDate(checkout)) {
+      toast.error('Seleccione datas válidas para a entrada e a saída.');
+      return;
+    }
+    if (checkin < localToday() || nights < 1) {
+      toast.error('Confirme as datas da sua estadia.');
+      return;
+    }
+    if (busyQuery.isFetching) {
+      toast.error('Aguarde pela actualização da disponibilidade.');
+      return;
+    }
+    if (conflict) {
+      toast.error('Este quarto não está disponível para todo o período seleccionado.');
+      return;
+    }
+    if (guests < 1 || guests > (room?.capacity ?? 1)) {
+      toast.error('Ajuste o número de hóspedes à capacidade do quarto.');
+      return;
+    }
+    setStep(2);
+  }
+
+  function continueToReview() {
+    if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
+      toast.error('Preencha o nome e um endereço de e-mail válido.');
+      return;
+    }
+    setStep(3);
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-h-[92vh] max-w-md overflow-y-auto p-5 sm:p-6'>
-        <DialogHeader>
-          <DialogTitle className='font-display text-2xl font-extrabold'>Reservar quarto</DialogTitle>
-        </DialogHeader>
-        {room && (
-          <p className='text-sm text-muted-foreground'>{room.name} · {hotelName}</p>
-        )}
+      <DialogContent className='max-h-[94vh] max-w-2xl overflow-y-auto rounded-[1.75rem] border-border/70 p-0 shadow-2xl'>
+        <div className='border-b bg-gradient-to-r from-primary/[0.08] via-background to-secondary/70 px-5 pb-5 pt-6 sm:px-7'>
+          <DialogHeader>
+            <DialogTitle className='font-display text-2xl font-extrabold tracking-tight sm:text-3xl'>Reserve a sua estadia</DialogTitle>
+          </DialogHeader>
+          <p className='mt-1 text-sm text-muted-foreground'>{room?.name ?? 'Quarto seleccionado'} · {hotelName}</p>
+          <div className='mt-6 grid grid-cols-3 gap-2' aria-label={'Etapa ' + step + ' de 3'}>
+            {[
+              { number: 1, label: 'Estadia' },
+              { number: 2, label: 'Hóspede' },
+              { number: 3, label: 'Revisão' },
+            ].map((item) => (
+              <div key={item.number} className='space-y-2'>
+                <div className={'h-1.5 rounded-full ' + (step >= item.number ? 'bg-primary' : 'bg-border')} />
+                <p className={'text-xs font-semibold ' + (step === item.number ? 'text-primary' : step > item.number ? 'text-foreground' : 'text-muted-foreground')}>
+                  <span className='mr-1'>{String(item.number).padStart(2, '0')}</span>{item.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
 
         {loading ? (
-          <p className='py-6 text-center text-muted-foreground'>A carregar…</p>
+          <p className='py-12 text-center text-muted-foreground'>A carregar os seus dados…</p>
         ) : !account ? (
-          <div className='grid gap-3 py-4 text-center'>
+          <div className='grid gap-3 px-6 py-10 text-center'>
             <p className='font-semibold'>Entre para reservar</p>
-            <p className='text-sm text-muted-foreground'>Com a conta guarda o código da reserva e acompanha o estado em "Minhas reservas".</p>
+            <p className='text-sm text-muted-foreground'>Com a sua conta poderá acompanhar o estado e o código da reserva.</p>
             <Button asChild className='rounded-full'><Link to='/auth'>Entrar ou criar conta</Link></Button>
           </div>
         ) : account.needsProfile ? (
-          <div className='grid gap-3 py-4 text-center'>
+          <div className='grid gap-3 px-6 py-10 text-center'>
             <p className='font-semibold'>Complete o seu perfil para reservar</p>
-            <p className='text-sm text-muted-foreground'>Precisamos do seu nome, apelido e WhatsApp para que o hotel possa confirmar a reserva.</p>
+            <p className='text-sm text-muted-foreground'>Precisamos do seu nome e WhatsApp para que o hotel possa tratar da reserva.</p>
             <Button asChild className='rounded-full'>
               <Link to='/completar-perfil' search={{ next: typeof window === 'undefined' ? undefined : window.location.pathname + window.location.search }}>Completar perfil</Link>
             </Button>
           </div>
         ) : (
-          <form onSubmit={submit} className='space-y-4'>
-            <div className='grid grid-cols-2 gap-3'>
-              <div className='space-y-1.5'>
-                <span className='block text-sm font-medium'>Entrada</span>
-                <Popover open={checkinCalendarOpen} onOpenChange={setCheckinCalendarOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type='button'
-                      variant='outline'
-                      aria-label={'Data de entrada: ' + displayDate(checkin)}
-                      className='h-11 w-full justify-start rounded-xl border bg-muted/60 px-3 text-left font-normal hover:bg-muted'
-                    >
-                      <CalendarDays className='mr-2 size-4 text-muted-foreground' />
-                      <span className={checkin ? 'text-foreground' : 'text-muted-foreground'}>{displayDate(checkin)}</span>
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent align='start' className='w-auto p-2'>
-                    <Calendar
-                      mode='single'
-                      selected={checkinDate}
-                      onSelect={(date) => {
-                        if (!date) return;
-                        const next = toISODate(date);
-                        setCheckin(next);
-                        if (checkout && checkout <= next) setCheckout('');
-                        setCheckinCalendarOpen(false);
-                      }}
-                      disabled={(date) => {
-                        const day = toISODate(date);
-                        return day < today || busyRanges.some((range) => day >= range.check_in && day < range.check_out);
-                      }}
-                      captionLayout='dropdown'
-                      startMonth={todayDate}
-                      endMonth={new Date(todayDate.getFullYear() + 5, 11, 1)}
-                    />
-                  </PopoverContent>
-                </Popover>
+          <form onSubmit={submit} className='px-5 pb-6 pt-5 sm:px-7'>
+            {step === 1 && (
+              <div className='space-y-5'>
+                <div>
+                  <p className='text-sm font-bold text-foreground'>Quando pretende ficar?</p>
+                  <p className='mt-1 text-xs text-muted-foreground'>Escolha as datas e o número de pessoas para a estadia.</p>
+                </div>
+                <div className='grid gap-3 sm:grid-cols-2'>
+                  <div className='space-y-1.5'>
+                    <span className='block text-sm font-medium'>Entrada</span>
+                    <Popover open={checkinCalendarOpen} onOpenChange={setCheckinCalendarOpen}>
+                      <PopoverTrigger asChild>
+                        <Button type='button' variant='outline' aria-label={'Data de entrada: ' + displayDate(checkin)} className='h-12 w-full justify-start rounded-xl border bg-muted/40 px-3 text-left font-normal hover:bg-muted'>
+                          <CalendarDays className='mr-2 size-4 text-primary' />
+                          <span className={checkin ? 'text-foreground' : 'text-muted-foreground'}>{displayDate(checkin)}</span>
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent align='start' className='w-auto p-2'>
+                        <Calendar mode='single' selected={checkinDate} onSelect={(date) => {
+                          if (!date) return;
+                          const next = toISODate(date);
+                          setCheckin(next);
+                          if (checkout && checkout <= next) setCheckout('');
+                          setCheckinCalendarOpen(false);
+                        }} disabled={(date) => {
+                          const day = toISODate(date);
+                          return day < today || busyRanges.some((range) => day >= range.check_in && day < range.check_out);
+                        }} captionLayout='dropdown' startMonth={todayDate} endMonth={new Date(todayDate.getFullYear() + 5, 11, 1)} />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                  <div className='space-y-1.5'>
+                    <span className='block text-sm font-medium'>Saída</span>
+                    <Popover open={checkoutCalendarOpen} onOpenChange={setCheckoutCalendarOpen}>
+                      <PopoverTrigger asChild>
+                        <Button type='button' variant='outline' aria-label={'Data de saída: ' + displayDate(checkout)} className='h-12 w-full justify-start rounded-xl border bg-muted/40 px-3 text-left font-normal hover:bg-muted'>
+                          <CalendarDays className='mr-2 size-4 text-primary' />
+                          <span className={checkout ? 'text-foreground' : 'text-muted-foreground'}>{displayDate(checkout)}</span>
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent align='start' className='w-auto p-2'>
+                        <Calendar mode='single' selected={parseLocalDate(checkout)} onSelect={(date) => {
+                          if (!date) return;
+                          setCheckout(toISODate(date));
+                          setCheckoutCalendarOpen(false);
+                        }} disabled={(date) => {
+                          const day = toISODate(date);
+                          if (day < toISODate(checkoutMin)) return true;
+                          return !!checkin && busyRanges.some((range) => rangesOverlap(checkin, day, range.check_in, range.check_out));
+                        }} captionLayout='dropdown' startMonth={checkinDate ?? todayDate} endMonth={new Date(Math.max(todayDate.getFullYear(), checkinDate?.getFullYear() ?? todayDate.getFullYear()) + 5, 11, 1)} />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </div>
+                {busyQuery.isFetching && <p role='status' className='rounded-xl bg-muted/70 px-3 py-2 text-xs text-muted-foreground'>A actualizar a disponibilidade deste quarto…</p>}
+                {busyQuery.isError && <p role='alert' className='rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950'>Não foi possível actualizar o calendário. A disponibilidade será confirmada novamente pelo servidor. <button type='button' onClick={() => void busyQuery.refetch()} className='ml-1 font-bold underline'>Tentar novamente</button></p>}
+                {conflict && <p role='alert' className='rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>Este quarto já está reservado entre {formatDatePt(conflict.check_in)} e {formatDatePt(conflict.check_out)}. Escolha outras datas.</p>}
+                <div className='rounded-2xl border bg-card p-4'>
+                  <label className='block text-sm font-semibold'>Número de hóspedes
+                    <input type='number' required min={1} max={room?.capacity ?? 1} value={guests} onChange={(e) => setGuests(Number(e.target.value) || 1)} className={input} />
+                  </label>
+                  <p className='mt-2 text-xs text-muted-foreground'>Este quarto recebe até {room?.capacity ?? 1} {room?.capacity === 1 ? 'hóspede' : 'hóspedes'}.</p>
+                </div>
+                <div className='rounded-2xl bg-secondary/70 p-4'>
+                  <div className='flex items-center justify-between gap-3 text-sm'>
+                    <span className='text-muted-foreground'>Preço por noite</span>
+                    <strong>{formatMZN(Number(room?.price_per_night ?? 0))}</strong>
+                  </div>
+                  <div className='mt-2 flex items-end justify-between gap-3'>
+                    <span className='text-sm text-muted-foreground'>{nights > 0 ? nights + (nights === 1 ? ' noite' : ' noites') : 'Seleccione as datas'}</span>
+                    <strong className='font-display text-xl text-primary'>{nights > 0 ? formatMZN(total) : '—'}</strong>
+                  </div>
+                  <p className='mt-2 text-[11px] text-muted-foreground'>Estimativa da estadia. O valor definitivo é validado pelo servidor.</p>
+                </div>
+                <Button type='button' onClick={continueToGuest} className='h-12 w-full rounded-full text-base font-bold' disabled={busyQuery.isFetching || !!conflict}>
+                  Continuar <span aria-hidden='true'>→</span>
+                </Button>
               </div>
-              <div className='space-y-1.5'>
-                <span className='block text-sm font-medium'>Saída</span>
-                <Popover open={checkoutCalendarOpen} onOpenChange={setCheckoutCalendarOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type='button'
-                      variant='outline'
-                      aria-label={'Data de saída: ' + displayDate(checkout)}
-                      className='h-11 w-full justify-start rounded-xl border bg-muted/60 px-3 text-left font-normal hover:bg-muted'
-                    >
-                      <CalendarDays className='mr-2 size-4 text-muted-foreground' />
-                      <span className={checkout ? 'text-foreground' : 'text-muted-foreground'}>{displayDate(checkout)}</span>
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent align='start' className='w-auto p-2'>
-                    <Calendar
-                      mode='single'
-                      selected={parseLocalDate(checkout)}
-                      onSelect={(date) => {
-                        if (!date) return;
-                        setCheckout(toISODate(date));
-                        setCheckoutCalendarOpen(false);
-                      }}
-                      disabled={(date) => {
-                        const day = toISODate(date);
-                        if (day < toISODate(checkoutMin)) return true;
-                        return !!checkin && busyRanges.some((range) => rangesOverlap(checkin, day, range.check_in, range.check_out));
-                      }}
-                      captionLayout='dropdown'
-                      startMonth={checkinDate ?? todayDate}
-                      endMonth={new Date(Math.max(todayDate.getFullYear(), checkinDate?.getFullYear() ?? todayDate.getFullYear()) + 5, 11, 1)}
-                    />
-                  </PopoverContent>
-                </Popover>
+            )}
+
+            {step === 2 && (
+              <div className='space-y-5'>
+                <div>
+                  <p className='text-sm font-bold'>Quem vai ficar hospedado?</p>
+                  <p className='mt-1 text-xs text-muted-foreground'>Confirme os seus dados de contacto para o hotel poder responder.</p>
+                </div>
+                <label className='block text-sm font-medium'>Nome completo
+                  <input required value={name} onChange={(e) => setName(e.target.value)} className={input} autoComplete='name' />
+                </label>
+                <label className='block text-sm font-medium'>E-mail
+                  <input type='email' required value={email} onChange={(e) => setEmail(e.target.value)} className={input} autoComplete='email' />
+                </label>
+                <div className='rounded-2xl border bg-muted/40 p-4'>
+                  <p className='text-sm font-semibold'>WhatsApp de contacto</p>
+                  <p className='mt-1 text-sm'>{formatMzPhone(account.phone)}</p>
+                  <p className='mt-1 text-xs text-muted-foreground'>O hotel poderá utilizar este número para tratar da sua reserva. Pode alterá-lo no <Link to='/perfil' className='font-semibold text-primary underline underline-offset-2'>seu perfil</Link>.</p>
+                </div>
+                <div className='flex gap-3'>
+                  <Button type='button' variant='outline' onClick={() => setStep(1)} className='h-12 flex-1 rounded-full'>Voltar</Button>
+                  <Button type='button' onClick={continueToReview} className='h-12 flex-[2] rounded-full text-base font-bold'>Rever reserva →</Button>
+                </div>
               </div>
-            </div>
-            {busyQuery.isFetching && (
-              <p role='status' className='rounded-xl bg-muted/70 px-3 py-2 text-xs text-muted-foreground'>
-                A actualizar a disponibilidade deste quarto…
-              </p>
             )}
-            {busyQuery.isError && (
-              <p role='alert' className='rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950'>
-                Não foi possível actualizar o calendário de ocupação. A disponibilidade será novamente confirmada pelo servidor.
-                <button type='button' onClick={() => void busyQuery.refetch()} className='ml-1 font-bold underline underline-offset-2'>Tentar novamente</button>
-              </p>
-            )}
-            {conflict && (
-              <p role='alert' className='rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
-                Este quarto já está reservado entre {formatDatePt(conflict.check_in)} e {formatDatePt(conflict.check_out)}. Escolha outras datas.
-              </p>
-            )}
-            {busyRanges.length > 0 && (
-              <p className='text-xs text-muted-foreground'>
-                Datas ocupadas: {busyRanges.slice(0, 6).map((r) => formatDatePt(r.check_in) + ' a ' + formatDatePt(r.check_out)).join(' · ')}
-                {busyRanges.length > 6 ? ' · …' : ''}
-              </p>
-            )}
-            <label className='block text-sm font-medium'>Hóspedes (máx. {room?.capacity ?? 1})
-              <input type='number' required min={1} max={room?.capacity ?? 1} value={guests} onChange={(e) => setGuests(Number(e.target.value) || 1)} className={input} />
-            </label>
-            <label className='block text-sm font-medium'>Nome do hóspede
-              <input required value={name} onChange={(e) => setName(e.target.value)} className={input} autoComplete='name' />
-            </label>
-            <label className='block text-sm font-medium'>E-mail
-              <input type='email' required value={email} onChange={(e) => setEmail(e.target.value)} className={input} autoComplete='email' />
-            </label>
-            <p className='rounded-xl bg-muted/60 px-3 py-2 text-sm'>
-              WhatsApp do contacto: <span className='font-semibold'>{formatMzPhone(account.phone)}</span>
-              <span className='mt-0.5 block text-xs text-muted-foreground'>O hotel usa este número para confirmar a reserva. Pode alterá-lo no <Link to='/perfil' className='underline'>perfil</Link>.</span>
-            </p>
 
-            <div className='rounded-2xl bg-secondary p-4 text-sm'>
-              {nights > 0 ? (
-                <>
-                  <div className='flex justify-between'><span>{nights} noite(s) × {formatMZN(Number(room?.price_per_night ?? 0))}</span></div>
-                  <div className='mt-1 flex justify-between text-base font-extrabold'><span>Total estimado</span><span>{formatMZN(total)}</span></div>
-                  <p className='mt-2 text-xs text-muted-foreground'>O valor final é confirmado pelo servidor. A reserva fica pendente até o hotel a confirmar.</p>
-                </>
-              ) : (
-                <p className='text-muted-foreground'>Escolha as datas para ver o total.</p>
-              )}
-            </div>
-
-            <Button type='submit' className='h-12 w-full rounded-full text-base font-bold' disabled={busy || busyQuery.isFetching || !!conflict}>
-              {busy ? <><Loader2 className='animate-spin' />A reservar…</> : 'Confirmar reserva'}
-            </Button>
+            {step === 3 && (
+              <div className='space-y-5'>
+                <div>
+                  <p className='text-sm font-bold'>Confirme os detalhes antes de enviar</p>
+                  <p className='mt-1 text-xs text-muted-foreground'>O pedido só fica confirmado depois da resposta do hotel.</p>
+                </div>
+                <div className='overflow-hidden rounded-2xl border'>
+                  <div className='bg-muted/50 p-4'>
+                    <p className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>A sua estadia</p>
+                    <p className='mt-1 font-display text-xl font-extrabold'>{hotelName}</p>
+                    <p className='text-sm text-muted-foreground'>{room?.name}</p>
+                  </div>
+                  <div className='grid grid-cols-2 gap-3 p-4 text-sm'>
+                    <div><p className='text-xs text-muted-foreground'>Entrada</p><strong>{displayDate(checkin)}</strong></div>
+                    <div><p className='text-xs text-muted-foreground'>Saída</p><strong>{displayDate(checkout)}</strong></div>
+                    <div><p className='text-xs text-muted-foreground'>Hóspedes</p><strong>{guests}</strong></div>
+                    <div><p className='text-xs text-muted-foreground'>Duração</p><strong>{nights} {nights === 1 ? 'noite' : 'noites'}</strong></div>
+                  </div>
+                  <div className='border-t bg-secondary/60 p-4'>
+                    <div className='flex justify-between text-sm'><span className='text-muted-foreground'>Preço por noite</span><strong>{formatMZN(Number(room?.price_per_night ?? 0))}</strong></div>
+                    <div className='mt-2 flex justify-between text-base'><span className='font-semibold'>Total estimado</span><strong className='font-display text-2xl text-primary'>{formatMZN(total)}</strong></div>
+                  </div>
+                </div>
+                <div className='rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs leading-relaxed text-emerald-900'>
+                  <p className='font-semibold'>Reserva segura e preço transparente</p>
+                  <p className='mt-1'>A LUV CONECT volta a verificar a disponibilidade e o preço no momento do envio. O pedido ficará pendente até o hotel confirmar.</p>
+                </div>
+                <div className='flex gap-3'>
+                  <Button type='button' variant='outline' onClick={() => setStep(2)} className='h-12 flex-1 rounded-full'>Voltar</Button>
+                  <Button type='submit' className='h-12 flex-[2] rounded-full text-base font-bold shadow-soft' disabled={busy || busyQuery.isFetching || !!conflict}>
+                    {busy ? <><Loader2 className='animate-spin' />A enviar…</> : 'Enviar pedido de reserva'}
+                  </Button>
+                </div>
+              </div>
+            )}
           </form>
         )}
       </DialogContent>
