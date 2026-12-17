@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useNavigate,
   useRouterState,
   HeadContent,
   Scripts,
@@ -16,10 +17,12 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { BottomNav } from '@/components/BottomNav';
 import { CompareBar } from '@/components/CompareBar';
 import { PageViewTracker } from '@/components/PageViewTracker';
+import { ShieldCheck } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
 import { AccountProvider } from '@/lib/use-account';
 import appCss from '../styles.css?url';
 import { reportLovableError } from '../lib/lovable-error-reporting';
+import { useAccount } from '@/lib/use-account';
 
 function NotFoundComponent() {
   return (
@@ -127,33 +130,68 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // O ecrã de login ocupa a página toda, sem menu lateral nem barra inferior.
-  const bare = pathname === '/auth' || pathname.startsWith('/auth/');
-  // Sem barra de baixo no login, nos painéis de admin e na página do hotel
-  // (a página do hotel tem a sua própria barra fixa "Escolher quarto").
-  const hideBottomNav = bare || pathname === '/completar-perfil' || pathname.startsWith('/admin') || pathname.startsWith('/hotel/');
 
   return (
     <QueryClientProvider client={queryClient}>
       <AccountProvider>
-        {bare ? (
-          // Required: nested routes render here. Removing <Outlet /> breaks all child routes.
-          <Outlet />
-        ) : (
-          <div className='luv-app-shell flex min-h-screen flex-col bg-background'>
-            <SiteHeader />
-            <div className={hideBottomNav ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
-              <Outlet />
-            </div>
-            <SiteFooter />
-          </div>
-        )}
-        {!hideBottomNav && <BottomNav />}
-        {!bare && <CompareBar />}
-        <Toaster />
-        <PageViewTracker />
+        <RootAppFrame />
       </AccountProvider>
     </QueryClientProvider>
+  );
+}
+
+/**
+ * A moldura muda por cargo: contas administrativas ficam dentro da área de gestão,
+ * sem navegação pública, reservas de hóspede, comparação ou rodapé comercial.
+ */
+function RootAppFrame() {
+  const { account, loading } = useAccount();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  const isAdmin = account?.role === 'hotel_admin' || account?.role === 'super_admin';
+  const panelPath = account?.role === 'super_admin' ? '/admin/geral' : '/admin/hotel';
+  const bare = pathname === '/auth' || pathname.startsWith('/auth/');
+  const adminArea = pathname.startsWith('/admin');
+
+  useEffect(() => {
+    if (!loading && isAdmin && !adminArea) {
+      void navigate({ to: panelPath, replace: true });
+    }
+  }, [loading, isAdmin, adminArea, panelPath, navigate]);
+
+  // Evita mostrar por instantes os menus de cliente enquanto se carrega o cargo.
+  if (loading && !bare) {
+    return (
+      <div className='grid min-h-screen place-items-center bg-background'>
+        <div className='flex flex-col items-center gap-3 text-center'>
+          <span className='grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary'><ShieldCheck className='size-6' /></span>
+          <p className='text-sm font-semibold text-muted-foreground'>A preparar a sua área LUV CONECT…</p>
+        </div>
+        <Toaster />
+      </div>
+    );
+  }
+
+  const hideBottomNav = bare || pathname === '/completar-perfil' || adminArea || pathname.startsWith('/hotel/');
+  const adminFrame = isAdmin;
+
+  return (
+    <>
+      {bare ? (
+        <Outlet />
+      ) : (
+        <div className='luv-app-shell flex min-h-screen flex-col bg-background'>
+          <SiteHeader />
+          <div className={hideBottomNav || adminFrame ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
+            <Outlet />
+          </div>
+          {!adminFrame && <SiteFooter />}
+        </div>
+      )}
+      {!hideBottomNav && !adminFrame && <BottomNav />}
+      {!bare && !adminFrame && <CompareBar />}
+      <Toaster />
+      <PageViewTracker />
+    </>
   );
 }
