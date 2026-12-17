@@ -235,7 +235,7 @@ function AuthPage() {
   }
 
   return (
-    <main className='grid min-h-screen bg-background text-foreground lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]'>
+    <main className='luv-auth-page grid min-h-screen bg-background text-foreground lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]'>
       <aside className='relative hidden min-h-screen overflow-hidden bg-[#111C3B] p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16'>
         <Link to='/' search={{}} aria-label='Voltar à página inicial' className='inline-flex w-fit rounded-2xl bg-white px-3 py-2.5 shadow-soft'><Logo size={44} /></Link>
         <div className='relative z-10 max-w-lg'>
