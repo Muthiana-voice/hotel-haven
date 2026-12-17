@@ -173,3 +173,13 @@ Atualizar sempre que o dono decidir algo novo.
 - Ficheiros: `src/styles.css`, `src/routes/mapa.tsx`, `src/routes/reservas.tsx`, `src/routes/perfil.tsx`, `src/routes/auth.tsx`, `src/routes/completar-perfil.tsx`, `src/components/InfoPage.tsx`.
 - Commits: `04285887`, `7acfd381`, `b69dd241`, `1dd25466`, `91589ff5`, `997a904b`, `825ba32d`.
 - CI #221 está em execução. A compilação, TypeScript e testes ainda não estão confirmados.
+
+## Separação de navegação por perfil administrativo (18 dez 2026)
+- A moldura global agora consulta o cargo carregado em `AccountProvider` antes de apresentar a navegação, evitando mostrar menus de cliente durante o carregamento.
+- `super_admin` é encaminhado para `/admin/geral`; `hotel_admin` é encaminhado para `/admin/hotel`. Acesso a outras áreas administrativas redirecciona para o painel correspondente ao cargo.
+- Contas administrativas recebem cabeçalho e menu lateral próprios, com acesso ao respectivo painel e opção de terminar sessão. Não recebem menu de pesquisa pública, mapa, comparar, reservas de hóspede, perfil de cliente, barra inferior, rodapé comercial ou CompareBar.
+- Clientes mantêm a navegação pública existente.
+- Ficheiros: `src/routes/__root.tsx`, `src/components/SiteHeader.tsx`, `src/components/SideMenu.tsx`.
+- Commits: `dc0c1cc1`, `3700128c`, `c7b9253b`; ajustes finais `pendentes`.
+- Segurança de dados continua dependente das verificações de rota existentes e, sobretudo, das políticas RLS no Supabase. Esta alteração é de apresentação/navegação, não substitui autorização no servidor.
+- CI #229 ainda em execução; não declarar build/testes aprovados até terminar.
