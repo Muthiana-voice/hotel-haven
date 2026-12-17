@@ -44,7 +44,7 @@ export function HotelCard({ hotel, search, onShowMap }: { hotel: HotelView; sear
   }
 
   return (
-    <article className='luv-card group flex min-w-0 flex-col overflow-hidden shadow-soft transition duration-300 hover:border-[var(--luv-ocean)]/30 md:hover:-translate-y-1 md:hover:shadow-lift'>
+    <article className='luv-card luv-hotel-card group flex min-w-0 flex-col overflow-hidden shadow-soft transition duration-300 hover:border-[var(--luv-ocean)]/30 md:hover:-translate-y-1 md:hover:shadow-lift'>
       <div className='relative isolate overflow-hidden bg-muted'>
         <Link to='/hotel/$id' params={{ id: hotel.id }} search={search} aria-label={'Ver ' + hotel.name} className='block'>
           <ImagePlaceholder
