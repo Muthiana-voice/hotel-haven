@@ -141,7 +141,7 @@ function RootComponent() {
           // Required: nested routes render here. Removing <Outlet /> breaks all child routes.
           <Outlet />
         ) : (
-          <div className='flex min-h-screen flex-col bg-background'>
+          <div className='luv-app-shell flex min-h-screen flex-col bg-background'>
             <SiteHeader />
             <div className={hideBottomNav ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
               <Outlet />
