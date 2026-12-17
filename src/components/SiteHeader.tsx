@@ -29,7 +29,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className='sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl'>
+    <header className='luv-site-header sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl'>
       <div className='mx-auto flex h-[70px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8'>
         <div className='flex min-w-0 items-center gap-3'>
           <SideMenu />
