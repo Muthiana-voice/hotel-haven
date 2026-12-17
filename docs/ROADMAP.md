@@ -165,3 +165,11 @@ Atualizar sempre que o dono decidir algo novo.
 - Ficheiros alterados nesta fase: `src/styles.css`, `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/components/SiteHeader.tsx`, `src/components/SiteFooter.tsx`, `src/components/HotelCard.tsx`, `src/components/BottomNav.tsx`.
 - Commits: `309fb27c`, `1b2e27ff`, `853cdcde`, `6d9f209a`, `8f4044e9`, `0142594f`, `01ad0a3c`, `a8d6ebc1`.
 - CI da fase: execução ainda pendente; não declarar build, TypeScript, lint ou testes aprovados até o GitHub Actions terminar.
+
+## Continuação da identidade visual das páginas internas (18 dez 2026)
+- Aplicado o sistema visual comum às páginas de mapa, reservas, perfil, completar perfil, autenticação e páginas informativas.
+- Cabeçalhos de páginas internas receberam superfícies claras com gradientes discretos; formulários ganharam campos, foco e botões consistentes; autenticação passou a usar o gradiente oceano da marca.
+- Mantida a lógica funcional das rotas e dos formulários. Sem alterações a dados, Auth, RLS, pagamentos, Storage ou integrações.
+- Ficheiros: `src/styles.css`, `src/routes/mapa.tsx`, `src/routes/reservas.tsx`, `src/routes/perfil.tsx`, `src/routes/auth.tsx`, `src/routes/completar-perfil.tsx`, `src/components/InfoPage.tsx`.
+- Commits: `04285887`, `7acfd381`, `b69dd241`, `1dd25466`, `91589ff5`, `997a904b`, `825ba32d`.
+- CI #221 está em execução. A compilação, TypeScript e testes ainda não estão confirmados.
