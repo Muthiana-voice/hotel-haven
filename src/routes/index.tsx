@@ -268,7 +268,7 @@ function Home() {
   const loaded = !isPending && !isError;
 
   return (
-    <main className='luv-home pb-28 md:pb-12'>
+    <main className='luv-home luv-home-page pb-28 md:pb-12'>
       <section className='px-4 pb-2 pt-3 md:px-8 md:pt-7' aria-label='Destaques LUV CONECT'>
         <div
           className='relative mx-auto min-h-[250px] max-w-[1440px] overflow-hidden rounded-[1.5rem] bg-[var(--luv-ocean-deep)] shadow-[0_24px_60px_-28px_rgba(8,75,84,0.55)] sm:min-h-[400px] sm:rounded-[2rem]'
@@ -332,11 +332,11 @@ function Home() {
         </div>
       </section>
 
-      <div className='relative z-10 mx-auto -mt-6 max-w-5xl px-4 md:-mt-14 md:px-6'>
+      <div className='luv-search-wrap relative z-10 mx-auto -mt-6 max-w-5xl px-4 md:-mt-14 md:px-6'>
         <SearchBar initial={search} />
       </div>
 
-      <div className='mx-auto mt-10 max-w-[1440px] space-y-10 px-4 md:px-8'>
+      <div className='luv-results-wrap mx-auto mt-10 max-w-[1440px] space-y-10 px-4 md:px-8'>
         <section id='hoteis' className='luv-results-section scroll-mt-20 space-y-5'>
           {/* Filtros rápidos em fila; os restantes ficam na gaveta. */}
           <div className='-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0'>
