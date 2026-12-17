@@ -791,3 +791,75 @@
   .luv-hotel-card > div:first-child img { aspect-ratio: 1.05 / 1; }
   .luv-site-footer { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
 }
+
+
+@layer components {
+  .luv-content-page {
+    max-width: 1480px;
+    padding-top: clamp(1.5rem, 3vw, 2.75rem);
+    color: #203b3b;
+  }
+  .luv-content-page > header,
+  .luv-content-page > section:first-child:has(> div > h1) {
+    border: 1px solid #e1e9e3;
+    border-radius: 24px;
+    background: linear-gradient(120deg, #eaf3ef 0%, #f7f7f0 62%, #f9eee8 100%);
+    box-shadow: 0 12px 34px rgb(20 55 51 / 6%);
+  }
+  .luv-content-page > header h1,
+  .luv-content-page > section:first-child h1 {
+    color: #193d3e;
+    letter-spacing: -.045em;
+  }
+  .luv-content-page > :is(section, div) > .rounded-3xl,
+  .luv-content-page > .rounded-\[2rem\] {
+    border-color: #e1e8e2;
+    border-radius: 20px;
+    box-shadow: 0 6px 22px rgb(20 55 51 / 5%);
+  }
+  .luv-content-page :is(input:not([type="checkbox"]):not([type="file"]), select, textarea) {
+    border: 1px solid #dce5de;
+    border-radius: 12px;
+    background: #fff;
+    color: #203b3b;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .luv-content-page :is(input, select, textarea):focus-visible {
+    border-color: #26868a;
+    box-shadow: 0 0 0 3px rgb(18 107 112 / 12%);
+  }
+  .luv-content-page button[data-slot="button"] {
+    min-height: 42px;
+    border-radius: 12px;
+    font-weight: 750;
+  }
+  .luv-auth-page {
+    background: #f5f7f3;
+  }
+  .luv-auth-page > aside {
+    background: linear-gradient(145deg, #0b454b 0%, #126b70 58%, #244d4a 100%);
+  }
+  .luv-auth-page > aside p:first-child { color: #f2b59a; }
+  .luv-auth-page > section,
+  .luv-auth-page > div {
+    background: #f8faf7;
+  }
+  .luv-auth-page form {
+    border-radius: 24px;
+  }
+  .luv-auth-page input:not([type="checkbox"]) {
+    min-height: 46px;
+    border: 1px solid #dce5de;
+    border-radius: 12px;
+    background: #fff;
+  }
+}
+@media (max-width: 640px) {
+  .luv-content-page { padding-top: 1rem; }
+  .luv-content-page > header,
+  .luv-content-page > section:first-child:has(> div > h1) {
+    border-radius: 19px;
+  }
+  .luv-content-page > header h1,
+  .luv-content-page > section:first-child h1 { font-size: 1.8rem; }
+}
