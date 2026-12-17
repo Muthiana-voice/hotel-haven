@@ -92,25 +92,25 @@
   --luv-muted: #6D7C78;
   --luv-line: #E4E7DE;
   --luv-white: #FFFFFF;
-  --background: oklch(0.99 0.004 265);
-  --foreground: oklch(0.21 0.03 265);
+  --background: oklch(0.985 0.008 92);
+  --foreground: oklch(0.25 0.035 190);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.03 265);
+  --card-foreground: oklch(0.25 0.035 190);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.03 265);
-  --primary: oklch(0.54 0.19 263);
-  --primary-foreground: oklch(0.99 0.005 265);
-  --secondary: oklch(0.96 0.02 265);
-  --secondary-foreground: oklch(0.32 0.08 265);
-  --muted: oklch(0.965 0.008 265);
-  --muted-foreground: oklch(0.48 0.03 265);
-  --accent: oklch(0.82 0.15 82);
-  --accent-foreground: oklch(0.25 0.05 80);
+  --popover-foreground: oklch(0.25 0.035 190);
+  --primary: oklch(0.48 0.085 205);
+  --primary-foreground: oklch(0.99 0.004 95);
+  --secondary: oklch(0.95 0.018 105);
+  --secondary-foreground: oklch(0.32 0.055 195);
+  --muted: oklch(0.965 0.012 100);
+  --muted-foreground: oklch(0.50 0.025 190);
+  --accent: oklch(0.78 0.105 48);
+  --accent-foreground: oklch(0.29 0.045 35);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(0.92 0.012 265);
   --input: oklch(0.9 0.014 265);
-  --ring: oklch(0.54 0.19 263);
+  --ring: oklch(0.48 0.085 205);
   --violet: oklch(0.6 0.19 295);
   --violet-foreground: oklch(0.99 0.005 295);
   --violet-soft: oklch(0.95 0.035 295);
@@ -121,19 +121,19 @@
   --warning: oklch(0.75 0.15 65);
   --warning-soft: oklch(0.96 0.05 80);
   --warning-ink: oklch(0.45 0.1 60);
-  --chart-1: oklch(0.54 0.19 263);
+  --chart-1: oklch(0.48 0.085 205);
   --chart-2: oklch(0.6 0.19 295);
   --chart-3: oklch(0.58 0.15 152);
   --chart-4: oklch(0.82 0.15 82);
   --chart-5: oklch(0.65 0.2 25);
   --sidebar: oklch(0.99 0.006 265);
   --sidebar-foreground: oklch(0.21 0.03 265);
-  --sidebar-primary: oklch(0.54 0.19 263);
+  --sidebar-primary: oklch(0.48 0.085 205);
   --sidebar-primary-foreground: oklch(0.99 0.005 265);
   --sidebar-accent: oklch(0.94 0.035 265);
   --sidebar-accent-foreground: oklch(0.3 0.09 265);
   --sidebar-border: oklch(0.92 0.012 265);
-  --sidebar-ring: oklch(0.54 0.19 263);
+  --sidebar-ring: oklch(0.48 0.085 205);
   --gradient-hero: radial-gradient(ellipse at top right, color-mix(in oklab, var(--violet) 14%, transparent), transparent 55%), radial-gradient(ellipse at top left, color-mix(in oklab, var(--primary) 12%, transparent), transparent 55%), linear-gradient(180deg, var(--secondary), var(--background));
 }
 
@@ -403,5 +403,162 @@
   .luv-field:focus-visible {
     border-color: var(--luv-ocean);
     box-shadow: 0 0 0 3px rgb(11 101 112 / 12%);
+  }
+}
+
+
+/* LUV CONECT — acabamento editorial da experiência de quartos e reservas. */
+@layer components {
+  .hotel-detail-page {
+    max-width: 1320px;
+    padding-top: clamp(1rem, 2.5vw, 2rem);
+    color: var(--luv-ink);
+  }
+
+  .hotel-detail-page > section:first-of-type {
+    margin-top: .5rem;
+  }
+
+  .hotel-detail-page > section:first-of-type > div:first-child {
+    border: 1px solid rgb(255 255 255 / 75%);
+    border-radius: 1.65rem;
+    background: #e9eeea;
+    box-shadow: 0 18px 48px rgb(25 60 64 / 10%);
+  }
+
+  .hotel-detail-page #quartos {
+    margin-top: clamp(2.5rem, 5vw, 4.25rem);
+    border: 1px solid #e5e8df;
+    border-radius: 1.75rem;
+    background: linear-gradient(180deg, #fff 0%, #fbfcf9 100%);
+    padding: clamp(1rem, 2.6vw, 2rem);
+    box-shadow: 0 12px 36px rgb(25 60 64 / 5%);
+  }
+
+  .hotel-detail-page #quartos > div:first-child {
+    border-bottom-color: #dce6e1;
+    padding-bottom: 1.25rem;
+  }
+
+  .hotel-detail-page #quartos > div:nth-child(2) {
+    border: 1px solid #d8e9e4;
+    border-radius: 1rem;
+    background: linear-gradient(100deg, #e7f4ef 0%, #f8f6ed 100%);
+    padding: 1rem 1.2rem;
+  }
+
+  .hotel-detail-page #quartos article {
+    overflow: hidden;
+    border: 1px solid #e1e7e1;
+    border-radius: 1.35rem;
+    background: #fff;
+    box-shadow: 0 5px 18px rgb(25 60 64 / 6%);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+
+  .hotel-detail-page #quartos article:hover {
+    transform: translateY(-4px);
+    border-color: #b8d5cb;
+    box-shadow: 0 18px 34px rgb(25 60 64 / 12%);
+  }
+
+  .hotel-detail-page #quartos article > div:first-child {
+    background: #e8eee9;
+  }
+
+  .hotel-detail-page #quartos article h3 {
+    color: #174b4b;
+    letter-spacing: -.025em;
+  }
+
+  .hotel-detail-page #quartos article .text-primary {
+    color: #0b6570;
+  }
+
+  .hotel-detail-page #quartos article button {
+    min-height: 2.9rem;
+    border: 1px solid #0b6570;
+    background: #0b6570;
+    color: #fff;
+    box-shadow: 0 5px 14px rgb(11 101 112 / 16%);
+    transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+
+  .hotel-detail-page #quartos article button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #084b54;
+    box-shadow: 0 8px 20px rgb(11 101 112 / 22%);
+  }
+
+  .hotel-detail-page #quartos article button:disabled {
+    border-color: #d8ded9;
+    background: #eef1ed;
+    color: #77837c;
+    box-shadow: none;
+  }
+
+  .luv-booking-dialog {
+    overflow: hidden;
+    border: 1px solid #dce7e1 !important;
+    border-radius: 1.5rem !important;
+    background: #fffefa !important;
+    box-shadow: 0 28px 80px rgb(16 46 43 / 24%) !important;
+  }
+
+  .luv-booking-dialog > div:first-child {
+    background: linear-gradient(115deg, #e7f3ef 0%, #f8f5e9 100%) !important;
+    border-bottom: 1px solid #dce8e1 !important;
+  }
+
+  .luv-booking-dialog input:not([type="checkbox"]) {
+    width: 100%;
+    min-height: 2.9rem;
+    margin-top: .4rem;
+    border: 1px solid #dce4dc;
+    border-radius: .8rem;
+    background: #fff;
+    padding: .65rem .85rem;
+    color: #193c40;
+    outline: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .luv-booking-dialog input:focus-visible {
+    border-color: #0b6570;
+    box-shadow: 0 0 0 3px rgb(11 101 112 / 12%);
+  }
+
+  .luv-booking-dialog button[data-slot="button"] {
+    font-weight: 750;
+    letter-spacing: -.01em;
+  }
+}
+
+@media (max-width: 640px) {
+  .hotel-detail-page {
+    padding-left: .85rem;
+    padding-right: .85rem;
+  }
+
+  .hotel-detail-page #quartos {
+    margin-left: -.15rem;
+    margin-right: -.15rem;
+    border-radius: 1.25rem;
+    padding: .9rem;
+  }
+
+  .hotel-detail-page #quartos article {
+    border-radius: 1.15rem;
+  }
+
+  .hotel-detail-page #quartos article > div:first-child img {
+    aspect-ratio: 16 / 10;
+  }
+
+  .luv-booking-dialog {
+    max-height: 92dvh !important;
+    width: calc(100vw - 1rem) !important;
+    max-width: 42rem !important;
+    border-radius: 1.2rem !important;
   }
 }
