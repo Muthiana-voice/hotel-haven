@@ -11,7 +11,7 @@ const links = [
 
 export function SiteFooter() {
   return (
-    <footer className='mt-auto border-t border-white/10 bg-[#111C3B] px-4 pb-28 pt-10 text-white/75 md:px-6 md:pb-10'>
+    <footer className='luv-site-footer mt-auto border-t border-white/10 bg-[#111C3B] px-4 pb-28 pt-10 text-white/75 md:px-6 md:pb-10'>
       <div className='mx-auto max-w-[1440px]'>
         <div className='grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-start'>
           <div>
