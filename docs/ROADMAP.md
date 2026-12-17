@@ -146,3 +146,12 @@ Atualizar sempre que o dono decidir algo novo.
 - GitHub Actions execução #125, commit `a09a575`: instalação, build e TypeScript passaram.
 - O incremento do preço foi uniformizado: cada toque em `+` ou `−` altera o limite em 500 MZN; o estado inicial é “Sem limite”.
 - O lint continua a falhar com 2.802 erros e 10 avisos em 77 ficheiros, sobretudo Prettier. Os testes são ignorados depois do lint; não declarar testes aprovados.
+
+## Redesenho do percurso de quartos e reservas (18 dez 2026)
+- A página de quartos em `/hotel/:id` passou a apresentar cartões responsivos em grelha, com fotografias, capacidade, comodidades, preço por noite e total estimado quando as datas estão seleccionadas.
+- A secção inclui informação de confiança, estados reais de disponibilidade e aviso de que o pedido depende da confirmação do hotel. Não são inventadas quantidades de quartos restantes nem descontos.
+- O diálogo de reserva foi reorganizado em três etapas: Estadia, Hóspede e Revisão. A última etapa apresenta o resumo antes de enviar o pedido.
+- Mantida a RPC `create_booking`, a verificação de datas ocupadas, validação de capacidade, WhatsApp do perfil, cálculo autoritativo do total no servidor, estados de reserva e invalidação das consultas.
+- Alterações limitadas a `src/routes/hotel.$id.tsx` e `src/components/BookingDialog.tsx`; sem alterações ao esquema Supabase, Auth, RLS, pagamentos, painéis administrativos ou ficheiros gerados.
+- Commits: `0d775223` (fluxo em três etapas) e `3ad82c29` (cartões e apresentação dos quartos).
+- Aguardando confirmação do GitHub Actions para build, TypeScript e testes; não declarar validação concluída até os checks terminarem.
