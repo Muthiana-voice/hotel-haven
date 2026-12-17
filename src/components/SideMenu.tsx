@@ -66,11 +66,6 @@ export function SideMenu() {
               {isSuperAdmin ? <ShieldCheck className='size-5' /> : <Building2 className='size-5' />}
               {isSuperAdmin ? 'Painel de administração' : 'Painel do meu hotel'}
             </Link>
-            {isSuperAdmin && (
-              <Link to='/admin/hotel' onClick={close} className={cn(row, pathname.startsWith('/admin/hotel') && rowActive)}>
-                <Building2 className='size-5' />Gestão de hotéis
-              </Link>
-            )}
             <p className='px-3 pt-3 text-xs leading-relaxed text-muted-foreground'>
               Área reservada. As opções de pesquisa e reserva de alojamentos não estão disponíveis nesta conta.
             </p>
@@ -134,11 +129,13 @@ export function SideMenu() {
               <LogOut className='size-4' />Terminar sessão
             </Button>
           )}
-          <p className='flex flex-wrap justify-center gap-x-3 pt-1 text-xs text-muted-foreground'>
-            <Link to='/termos' onClick={close} className='underline-offset-4 hover:underline'>Termos</Link>
-            <Link to='/privacidade' onClick={close} className='underline-offset-4 hover:underline'>Privacidade</Link>
-            <span>PT · MZN</span>
-          </p>
+          {!isHotelAdmin && (
+            <p className='flex flex-wrap justify-center gap-x-3 pt-1 text-xs text-muted-foreground'>
+              <Link to='/termos' onClick={close} className='underline-offset-4 hover:underline'>Termos</Link>
+              <Link to='/privacidade' onClick={close} className='underline-offset-4 hover:underline'>Privacidade</Link>
+              <span>PT · MZN</span>
+            </p>
+          )}
         </div>
       </SheetContent>
     </Sheet>
