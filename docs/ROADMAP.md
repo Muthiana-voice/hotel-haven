@@ -155,3 +155,13 @@ Atualizar sempre que o dono decidir algo novo.
 - Alterações limitadas a `src/routes/hotel.$id.tsx` e `src/components/BookingDialog.tsx`; sem alterações ao esquema Supabase, Auth, RLS, pagamentos, painéis administrativos ou ficheiros gerados.
 - Commits: `0d775223` (fluxo em três etapas) e `3ad82c29` (cartões e apresentação dos quartos).
 - Aguardando confirmação do GitHub Actions para build, TypeScript e testes; não declarar validação concluída até os checks terminarem.
+
+## Evolução visual global inspirada em plataformas de hotelaria (18 dez 2026)
+- Criado um sistema visual transversal com paleta oceano/areia/coral, superfícies mais limpas, hierarquia tipográfica, estados de foco, sombras e bordas coerentes.
+- Aplicado à estrutura global, navegação desktop, rodapé, navegação móvel, página inicial, bloco de pesquisa, secção de resultados e cartões de hotéis.
+- A pesquisa recebeu maior destaque e uma superfície própria; os cartões de hotel receberam acabamento consistente e melhor separação entre fotografia, localização, comodidades e acções.
+- Referências funcionais consideradas: clareza de pesquisa e resultados do Booking.com, comparação do trivago, apresentação de alojamentos do Hotels.com e simplicidade móvel do Airbnb. Sem reproduzir marca, conteúdo ou layout proprietário.
+- Mantidas as funções de pesquisa, filtros, comparação, favoritos, mapa, disponibilidade e reservas. Sem alterações ao esquema/dados Supabase, Auth, RLS, pagamentos, Storage ou configuração Render.
+- Ficheiros alterados nesta fase: `src/styles.css`, `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/components/SiteHeader.tsx`, `src/components/SiteFooter.tsx`, `src/components/HotelCard.tsx`, `src/components/BottomNav.tsx`.
+- Commits: `309fb27c`, `1b2e27ff`, `853cdcde`, `6d9f209a`, `8f4044e9`, `0142594f`, `01ad0a3c`, `a8d6ebc1`.
+- CI da fase: execução ainda pendente; não declarar build, TypeScript, lint ou testes aprovados até o GitHub Actions terminar.
