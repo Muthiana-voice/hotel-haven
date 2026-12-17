@@ -328,137 +328,114 @@ function HotelPage() {
         </div>
       </div>
 
-      {/* Quartos */}
+      {/* Quartos e reservas — cartões inspirados na referência, com identidade LUV CONECT */}
       <section id="quartos" className="mt-10 scroll-mt-24">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-4">
+        <div className="mb-5 flex flex-col gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div><p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">A sua estadia</p><h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Quartos disponíveis</h2></div>
-            <p className="text-xs text-muted-foreground">Escolha a opção ideal para a sua estadia</p>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-primary">Escolha a sua estadia</p>
+            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Quartos e reservas</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Compare as opções e escolha o quarto ideal para si.</p>
           </div>
           {stay && (
-            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground" aria-live="polite">
-              {availabilityChecking
-                ? "A verificar disponibilidade…"
-                : availabilityFailed
-                  ? "Disponibilidade por confirmar"
-                  : `${formatDatePt(stay.checkIn)} até ${formatDatePt(stay.checkOut)}`}
-            </span>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-full border bg-card px-3 py-2 font-semibold text-foreground">{formatDatePt(stay.checkIn)} — {formatDatePt(stay.checkOut)}</span>
+              <span className="rounded-full border bg-card px-3 py-2 font-semibold text-foreground">{guests} {guests === 1 ? "hóspede" : "hóspedes"}</span>
+            </div>
           )}
         </div>
 
-        {rooms.length === 0 ? (
-          <div className="rounded-3xl border border-dashed bg-card p-12 text-center text-sm text-muted-foreground shadow-soft">
-            Nenhum quarto registado de momento para este hotel.
+        <div className="mb-5 grid gap-3 rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/[0.08] via-card to-secondary/60 p-4 sm:grid-cols-[1.15fr_1fr_1fr] sm:items-center sm:px-5">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><ShieldCheck className="size-5" /></span>
+            <div><p className="text-sm font-extrabold text-foreground">Reserve com confiança</p><p className="text-xs text-muted-foreground">Pedido acompanhado na sua conta</p></div>
           </div>
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><span className="size-2 rounded-full bg-emerald-500" /> Disponibilidade verificada antes do envio</div>
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><span className="size-2 rounded-full bg-emerald-500" /> Preços apresentados em meticais (MZN)</div>
+        </div>
+
+        {stay && availabilityChecking && (
+          <div role="status" className="mb-4 flex items-center gap-2 rounded-xl border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" /> A confirmar quais quartos estão disponíveis para as datas seleccionadas…
+          </div>
+        )}
+        {stay && availabilityFailed && (
+          <div role="alert" className="mb-4 flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+            <p>Não foi possível confirmar a disponibilidade. Por segurança, os pedidos de reserva ficam temporariamente desactivados até a verificação terminar.</p>
+            <Button type="button" variant="outline" className="shrink-0 rounded-full border-amber-400 bg-white" disabled={availability.isFetching} onClick={() => void availability.refetch()}>
+              {availability.isFetching ? "A verificar…" : "Tentar novamente"}
+            </Button>
+          </div>
+        )}
+
+        {rooms.length === 0 ? (
+          <div className="rounded-3xl border border-dashed bg-card p-12 text-center text-sm text-muted-foreground shadow-soft">Nenhum quarto registado de momento para este hotel.</div>
         ) : (
-          <div className="space-y-4">
-            {stay && availabilityFailed && (
-              <div
-                role="alert"
-                className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <p>
-                  Não foi possível confirmar a disponibilidade destes quartos. Por segurança, as reservas
-                  ficam temporariamente desactivadas até a verificação ser concluída.
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="shrink-0 rounded-full border-amber-400 bg-white"
-                  disabled={availability.isFetching}
-                  onClick={() => void availability.refetch()}
-                >
-                  {availability.isFetching ? "A verificar…" : "Tentar novamente"}
-                </Button>
-              </div>
-            )}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {rooms.map((r) => {
               const fits = r.capacity >= guests;
               const free = !stay || (availabilityConfirmed && !!availability.data?.roomIds.includes(r.id));
               const unavailable = !!stay && availabilityConfirmed && !free;
+              const nights = stay ? Math.max(0, Math.round((new Date(stay.checkOut + "T00:00:00").getTime() - new Date(stay.checkIn + "T00:00:00").getTime()) / 86400000)) : 0;
+              const roomTotal = nights > 0 ? nights * Number(r.price_per_night) : null;
 
               return (
-                <article
-                  key={r.id}
-                  className="group grid gap-4 overflow-hidden rounded-[1.65rem] border bg-card p-3.5 shadow-soft transition duration-200 hover:border-primary/25 hover:shadow-lift sm:grid-cols-[240px_1fr_auto] sm:p-5"
-                >
-                  <div className="relative overflow-hidden rounded-[1.35rem] bg-muted">
-                    <ImagePlaceholder
-                      src={r.images?.[0]}
-                      alt={r.name}
-                      width={500}
-                      className="aspect-[5/4] w-full object-cover transition duration-300 group-hover:scale-105 sm:h-full"
-                    />
+                <article key={r.id} className="group flex min-w-0 flex-col overflow-hidden rounded-[1.65rem] border border-border/80 bg-card shadow-soft transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift">
+                  <div className="relative overflow-hidden bg-muted">
+                    <ImagePlaceholder src={r.images?.[0]} alt={r.name} width={700} className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.035]" />
+                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 to-transparent" />
+                    <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+                      <span className="rounded-full border border-white/30 bg-black/45 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">{r.capacity} {r.capacity === 1 ? "hóspede" : "hóspedes"}</span>
+                      {unavailable ? (
+                        <Badge variant="destructive" className="rounded-full">Sem disponibilidade</Badge>
+                      ) : stay && availabilityConfirmed && free ? (
+                        <span className="rounded-full bg-emerald-500/95 px-3 py-1 text-[11px] font-bold text-white">Disponível</span>
+                      ) : null}
+                    </div>
                   </div>
 
-                  <div className="flex flex-col justify-between space-y-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-bold text-foreground">{r.name}</h3>
-                        {unavailable && fits && <Badge variant="destructive" className="rounded-full text-[10px]">Indisponível</Badge>}
+                  <div className="flex flex-1 flex-col p-4 sm:p-5">
+                    <div className="flex-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-display text-lg font-extrabold leading-snug text-foreground">{r.name}</h3>
+                        <span className="mt-0.5 shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold text-secondary-foreground">Quarto</span>
                       </div>
-
-                      {r.description && (
-                        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{r.description}</p>
+                      {r.description && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{r.description}</p>}
+                      <div className="mt-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <Users className="size-4 text-primary" /> Até {r.capacity} {r.capacity === 1 ? "hóspede" : "hóspedes"}
+                      </div>
+                      {r.amenities && r.amenities.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {r.amenities.slice(0, 4).map((amenity: string) => (
+                            <Badge key={amenity} variant="outline" className="rounded-full border-border/80 px-2.5 py-1 text-[10px] font-medium">{amenity}</Badge>
+                          ))}
+                          {r.amenities.length > 4 && <span className="self-center text-[10px] text-muted-foreground">+{r.amenities.length - 4} comodidades</span>}
+                        </div>
                       )}
+                    </div>
 
-                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                        <Users className="size-3.5 text-muted-foreground" />
-                        Até {r.capacity} {r.capacity === 1 ? "hóspede" : "hóspedes"}
+                    <div className="mt-5 border-t border-border/70 pt-4">
+                      <div className="flex items-end justify-between gap-3">
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Preço por noite</p>
+                          <p className="font-display text-2xl font-extrabold leading-tight text-primary">{formatMZN(Number(r.price_per_night))}</p>
+                        </div>
+                        {roomTotal !== null && (
+                          <div className="text-right">
+                            <p className="text-[10px] text-muted-foreground">Total · {nights} {nights === 1 ? "noite" : "noites"}</p>
+                            <p className="text-sm font-extrabold text-foreground">{formatMZN(roomTotal)}</p>
+                          </div>
+                        )}
                       </div>
+                      <p className="mt-1 text-[10px] text-muted-foreground">Valor estimado; confirmação final após validação.</p>
+                      <Button
+                        className="mt-4 h-11 w-full rounded-full font-bold shadow-soft"
+                        disabled={!fits || (!!stay && !availabilityConfirmed) || (!!stay && !free)}
+                        onClick={() => setBooking({ id: r.id, name: r.name, capacity: r.capacity, price_per_night: r.price_per_night })}
+                      >
+                        {!fits ? `Capacidade máxima: ${r.capacity}` : !stay ? "Seleccionar quarto" : availabilityChecking ? "A verificar…" : availabilityFailed ? "Por confirmar" : !free ? "Sem vaga para estas datas" : "Seleccionar quarto"}
+                      </Button>
+                      <div className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground"><ShieldCheck className="size-3.5 text-emerald-600" /> Pedido sujeito à confirmação do hotel</div>
                     </div>
-
-                    {r.amenities && r.amenities.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {r.amenities.map((a: string) => (
-                          <Badge key={a} variant="secondary" className="rounded-full px-2.5 py-0.5 text-[11px] font-medium">
-                            {a}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="pt-1">
-                      <CompareToggle
-                        item={{
-                          key: `room-${r.id}`,
-                          kind: "room",
-                          hotelId: hotel.id,
-                          name: r.name,
-                          subtitle: hotel.name,
-                          price: Number(r.price_per_night),
-                          capacity: r.capacity,
-                          amenities: r.amenities,
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-start justify-between gap-3 border-t pt-4 sm:min-w-[190px] sm:items-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                    <div className="sm:text-right">
-                      <div className="font-display text-2xl font-extrabold text-primary">{formatMZN(Number(r.price_per_night))}</div>
-                      <div className="text-[11px] text-muted-foreground">por noite</div>
-                    </div>
-
-                    <Button
-                      className="h-11 w-full rounded-full font-bold shadow-soft transition hover:shadow-lift sm:w-auto"
-                      disabled={!fits || (!!stay && !availabilityConfirmed) || (!!stay && !free)}
-                      onClick={() =>
-                        setBooking({ id: r.id, name: r.name, capacity: r.capacity, price_per_night: r.price_per_night })
-                      }
-                    >
-                      {!fits
-                        ? `Máx. ${r.capacity} hóspedes`
-                        : !stay
-                          ? "Reservar quarto"
-                          : availabilityChecking
-                            ? "A verificar…"
-                            : availabilityFailed
-                              ? "Por confirmar"
-                              : !free
-                                ? "Sem vaga"
-                                : "Reservar quarto"}
-                    </Button>
                   </div>
                 </article>
               );
