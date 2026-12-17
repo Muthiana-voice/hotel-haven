@@ -17,7 +17,7 @@ export function BottomNav() {
   const current = (active: boolean) => (active ? 'page' : undefined);
 
   return (
-    <nav aria-label='Navegação principal' className='fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-18px_rgba(20,30,80,0.35)] backdrop-blur-xl md:hidden'>
+    <nav aria-label='Navegação principal' className='luv-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-18px_rgba(20,30,80,0.35)] backdrop-blur-xl md:hidden'>
       <div className='mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-1.5'>
         <Link to='/' search={{}} className={tab(exploring)} aria-current={current(exploring)}>
           <Compass className='size-5' />Explorar
