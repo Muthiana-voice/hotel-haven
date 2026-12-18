@@ -59,7 +59,7 @@ export function SideMenu() {
           <nav aria-label='Menu de administração' className='flex-1 space-y-1 p-3'>
             <Link
               to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'}
-              search={isSuperAdmin ? {} : undefined}
+              search={{}}
               onClick={close}
               className={cn(row, rowActive)}
             >

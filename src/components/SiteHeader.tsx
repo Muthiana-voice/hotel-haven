@@ -26,7 +26,7 @@ export function SiteHeader() {
         <div className='mx-auto flex h-[70px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8'>
           <div className='flex min-w-0 items-center gap-3'>
             <SideMenu />
-            <Link to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'} search={isSuperAdmin ? {} : undefined} aria-label='LUV CONECT — painel administrativo' className='flex shrink-0 items-center'>
+            <Link to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'} search={{}} aria-label='LUV CONECT — painel administrativo' className='flex shrink-0 items-center'>
               <Logo size={36} />
             </Link>
             <span className='hidden h-8 w-px bg-border sm:block' />
@@ -38,7 +38,7 @@ export function SiteHeader() {
               <span className='block text-[10px] font-medium text-muted-foreground'>{isSuperAdmin ? 'Administrador geral' : 'Administrador do hotel'}</span>
             </span>
             <span aria-hidden='true' className='grid size-9 place-items-center rounded-full bg-primary text-xs font-extrabold text-primary-foreground'>{account?.initials}</span>
-            <Link to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'} search={isSuperAdmin ? {} : undefined} className='hidden rounded-full border bg-card px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted sm:inline-flex'>
+            <Link to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'} search={{}} className='hidden rounded-full border bg-card px-4 py-2 text-xs font-bold text-foreground transition hover:bg-muted sm:inline-flex'>
               Painel
             </Link>
           </div>
