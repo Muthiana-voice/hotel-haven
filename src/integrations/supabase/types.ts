@@ -19,9 +19,13 @@ export type Database = {
           check_in: string
           check_out: string
           created_at: string
+          booking_for_other: boolean
           guest_email: string
+          guest_first_name: string | null
+          guest_last_name: string | null
           guest_name: string
           guest_phone: string | null
+          guest_whatsapp: string | null
           guests: number
           hotel_id: string
           id: string
@@ -36,9 +40,13 @@ export type Database = {
           check_in: string
           check_out: string
           created_at?: string
+          booking_for_other?: boolean
           guest_email: string
+          guest_first_name?: string | null
+          guest_last_name?: string | null
           guest_name: string
           guest_phone?: string | null
+          guest_whatsapp?: string | null
           guests?: number
           hotel_id: string
           id?: string
@@ -52,9 +60,13 @@ export type Database = {
           check_in?: string
           check_out?: string
           created_at?: string
+          booking_for_other?: boolean
           guest_email?: string
+          guest_first_name?: string | null
+          guest_last_name?: string | null
           guest_name?: string
           guest_phone?: string | null
+          guest_whatsapp?: string | null
           guests?: number
           hotel_id?: string
           id?: string
@@ -386,6 +398,22 @@ export type Database = {
       assign_hotel_manager: {
         Args: { p_email?: string; p_hotel_id: string; p_user_id?: string }
         Returns: Json
+      }
+      create_booking_for_guest: {
+        Args: {
+          p_booking_for_other: boolean
+          p_check_in: string
+          p_check_out: string
+          p_guest_email: string
+          p_guest_first_name: string
+          p_guest_last_name: string
+          p_guest_phone: string
+          p_guest_whatsapp: string
+          p_guests: number
+          p_room_id: string
+          p_special_requests?: string
+        }
+        Returns: Database['public']['Tables']['bookings']['Row']
       }
       create_booking: {
         Args: {
