@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
-import { formatMzPhone } from '@/lib/phone';
 import { formatMZN } from '@/lib/format';
 import { firstConflict, formatDatePt, rangesOverlap, unavailableRangesQuery } from '@/lib/availability';
 
@@ -75,9 +74,13 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
   const queryClient = useQueryClient();
   const [checkin, setCheckin] = useState('');
   const [checkout, setCheckout] = useState('');
-  const [guests, setGuests] = useState(1);
-  const [name, setName] = useState('');
+  const [guests, setGuests] = useState('1');
+  const [bookingForOther, setBookingForOther] = useState(false);
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [guestWhatsapp, setGuestWhatsapp] = useState('');
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(1);
   const [checkinCalendarOpen, setCheckinCalendarOpen] = useState(false);
@@ -88,9 +91,14 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     if (!open) return;
     setCheckin(defaults.checkin ?? '');
     setCheckout(defaults.checkout ?? '');
-    setGuests(Math.max(1, Math.min(defaults.guests ?? 1, room?.capacity ?? 1)));
-    setName(account?.name ?? '');
+    setGuests(String(Math.max(1, Math.min(defaults.guests ?? 1, room?.capacity ?? 1))));
+    setBookingForOther(false);
+    const parts = (account?.name ?? '').trim().split(/\s+/);
+    setFirstName(parts.shift() ?? '');
+    setLastName(parts.join(' '));
     setEmail(account?.email ?? '');
+    setGuestPhone(account?.phone ?? '');
+    setGuestWhatsapp(account?.phone ?? '');
     setStep(1);
     setCheckinCalendarOpen(false);
     setCheckoutCalendarOpen(false);
@@ -115,6 +123,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     ? new Date(checkinDate.getFullYear(), checkinDate.getMonth(), checkinDate.getDate() + 1)
     : todayDate;
   const nights = nightsBetween(checkin, checkout);
+  const guestCount = guests.trim() === '' ? 0 : Number(guests);
   const total = room && nights > 0 ? nights * Number(room.price_per_night) : 0;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -125,16 +134,21 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     if (nights < 1) { toast.error('A saída tem de ser pelo menos um dia depois da entrada.'); return; }
     if (busyQuery.isFetching) { toast.error('Aguarde pela actualização da disponibilidade.'); return; }
     if (conflict) { toast.error('Este quarto já está reservado entre ' + formatDatePt(conflict.check_in) + ' e ' + formatDatePt(conflict.check_out) + '.'); return; }
-    if (guests < 1 || guests > room.capacity) { toast.error('Este quarto aceita até ' + room.capacity + ' hóspedes.'); return; }
+    if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > room.capacity) { toast.error('Este quarto aceita até ' + room.capacity + ' hóspedes.'); return; }
     setBusy(true);
     try {
-      const { data, error } = await supabase.rpc('create_booking', {
+      const { data, error } = await supabase.rpc('create_booking_for_guest', {
         p_room_id: room.id,
         p_check_in: checkin,
         p_check_out: checkout,
-        p_guests: guests,
-        p_guest_name: name.trim(),
+        p_guests: guestCount,
+        p_booking_for_other: bookingForOther,
+        p_guest_first_name: firstName.trim(),
+        p_guest_last_name: lastName.trim(),
         p_guest_email: email.trim(),
+        p_guest_phone: guestPhone.trim(),
+        p_guest_whatsapp: guestWhatsapp.trim(),
+        p_special_requests: '',
       });
       if (error) throw new Error(error.message);
       const code = data?.id ? data.id.slice(0, 8).toUpperCase() : '';
@@ -168,7 +182,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
       toast.error('Este quarto não está disponível para todo o período seleccionado.');
       return;
     }
-    if (guests < 1 || guests > (room?.capacity ?? 1)) {
+    if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > (room?.capacity ?? 1)) {
       toast.error('Ajuste o número de hóspedes à capacidade do quarto.');
       return;
     }
@@ -176,8 +190,8 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
   }
 
   function continueToReview() {
-    if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
-      toast.error('Preencha o nome e um endereço de e-mail válido.');
+    if (!firstName.trim() || !lastName.trim() || !/^\S+@\S+\.\S+$/.test(email.trim()) || !guestPhone.trim() || !guestWhatsapp.trim()) {
+      toast.error('Preencha nome, apelido, e-mail, contacto e WhatsApp válidos.');
       return;
     }
     setStep(3);
@@ -283,7 +297,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
                 {conflict && <p role='alert' className='rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>Este quarto já está reservado entre {formatDatePt(conflict.check_in)} e {formatDatePt(conflict.check_out)}. Escolha outras datas.</p>}
                 <div className='rounded-2xl border bg-card p-4'>
                   <label className='block text-sm font-semibold'>Número de hóspedes
-                    <input type='number' required min={1} max={room?.capacity ?? 1} value={guests} onChange={(e) => setGuests(Number(e.target.value) || 1)} className={input} />
+                    <input type='number' required min={1} max={room?.capacity ?? 1} value={guests} onChange={(e) => setGuests(e.target.value)} className={input} />
                   </label>
                   <p className='mt-2 text-xs text-muted-foreground'>Este quarto recebe até {room?.capacity ?? 1} {room?.capacity === 1 ? 'hóspede' : 'hóspedes'}.</p>
                 </div>
@@ -307,20 +321,48 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
             {step === 2 && (
               <div className='space-y-5'>
                 <div>
-                  <p className='text-sm font-bold'>Quem vai ficar hospedado?</p>
-                  <p className='mt-1 text-xs text-muted-foreground'>Confirme os seus dados de contacto para o hotel poder responder.</p>
+                  <p className='text-sm font-bold'>Para quem é esta reserva?</p>
+                  <p className='mt-1 text-xs text-muted-foreground'>Os dados abaixo serão enviados ao hotel como dados do hóspede.</p>
                 </div>
-                <label className='block text-sm font-medium'>Nome completo
-                  <input required value={name} onChange={(e) => setName(e.target.value)} className={input} autoComplete='name' />
-                </label>
+                <div className='grid grid-cols-2 gap-2 rounded-2xl border bg-muted/30 p-2'>
+                  <Button type='button' variant={!bookingForOther ? 'default' : 'outline'} className='rounded-xl' onClick={() => {
+                    setBookingForOther(false);
+                    const parts = (account.name ?? '').trim().split(/\s+/);
+                    setFirstName(parts.shift() ?? '');
+                    setLastName(parts.join(' '));
+                    setEmail(account.email ?? '');
+                    setGuestPhone(account.phone ?? '');
+                    setGuestWhatsapp(account.phone ?? '');
+                  }}>Para mim</Button>
+                  <Button type='button' variant={bookingForOther ? 'default' : 'outline'} className='rounded-xl' onClick={() => {
+                    setBookingForOther(true);
+                    setFirstName('');
+                    setLastName('');
+                    setEmail('');
+                    setGuestPhone('');
+                    setGuestWhatsapp('');
+                  }}>Para outra pessoa</Button>
+                </div>
+                <div className='grid gap-3 sm:grid-cols-2'>
+                  <label className='block text-sm font-medium'>Nome
+                    <input required value={firstName} onChange={(e) => setFirstName(e.target.value)} className={input} autoComplete='given-name' />
+                  </label>
+                  <label className='block text-sm font-medium'>Apelido
+                    <input required value={lastName} onChange={(e) => setLastName(e.target.value)} className={input} autoComplete='family-name' />
+                  </label>
+                </div>
                 <label className='block text-sm font-medium'>E-mail
                   <input type='email' required value={email} onChange={(e) => setEmail(e.target.value)} className={input} autoComplete='email' />
                 </label>
-                <div className='rounded-2xl border bg-muted/40 p-4'>
-                  <p className='text-sm font-semibold'>WhatsApp de contacto</p>
-                  <p className='mt-1 text-sm'>{formatMzPhone(account.phone)}</p>
-                  <p className='mt-1 text-xs text-muted-foreground'>O hotel poderá utilizar este número para tratar da sua reserva. Pode alterá-lo no <Link to='/perfil' className='font-semibold text-primary underline underline-offset-2'>seu perfil</Link>.</p>
+                <div className='grid gap-3 sm:grid-cols-2'>
+                  <label className='block text-sm font-medium'>Contacto telefónico
+                    <input type='tel' required value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)} className={input} autoComplete='tel' />
+                  </label>
+                  <label className='block text-sm font-medium'>WhatsApp
+                    <input type='tel' required value={guestWhatsapp} onChange={(e) => setGuestWhatsapp(e.target.value)} className={input} autoComplete='tel' />
+                  </label>
                 </div>
+                {!bookingForOther && <p className='text-xs text-muted-foreground'>Os dados foram preenchidos a partir do seu perfil. Pode corrigi-los aqui sem alterar os dados guardados na sua conta.</p>}
                 <div className='flex gap-3'>
                   <Button type='button' variant='outline' onClick={() => setStep(1)} className='h-12 flex-1 rounded-full'>Voltar</Button>
                   <Button type='button' onClick={continueToReview} className='h-12 flex-[2] rounded-full text-base font-bold'>Rever reserva →</Button>
@@ -343,8 +385,16 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
                   <div className='grid grid-cols-2 gap-3 p-4 text-sm'>
                     <div><p className='text-xs text-muted-foreground'>Entrada</p><strong>{displayDate(checkin)}</strong></div>
                     <div><p className='text-xs text-muted-foreground'>Saída</p><strong>{displayDate(checkout)}</strong></div>
-                    <div><p className='text-xs text-muted-foreground'>Hóspedes</p><strong>{guests}</strong></div>
+                    <div><p className='text-xs text-muted-foreground'>Hóspedes</p><strong>{guestCount}</strong></div>
                     <div><p className='text-xs text-muted-foreground'>Duração</p><strong>{nights} {nights === 1 ? 'noite' : 'noites'}</strong></div>
+                  </div>
+                  <div className='border-t p-4 text-sm'>
+                    <p className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>Dados do hóspede</p>
+                    <p className='mt-1 font-semibold'>{firstName} {lastName}</p>
+                    <p className='text-muted-foreground'>{email}</p>
+                    <p className='text-muted-foreground'>Contacto: {guestPhone}</p>
+                    <p className='text-muted-foreground'>WhatsApp: {guestWhatsapp}</p>
+                    <p className='mt-1 text-xs text-muted-foreground'>{bookingForOther ? 'Reserva feita para outra pessoa' : 'Reserva feita para si'}</p>
                   </div>
                   <div className='border-t bg-secondary/60 p-4'>
                     <div className='flex justify-between text-sm'><span className='text-muted-foreground'>Preço por noite</span><strong>{formatMZN(Number(room?.price_per_night ?? 0))}</strong></div>
