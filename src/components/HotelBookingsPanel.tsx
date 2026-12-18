@@ -35,6 +35,8 @@ const BADGE: Record<BookingStatus, string> = {
   confirmed: 'bg-emerald-100 text-emerald-900',
   completed: 'bg-slate-200 text-slate-800',
   cancelled: 'bg-rose-100 text-rose-900',
+  rejected: 'bg-rose-100 text-rose-900',
+  unavailable: 'bg-orange-100 text-orange-900',
 };
 
 const ACTION_LABEL: Record<BookingStatus, string> = {
@@ -42,6 +44,15 @@ const ACTION_LABEL: Record<BookingStatus, string> = {
   confirmed: 'Confirmar',
   completed: 'Concluir estadia',
   cancelled: 'Cancelar',
+  rejected: 'Recusar pedido',
+  unavailable: 'Sem disponibilidade',
+};
+
+/** Pergunta de confirmação antes de decisões que avisam o hóspede e não se desfazem. */
+const CONFIRM_TEXT: Partial<Record<BookingStatus, string>> = {
+  cancelled: 'Cancelar esta reserva? O quarto volta a ficar livre.',
+  rejected: 'Recusar este pedido de reserva? O hóspede será avisado e o quarto fica livre.',
+  unavailable: 'Marcar este pedido como sem disponibilidade? O hóspede será avisado e o quarto fica livre.',
 };
 
 /** Reservas recebidas pelo hotel: contacto do hóspede por WhatsApp e acções de estado. */
@@ -59,7 +70,8 @@ export function HotelBookingsPanel({ bookings, onChanged }: Props) {
   const visible = filter === 'all' ? bookings : bookings.filter((b) => b.status === filter);
 
   async function change(booking: PanelBooking, next: BookingStatus) {
-    if (next === 'cancelled' && !window.confirm('Cancelar esta reserva? O quarto volta a ficar livre.')) return;
+    const question = CONFIRM_TEXT[next];
+    if (question && !window.confirm(question)) return;
     setBusyId(booking.id);
     try {
       const { data, error } = await supabase.from('bookings').update({ status: next }).eq('id', booking.id).select('id');
@@ -153,7 +165,7 @@ export function HotelBookingsPanel({ bookings, onChanged }: Props) {
                       <Button
                         key={next}
                         size='sm'
-                        variant={next === 'cancelled' ? 'outline' : 'default'}
+                        variant={next === 'confirmed' || next === 'completed' ? 'default' : 'outline'}
                         disabled={busy}
                         onClick={() => void change(b, next)}
                       >

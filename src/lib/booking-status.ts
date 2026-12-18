@@ -1,24 +1,37 @@
+
 // Estados das reservas e o que cada pessoa pode fazer. A regra final está na base de dados
 // (gatilho protect_booking_update_fields); aqui só se escondem os botões que não fazem sentido.
 
-export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
+export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'rejected' | 'unavailable';
 
-export const BOOKING_STATUSES: readonly BookingStatus[] = ['pending', 'confirmed', 'completed', 'cancelled'];
+export const BOOKING_STATUSES: readonly BookingStatus[] = ['pending', 'confirmed', 'completed', 'cancelled', 'rejected', 'unavailable'];
 
 export const STATUS_LABEL: Record<BookingStatus, string> = {
   pending: 'Pendente',
   confirmed: 'Confirmada',
   completed: 'Concluída',
   cancelled: 'Cancelada',
+  rejected: 'Recusada',
+  unavailable: 'Sem disponibilidade',
+};
+
+/** Explicação curta para o hóspede quando o hotel não aceita o pedido. */
+export const STATUS_HINT: Partial<Record<BookingStatus, string>> = {
+  rejected: 'O hotel recusou este pedido. Pode procurar outro quarto ou outro hotel.',
+  unavailable: 'O hotel não tem disponibilidade nestas datas. Experimente outras datas ou outro quarto.',
 };
 
 export function isBookingStatus(value: string): value is BookingStatus {
   return (BOOKING_STATUSES as readonly string[]).includes(value);
 }
 
-/** Acções que o hotel pode fazer. "Concluir" só depois de começar a estadia. */
+/**
+ * Acções que o hotel pode fazer. "Concluir" só depois de começar a estadia.
+ * Um pedido novo é aceite, recusado ou marcado sem disponibilidade; "cancelada" fica para
+ * o cancelamento pelo cliente e para reservas que o hotel já tinha confirmado.
+ */
 export function hotelActions(status: string, checkIn: string, today: string): BookingStatus[] {
-  if (status === 'pending') return ['confirmed', 'cancelled'];
+  if (status === 'pending') return ['confirmed', 'rejected', 'unavailable'];
   if (status === 'confirmed') return today >= checkIn ? ['completed', 'cancelled'] : ['cancelled'];
   return [];
 }

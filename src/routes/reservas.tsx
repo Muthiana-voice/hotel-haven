@@ -5,16 +5,17 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
+import { STATUS_HINT, guestCanCancel, type BookingStatus } from '@/lib/booking-status';
 import { formatMZN } from '@/lib/format';
 import { cn } from '@/lib/utils';
-
-type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
 
 const STATUS: Record<BookingStatus, { label: string; tone: string }> = {
   pending: { label: 'Pendente', tone: 'bg-secondary text-secondary-foreground' },
   confirmed: { label: 'Confirmada', tone: 'bg-success-soft text-success-ink' },
   cancelled: { label: 'Cancelada', tone: 'bg-muted text-muted-foreground' },
   completed: { label: 'Concluída', tone: 'bg-violet-soft text-violet-ink' },
+  rejected: { label: 'Recusada', tone: 'bg-destructive/10 text-destructive' },
+  unavailable: { label: 'Sem disponibilidade', tone: 'bg-muted text-muted-foreground' },
 };
 
 const formatDate = (value: string) => new Date(value + 'T00:00:00').toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -101,7 +102,8 @@ function ReservationsPage() {
         <ul className='mt-5 space-y-3'>
           {bookings.map((b) => {
             const status = STATUS[b.status as BookingStatus] ?? STATUS.pending;
-            const canCancel = b.status === 'pending' || b.status === 'confirmed';
+            const canCancel = guestCanCancel(b.status);
+            const hint = STATUS_HINT[b.status as BookingStatus];
             return (
               <li key={b.id} className='rounded-[1.5rem] border bg-card p-4 shadow-soft sm:p-5'>
                 <div className='flex flex-wrap items-start justify-between gap-2'>
@@ -117,6 +119,7 @@ function ReservationsPage() {
                   <div><dt className='text-xs text-muted-foreground'>Hóspedes</dt><dd className='font-medium'>{b.guests}</dd></div>
                   <div><dt className='text-xs text-muted-foreground'>Total</dt><dd className='font-extrabold'>{formatMZN(Number(b.total_amount))}</dd></div>
                 </dl>
+                {hint && <p className='mt-3 rounded-xl bg-muted/60 px-3 py-2 text-sm text-muted-foreground'>{hint}</p>}
                 <div className='mt-3 flex items-center justify-between gap-2'>
                   <span className='text-xs text-muted-foreground'>Código: <span className='font-mono font-semibold text-foreground'>{b.id.slice(0, 8).toUpperCase()}</span></span>
                   {canCancel && (
