@@ -183,3 +183,14 @@ Atualizar sempre que o dono decidir algo novo.
 - Commits: `dc0c1cc1`, `3700128c`, `c7b9253b`; ajustes finais `pendentes`.
 - Segurança de dados continua dependente das verificações de rota existentes e, sobretudo, das políticas RLS no Supabase. Esta alteração é de apresentação/navegação, não substitui autorização no servidor.
 - CI #229 ainda em execução; não declarar build/testes aprovados até terminar.
+
+
+## Reserva em nome de outra pessoa e dados completos do hóspede (18 dez 2026)
+- Supabase: `bookings` guarda `booking_for_other`, `guest_first_name`, `guest_last_name` e `guest_whatsapp`; mantém `guest_name`, `guest_email` e `guest_phone`. A função `create_booking_for_guest` valida os dados, datas, capacidade e disponibilidade, preservando `user_id` como titular da conta que efectuou a reserva.
+- A função só permite execução a `authenticated` e `service_role`; a verificação sem sessão foi recusada com `42501`, sem criar reserva.
+- O diálogo apresenta “Para mim” e “Para outra pessoa”, recolhe nome, apelido, e-mail, contacto e WhatsApp e envia os campos à função do Supabase.
+- O gestor do hotel recebe os dados do hóspede no painel; os triggers existentes criam notificações para o hotel na criação e para o titular da conta quando o estado muda.
+- A página “Minhas reservas” passa a mostrar os dados do hóspede e a indicar quando a reserva foi feita para outra pessoa.
+- O campo do número de hóspedes selecciona o valor ao receber foco e mantém o valor como texto durante a edição, permitindo apagar e voltar a escrever; a validação exige inteiro entre 1 e a capacidade do quarto.
+- Commits: `29d82752` (diálogo de reserva) e `9fc0f1b9` (detalhes em Minhas reservas).
+- Verificação: estrutura da tabela, assinatura da função, permissões e triggers consultados no Supabase. O teste sem sessão foi bloqueado como esperado. Não foi possível testar uma reserva real com sessão autenticada. O GitHub ainda não apresentou execução de CI para o commit final; build e TypeScript permanecem por confirmar.
