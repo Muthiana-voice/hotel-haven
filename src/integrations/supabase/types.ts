@@ -395,39 +395,7 @@ export type Database = {
           p_guest_name: string
           p_guests: number
           p_room_id: string
-        }
-        Returns: {
-          check_in: string
-          check_out: string
-          created_at: string
-          guest_email: string
-          guest_name: string
-          guest_phone: string | null
-          guests: number
-          hotel_id: string
-          id: string
-          room_id: string | null
-          special_requests: string | null
-          status: string
-          total_amount: number
-          user_id: string | null
-        }
-        SetofOptions: {
-          from: "*"
-          to: "bookings"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
-      create_booking_with_special_requests: {
-        Args: {
-          p_check_in: string
-          p_check_out: string
-          p_guest_email: string
-          p_guest_name: string
-          p_guests: number
-          p_room_id: string
-          p_special_requests?: string
+          p_special_requests: string
         }
         Returns: {
           check_in: string
