@@ -151,7 +151,8 @@ function RootContent() {
         <Outlet />
       ) : (
         <div className='flex min-h-screen flex-col bg-background'>
-          {!hidePublicChrome && <SiteHeader />}
+          {/* O cabeçalho contém a navegação administrativa e o SideMenu; não o ocultar para admins. */}
+          <SiteHeader />
           <div className={hideBottomNav || hidePublicChrome ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
             <Outlet />
           </div>
