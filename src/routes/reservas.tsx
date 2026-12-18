@@ -37,7 +37,7 @@ function ReservationsPage() {
       if (!user) return [];
       const { data, error } = await supabase
         .from('bookings')
-        .select('id, check_in, check_out, guests, total_amount, status, created_at, hotels(name, city), rooms(name)')
+        .select('id, check_in, check_out, guests, total_amount, status, created_at, booking_for_other, guest_name, guest_first_name, guest_last_name, guest_email, guest_phone, guest_whatsapp, hotels(name, city), rooms(name)')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
       if (error) throw new Error(error.message);
@@ -119,6 +119,14 @@ function ReservationsPage() {
                   <div><dt className='text-xs text-muted-foreground'>Hóspedes</dt><dd className='font-medium'>{b.guests}</dd></div>
                   <div><dt className='text-xs text-muted-foreground'>Total</dt><dd className='font-extrabold'>{formatMZN(Number(b.total_amount))}</dd></div>
                 </dl>
+                <div className='mt-3 rounded-xl border bg-muted/30 p-3'>
+                  <p className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>Dados do hóspede</p>
+                  <p className='mt-1 font-semibold'>{b.guest_name}</p>
+                  {b.booking_for_other && <p className='text-xs font-medium text-sky-700'>Reserva feita para outra pessoa</p>}
+                  {b.guest_email && <p className='text-sm text-muted-foreground'>{b.guest_email}</p>}
+                  {b.guest_phone && <p className='text-sm text-muted-foreground'>Contacto: {b.guest_phone}</p>}
+                  {b.guest_whatsapp && <p className='text-sm text-muted-foreground'>WhatsApp: {b.guest_whatsapp}</p>}
+                </div>
                 {hint && <p className='mt-3 rounded-xl bg-muted/60 px-3 py-2 text-sm text-muted-foreground'>{hint}</p>}
                 <div className='mt-3 flex items-center justify-between gap-2'>
                   <span className='text-xs text-muted-foreground'>Código: <span className='font-mono font-semibold text-foreground'>{b.id.slice(0, 8).toUpperCase()}</span></span>
