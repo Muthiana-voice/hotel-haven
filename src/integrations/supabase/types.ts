@@ -16,10 +16,10 @@ export type Database = {
     Tables: {
       bookings: {
         Row: {
+          booking_for_other: boolean
           check_in: string
           check_out: string
           created_at: string
-          booking_for_other: boolean
           guest_email: string
           guest_first_name: string | null
           guest_last_name: string | null
@@ -37,10 +37,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          booking_for_other?: boolean
           check_in: string
           check_out: string
           created_at?: string
-          booking_for_other?: boolean
           guest_email: string
           guest_first_name?: string | null
           guest_last_name?: string | null
@@ -57,10 +57,10 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          booking_for_other?: boolean
           check_in?: string
           check_out?: string
           created_at?: string
-          booking_for_other?: boolean
           guest_email?: string
           guest_first_name?: string | null
           guest_last_name?: string | null
@@ -209,6 +209,46 @@ export type Database = {
           },
         ]
       }
+      phone_verifications: {
+        Row: {
+          attempts: number
+          code_hash: string
+          consumed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          phone: string
+          salt: string
+          send_status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code_hash: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          phone: string
+          salt: string
+          send_status?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          phone?: string
+          salt?: string
+          send_status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_status: string
@@ -220,6 +260,7 @@ export type Database = {
           id: string
           last_name: string | null
           phone: string | null
+          phone_verified_at: string | null
           role: string
         }
         ComputedFields: never
@@ -233,6 +274,7 @@ export type Database = {
           id: string
           last_name?: string | null
           phone?: string | null
+          phone_verified_at?: string | null
           role?: string
         }
         Update: {
@@ -245,6 +287,7 @@ export type Database = {
           id?: string
           last_name?: string | null
           phone?: string | null
+          phone_verified_at?: string | null
           role?: string
         }
         Relationships: []
@@ -399,6 +442,43 @@ export type Database = {
         Args: { p_email?: string; p_hotel_id: string; p_user_id?: string }
         Returns: Json
       }
+      create_booking: {
+        Args: {
+          p_check_in: string
+          p_check_out: string
+          p_guest_email: string
+          p_guest_name: string
+          p_guests: number
+          p_room_id: string
+          p_special_requests: string
+        }
+        Returns: {
+          booking_for_other: boolean
+          check_in: string
+          check_out: string
+          created_at: string
+          guest_email: string
+          guest_first_name: string | null
+          guest_last_name: string | null
+          guest_name: string
+          guest_phone: string | null
+          guest_whatsapp: string | null
+          guests: number
+          hotel_id: string
+          id: string
+          room_id: string | null
+          special_requests: string | null
+          status: string
+          total_amount: number
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_booking_for_guest: {
         Args: {
           p_booking_for_other: boolean
@@ -413,25 +493,17 @@ export type Database = {
           p_room_id: string
           p_special_requests?: string
         }
-        Returns: Database['public']['Tables']['bookings']['Row']
-      }
-      create_booking: {
-        Args: {
-          p_check_in: string
-          p_check_out: string
-          p_guest_email: string
-          p_guest_name: string
-          p_guests: number
-          p_room_id: string
-          p_special_requests: string
-        }
         Returns: {
+          booking_for_other: boolean
           check_in: string
           check_out: string
           created_at: string
           guest_email: string
+          guest_first_name: string | null
+          guest_last_name: string | null
           guest_name: string
           guest_phone: string | null
+          guest_whatsapp: string | null
           guests: number
           hotel_id: string
           id: string
@@ -467,9 +539,22 @@ export type Database = {
         }[]
       }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      issue_phone_code: {
+        Args: { p_user: string }
+        Returns: {
+          code: string
+          expires_at: string
+          phone: string
+          verification_id: string
+        }[]
+      }
       mark_all_notifications_read: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      mark_phone_code_sent: {
+        Args: { p_id: string; p_ok: boolean }
+        Returns: undefined
       }
       record_site_view: {
         Args: { p_key?: string; p_kind: string; p_session: string }
@@ -491,6 +576,7 @@ export type Database = {
           id: string
           last_name: string | null
           phone: string | null
+          phone_verified_at: string | null
           role: string
         }
         SetofOptions: {
@@ -509,6 +595,7 @@ export type Database = {
           today: number
         }[]
       }
+      verify_phone_code: { Args: { p_code: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
