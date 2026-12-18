@@ -297,7 +297,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
                 {conflict && <p role='alert' className='rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>Este quarto já está reservado entre {formatDatePt(conflict.check_in)} e {formatDatePt(conflict.check_out)}. Escolha outras datas.</p>}
                 <div className='rounded-2xl border bg-card p-4'>
                   <label className='block text-sm font-semibold'>Número de hóspedes
-                    <input type='number' required min={1} max={room?.capacity ?? 1} value={guests} onChange={(e) => setGuests(e.target.value)} className={input} />
+                    <input type='number' required min={1} max={room?.capacity ?? 1} step={1} value={guests} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setGuests(e.target.value)} className={input} aria-label='Número de hóspedes' />
                   </label>
                   <p className='mt-2 text-xs text-muted-foreground'>Este quarto recebe até {room?.capacity ?? 1} {room?.capacity === 1 ? 'hóspede' : 'hóspedes'}.</p>
                 </div>
