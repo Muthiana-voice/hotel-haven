@@ -26,6 +26,7 @@ export type Database = {
           hotel_id: string
           id: string
           room_id: string | null
+          special_requests: string | null
           status: string
           total_amount: number
           user_id: string | null
@@ -42,6 +43,7 @@ export type Database = {
           hotel_id: string
           id?: string
           room_id?: string | null
+          special_requests?: string | null
           status?: string
           total_amount?: number
           user_id?: string | null
@@ -57,6 +59,7 @@ export type Database = {
           hotel_id?: string
           id?: string
           room_id?: string | null
+          special_requests?: string | null
           status?: string
           total_amount?: number
           user_id?: string | null
@@ -142,6 +145,58 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          hotel_id: string | null
+          id: string
+          message: string
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          hotel_id?: string | null
+          id?: string
+          message: string
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          hotel_id?: string | null
+          id?: string
+          message?: string
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_status: string
@@ -182,11 +237,43 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       role_invites: {
         Row: {
           accepted_at: string | null
           created_at: string
           email: string
+          hotel_id: string | null
           invited_by: string | null
           role: string
         }
@@ -195,6 +282,7 @@ export type Database = {
           accepted_at?: string | null
           created_at?: string
           email: string
+          hotel_id?: string | null
           invited_by?: string | null
           role?: string
         }
@@ -202,10 +290,19 @@ export type Database = {
           accepted_at?: string | null
           created_at?: string
           email?: string
+          hotel_id?: string | null
           invited_by?: string | null
           role?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "role_invites_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       rooms: {
         Row: {
@@ -252,6 +349,31 @@ export type Database = {
           },
         ]
       }
+      site_views: {
+        Row: {
+          created_at: string
+          id: number
+          page_key: string | null
+          page_kind: string
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          page_key?: string | null
+          page_kind: string
+          session_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          page_key?: string | null
+          page_kind?: string
+          session_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -260,6 +382,10 @@ export type Database = {
       apply_role_invite: {
         Args: { p_email: string; p_user: string }
         Returns: undefined
+      }
+      assign_hotel_manager: {
+        Args: { p_email?: string; p_hotel_id: string; p_user_id?: string }
+        Returns: Json
       }
       create_booking: {
         Args: {
@@ -281,6 +407,40 @@ export type Database = {
           hotel_id: string
           id: string
           room_id: string | null
+          special_requests: string | null
+          status: string
+          total_amount: number
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_booking_with_special_requests: {
+        Args: {
+          p_check_in: string
+          p_check_out: string
+          p_guest_email: string
+          p_guest_name: string
+          p_guests: number
+          p_room_id: string
+          p_special_requests?: string
+        }
+        Returns: {
+          check_in: string
+          check_out: string
+          created_at: string
+          guest_email: string
+          guest_name: string
+          guest_phone: string | null
+          guests: number
+          hotel_id: string
+          id: string
+          room_id: string | null
+          special_requests: string | null
           status: string
           total_amount: number
           user_id: string | null
@@ -311,18 +471,17 @@ export type Database = {
         }[]
       }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mark_all_notifications_read: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       record_site_view: {
         Args: { p_key?: string; p_kind: string; p_session: string }
         Returns: undefined
       }
-      site_view_totals: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          all_time: number
-          last_30_days: number
-          last_7_days: number
-          today: number
-        }[]
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
+        Returns: undefined
       }
       set_account_status: {
         Args: { p_status: string; p_user: string }
@@ -344,6 +503,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      site_view_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          all_time: number
+          last_30_days: number
+          last_7_days: number
+          today: number
+        }[]
       }
     }
     Enums: {

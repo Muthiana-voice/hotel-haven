@@ -4,7 +4,6 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useNavigate,
   useRouterState,
   HeadContent,
   Scripts,
@@ -17,12 +16,10 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { BottomNav } from '@/components/BottomNav';
 import { CompareBar } from '@/components/CompareBar';
 import { PageViewTracker } from '@/components/PageViewTracker';
-import { ShieldCheck } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
-import { AccountProvider } from '@/lib/use-account';
+import { AccountProvider, useAccount } from '@/lib/use-account';
 import appCss from '../styles.css?url';
 import { reportLovableError } from '../lib/lovable-error-reporting';
-import { useAccount } from '@/lib/use-account';
 
 function NotFoundComponent() {
   return (
@@ -130,71 +127,39 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-
   return (
     <QueryClientProvider client={queryClient}>
       <AccountProvider>
-        <RootAppFrame />
+        <RootContent />
       </AccountProvider>
     </QueryClientProvider>
   );
 }
 
-/**
- * A moldura muda por cargo: contas administrativas ficam dentro da área de gestão,
- * sem navegação pública, reservas de hóspede, comparação ou rodapé comercial.
- */
-function RootAppFrame() {
-  const { account, loading } = useAccount();
+function RootContent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const navigate = useNavigate();
-  const isAdmin = account?.role === 'hotel_admin' || account?.role === 'super_admin';
-  const panelPath = account?.role === 'super_admin' ? '/admin/geral' : '/admin/hotel';
+  const { account } = useAccount();
+  const isAdmin = account?.role === 'super_admin' || account?.role === 'hotel_admin';
+  // A navegação pública não faz parte da experiência dos painéis de administração.
+  const hidePublicChrome = isAdmin;
   const bare = pathname === '/auth' || pathname.startsWith('/auth/');
-  const correctAdminArea = account?.role === 'super_admin'
-    ? pathname.startsWith('/admin/geral')
-    : account?.role === 'hotel_admin'
-      ? pathname.startsWith('/admin/hotel')
-      : false;
-  const adminArea = pathname.startsWith('/admin');
-
-  useEffect(() => {
-    if (!loading && isAdmin && !correctAdminArea) {
-      void navigate({ to: panelPath, replace: true });
-    }
-  }, [loading, isAdmin, correctAdminArea, panelPath, navigate]);
-
-  // Evita mostrar por instantes os menus de cliente enquanto se carrega o cargo.
-  if (loading && !bare) {
-    return (
-      <div className='grid min-h-screen place-items-center bg-background'>
-        <div className='flex flex-col items-center gap-3 text-center'>
-          <span className='grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary'><ShieldCheck className='size-6' /></span>
-          <p className='text-sm font-semibold text-muted-foreground'>A preparar a sua área LUV CONECT…</p>
-        </div>
-        <Toaster />
-      </div>
-    );
-  }
-
-  const hideBottomNav = bare || pathname === '/completar-perfil' || adminArea || pathname.startsWith('/hotel/');
-  const adminFrame = isAdmin;
+  const hideBottomNav = bare || pathname === '/completar-perfil' || pathname.startsWith('/admin') || pathname.startsWith('/hotel/');
 
   return (
     <>
       {bare ? (
         <Outlet />
       ) : (
-        <div className='luv-app-shell flex min-h-screen flex-col bg-background'>
-          <SiteHeader />
-          <div className={hideBottomNav || adminFrame ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
+        <div className='flex min-h-screen flex-col bg-background'>
+          {!hidePublicChrome && <SiteHeader />}
+          <div className={hideBottomNav || hidePublicChrome ? 'flex-1' : 'flex-1 pb-20 md:pb-0'}>
             <Outlet />
           </div>
-          {!adminFrame && <SiteFooter />}
+          {!hidePublicChrome && <SiteFooter />}
         </div>
       )}
-      {!hideBottomNav && !adminFrame && <BottomNav />}
-      {!bare && !adminFrame && <CompareBar />}
+      {!hideBottomNav && !hidePublicChrome && <BottomNav />}
+      {!bare && !hidePublicChrome && <CompareBar />}
       <Toaster />
       <PageViewTracker />
     </>

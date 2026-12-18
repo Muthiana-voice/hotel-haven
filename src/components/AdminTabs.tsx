@@ -3,7 +3,7 @@ import { ADMIN_TABS, adminPanelId, adminTabId, nextAdminTab, type AdminTab } fro
 
 type AdminTabsProps = { active: AdminTab; onChange: (tab: AdminTab) => void; badges?: Partial<Record<AdminTab, number>> };
 
-/** Barra de abas que fica colada ao topo (por baixo do cabeçalho do site) e desliza na horizontal em telemóvel. */
+/** Barra de abas que fica colada ao topo e desliza na horizontal em telemóvel. Os painéis de administração não têm o cabeçalho público do site, por isso não há desvio no topo. */
 export function AdminTabs({ active, onChange, badges = {} }: AdminTabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -13,7 +13,7 @@ export function AdminTabs({ active, onChange, badges = {} }: AdminTabsProps) {
   }, [active]);
 
   return (
-    <div className="sticky top-[70px] z-30 -mx-4 border-b bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+    <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       <div
         ref={listRef}
         role="tablist"
