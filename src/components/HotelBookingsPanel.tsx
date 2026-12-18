@@ -21,6 +21,10 @@ export type PanelBooking = {
   guest_name: string;
   guest_email: string;
   guest_phone: string | null;
+  guest_whatsapp?: string | null;
+  booking_for_other?: boolean;
+  guest_first_name?: string | null;
+  guest_last_name?: string | null;
   check_in: string;
   check_out: string;
   guests: number;
@@ -131,6 +135,7 @@ export function HotelBookingsPanel({ bookings, onChanged }: Props) {
                 <div className='flex flex-wrap items-start justify-between gap-2'>
                   <div>
                     <p className='font-semibold'>{b.guest_name}</p>
+                    {b.booking_for_other && <span className='mt-1 inline-flex rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-semibold text-sky-900'>Reserva para outra pessoa</span>}
                     <p className='text-xs text-muted-foreground'>Código {b.id.slice(0, 8).toUpperCase()}</p>
                   </div>
                   <span className={'rounded-full px-3 py-1 text-xs font-semibold ' + (status ? BADGE[status] : 'bg-muted')}>
@@ -145,14 +150,15 @@ export function HotelBookingsPanel({ bookings, onChanged }: Props) {
 
                 <div className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1'>
                   <a href={'mailto:' + b.guest_email} className='text-primary underline'>{b.guest_email}</a>
-                  {b.guest_phone ? (
+                  {b.guest_phone && <a href={'tel:' + b.guest_phone} className='text-foreground underline'>Contacto {formatMzPhone(b.guest_phone)}</a>}
+                  {(b.guest_whatsapp || b.guest_phone) ? (
                     <a
-                      href={whatsappLink(b.guest_phone)}
+                      href={whatsappLink(b.guest_whatsapp || b.guest_phone || '')}
                       target='_blank'
                       rel='noopener noreferrer'
                       className='inline-flex items-center gap-1 font-medium text-emerald-700 underline'
                     >
-                      <MessageCircle className='size-4' />WhatsApp {formatMzPhone(b.guest_phone)}
+                      <MessageCircle className='size-4' />WhatsApp {formatMzPhone(b.guest_whatsapp || b.guest_phone)}
                     </a>
                   ) : (
                     <span className='text-xs text-muted-foreground'>Sem WhatsApp registado</span>
