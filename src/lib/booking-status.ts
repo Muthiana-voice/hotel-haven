@@ -1,4 +1,3 @@
-
 // Estados das reservas e o que cada pessoa pode fazer. A regra final está na base de dados
 // (gatilho protect_booking_update_fields); aqui só se escondem os botões que não fazem sentido.
 
