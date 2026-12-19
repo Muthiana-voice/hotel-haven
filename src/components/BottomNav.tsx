@@ -44,7 +44,7 @@ export function BottomNav() {
         <Link to='/reservas' className={tab(pathname.startsWith('/reservas'))} aria-current={current(pathname.startsWith('/reservas'))}>
           <CalendarCheck className='size-5' />Reservas
         </Link>
-        <NotificationsLink compact />
+        <NotificationsLink bottomNav />
         <Link to='/perfil' className={tab(pathname.startsWith('/perfil'))} aria-current={current(pathname.startsWith('/perfil'))}>
           <UserRound className='size-5' />Perfil
         </Link>
