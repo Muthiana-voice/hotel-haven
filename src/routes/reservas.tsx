@@ -105,7 +105,7 @@ function ReservationsPage() {
             const canCancel = guestCanCancel(b.status);
             const hint = STATUS_HINT[b.status as BookingStatus];
             return (
-              <li key={b.id} className='rounded-[1.5rem] border bg-card p-4 shadow-soft sm:p-5'>
+              <li id={'booking-' + b.id} key={b.id} className='scroll-mt-24 rounded-[1.5rem] border bg-card p-4 shadow-soft sm:p-5'>
                 <div className='flex flex-wrap items-start justify-between gap-2'>
                   <div className='min-w-0'>
                     <p className='truncate font-bold'>{b.hotels?.name ?? 'Hotel'}</p>
