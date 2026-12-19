@@ -4,7 +4,7 @@ import { Bell } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
 
-export function NotificationsLink({ compact = false }: { compact?: boolean }) {
+export function NotificationsLink({ compact = false, bottomNav = false, menu = false }: { compact?: boolean; bottomNav?: boolean; menu?: boolean }) {
   const { account } = useAccount();
   const [unread, setUnread] = useState(0);
 
@@ -24,9 +24,9 @@ export function NotificationsLink({ compact = false }: { compact?: boolean }) {
 
   if (!account) return null;
   return (
-    <Link to='/notificacoes' aria-label={unread ? 'Notificações, ' + unread + ' por ler' : 'Notificações'} className={compact ? 'relative inline-flex size-10 items-center justify-center rounded-full border bg-card text-foreground transition hover:bg-muted' : 'relative inline-flex h-10 items-center gap-2 rounded-full border bg-card px-3 text-xs font-bold text-foreground transition hover:bg-muted'}>
+    <Link to='/notificacoes' aria-label={unread ? 'Notificações, ' + unread + ' por ler' : 'Notificações'} className={bottomNav ? 'relative flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-2xl border border-transparent px-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted' : menu ? 'relative flex h-12 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition hover:bg-muted' : compact ? 'relative inline-flex size-10 items-center justify-center rounded-full border bg-card text-foreground transition hover:bg-muted' : 'relative inline-flex h-10 items-center gap-2 rounded-full border bg-card px-3 text-xs font-bold text-foreground transition hover:bg-muted'}>
       <Bell className={compact ? 'size-5' : 'size-4'} />
-      {!compact && <span className='hidden xl:inline'>Notificações</span>}
+      {bottomNav ? <span>Notificações</span> : !compact && <span>Notificações</span>}
       {unread > 0 && <span className='absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-destructive px-1 text-[10px] font-extrabold leading-[18px] text-destructive-foreground'>{unread > 9 ? '9+' : unread}</span>}
     </Link>
   );
