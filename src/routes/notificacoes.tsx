@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { Bell, BellRing, CalendarCheck, CheckCheck, CircleAlert, CircleCheck, Clock3, Info, Loader2, XCircle } from 'lucide-react';
+import { BellRing, CalendarCheck, CheckCheck, CircleAlert, CircleCheck, Clock3, Info, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
@@ -55,7 +55,7 @@ function NotificationsPage() {
     const start = reset ? 0 : offset;
     if (reset) setLoading(true);
     try {
-      const { data, error: queryError } = await supabase.from('notifications').select('*')
+      const { data, error: queryError } = await supabase.from('notifications').select('*').eq('user_id', account.id)
         .order('created_at', { ascending: false }).range(start, start + 49);
       if (queryError) throw queryError;
       const rows = (data ?? []) as Notification[];
