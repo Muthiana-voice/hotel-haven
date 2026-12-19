@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { ArrowRight, CalendarCheck, Compass, Map as MapIcon, Scale, ShieldCheck, UserRound } from 'lucide-react';
 import { Logo } from '@/components/Logo';
+import { NotificationsLink } from '@/components/NotificationsLink';
 import { SideMenu } from '@/components/SideMenu';
 import { useAccount } from '@/lib/use-account';
 import { compareStore, useCompare } from '@/lib/compare';
@@ -33,6 +34,7 @@ export function SiteHeader() {
             <span className='hidden text-sm font-bold text-foreground sm:block'>{isSuperAdmin ? 'Administração geral' : 'Gestão do hotel'}</span>
           </div>
           <div className='flex items-center gap-2'>
+            <NotificationsLink compact />
             <span className='hidden text-right sm:block'>
               <span className='block max-w-48 truncate text-xs font-bold text-foreground'>{account?.name}</span>
               <span className='block text-[10px] font-medium text-muted-foreground'>{isSuperAdmin ? 'Administrador geral' : 'Administrador do hotel'}</span>
@@ -84,6 +86,7 @@ export function SiteHeader() {
         </nav>
 
         <div className='flex shrink-0 items-center gap-2'>
+          {account && <NotificationsLink compact />}
           {isHotelAdmin && (
             <Link
               to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'}
