@@ -205,5 +205,5 @@ Atualizar sempre que o dono decidir algo novo.
 - A navegação inclui sino e contador de não lidas (máximo visual “9+”), com actualização por Realtime; a página recebe INSERT em tempo real e apresenta aviso discreto.
 - Não foi incluído botão de push, conforme decisão: o envio e a gravação de subscrições push ficam para uma fase posterior.
 - Ficheiros: `src/routes/notificacoes.tsx`, `src/components/NotificationsLink.tsx`, `src/components/SiteHeader.tsx`, `src/components/BottomNav.tsx`, `src/components/SideMenu.tsx`, `src/components/HotelBookingsPanel.tsx`, `src/routes/reservas.tsx`.
-- Commits principais: `3f70337d`, `8bfbfd11`, `76200f9b`, `2b64fbdc`, `d8104447`, `a0769377`, `3e4f899d`, `a148423e`, `96cb6d08`, `44ec395f`, `aba2f0f0`, `0fe2ed60`.
+- Commits principais: `3f70337d`, `8bfbfd11`, `76200f9b`, `2b64fbdc`, `d8104447`, `a0769377`, `3e4f899d`, `a148423e`, `96cb6d08`, `44ec395f`, `aba2f0f0`, `0fe2ed60`, `53fa72f5`, `54709f03`, `6d2004a6`, `d8fae8f2`.
 - Verificação CI: ainda sem execução devolvida para os commits desta implementação. Não declarar build, TypeScript, lint ou testes aprovados até os checks terminarem.
