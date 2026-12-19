@@ -94,8 +94,9 @@ export function WhatsappVerification({ phone, phoneVerified, phoneSaved = true, 
         {buttonState === 'save-first' ? <span className='text-xs text-muted-foreground'>Guarde primeiro o número.</span> : null}
       </div>
       {step === 'idle' ? (
-        <Button type='button' variant='outline' className='min-h-11 w-full rounded-full font-bold sm:w-auto' disabled={buttonState !== 'ready'} onClick={() => void sendCode()}>
-          {sending ? <Loader2 className='size-4 animate-spin' /> : <MessageCircle className='size-4' />}Confirmar WhatsApp
+        <Button type='button' variant='outline' className='min-h-11 w-full rounded-full font-bold sm:w-auto' disabled={buttonState !== 'ready' || resendSeconds > 0} onClick={() => void sendCode()}>
+          {sending ? <Loader2 className='size-4 animate-spin' /> : <MessageCircle className='size-4' />}
+          {resendSeconds > 0 ? resend.label : 'Confirmar WhatsApp'}
         </Button>
       ) : (
         <div className='space-y-3 rounded-2xl border border-border/70 bg-muted/30 p-4'>
