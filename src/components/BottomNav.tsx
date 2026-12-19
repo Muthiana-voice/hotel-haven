@@ -3,6 +3,7 @@ import { CalendarCheck, Compass, Map as MapIcon, Scale, UserRound } from 'lucide
 import { toast } from 'sonner';
 import { compareStore, useCompare } from '@/lib/compare';
 import { cn } from '@/lib/utils';
+import { NotificationsLink } from '@/components/NotificationsLink';
 
 const base = 'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border border-transparent px-1 text-[11px] font-semibold transition-colors';
 const idle = 'text-muted-foreground hover:text-foreground';
@@ -18,7 +19,7 @@ export function BottomNav() {
 
   return (
     <nav aria-label='Navegação principal' className='luv-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-18px_rgba(20,30,80,0.35)] backdrop-blur-xl md:hidden'>
-      <div className='mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-1.5'>
+      <div className='mx-auto grid max-w-xl grid-cols-6 gap-1 px-2 py-1.5'>
         <Link to='/' search={{}} className={tab(exploring)} aria-current={current(exploring)}>
           <Compass className='size-5' />Explorar
         </Link>
@@ -43,6 +44,7 @@ export function BottomNav() {
         <Link to='/reservas' className={tab(pathname.startsWith('/reservas'))} aria-current={current(pathname.startsWith('/reservas'))}>
           <CalendarCheck className='size-5' />Reservas
         </Link>
+        <NotificationsLink compact />
         <Link to='/perfil' className={tab(pathname.startsWith('/perfil'))} aria-current={current(pathname.startsWith('/perfil'))}>
           <UserRound className='size-5' />Perfil
         </Link>
