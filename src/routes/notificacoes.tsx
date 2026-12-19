@@ -49,10 +49,10 @@ function NotificationsPage() {
   const [busy, setBusy] = useState(false);
   const [unread, setUnread] = useState(0);
 
-  const load = useCallback(async (reset = false) => {
+  const load = useCallback(async (reset = false, offset = 0) => {
     if (!account?.id) return;
     setError(false);
-    const start = reset ? 0 : items.length;
+    const start = reset ? 0 : offset;
     if (reset) setLoading(true);
     try {
       const { data, error: queryError } = await supabase.from('notifications').select('*')
@@ -66,7 +66,7 @@ function NotificationsPage() {
     } finally {
       setLoading(false);
     }
-  }, [account?.id, items.length]);
+  }, [account?.id]);
 
   const refreshUnread = useCallback(async () => {
     if (!account?.id) return;
@@ -74,7 +74,7 @@ function NotificationsPage() {
     if (!countError) setUnread(count ?? 0);
   }, [account?.id]);
 
-  useEffect(() => { void load(true); void refreshUnread(); }, [account?.id]);
+  useEffect(() => { void load(true); void refreshUnread(); }, [load, refreshUnread]);
 
   useEffect(() => {
     if (!account?.id) return;
@@ -134,7 +134,7 @@ function NotificationsPage() {
           <span className='min-w-0 flex-1'><span className='flex items-start justify-between gap-2'><span className='font-bold leading-snug'>{item.title}</span>{!item.read_at && <span className='mt-1 size-2.5 shrink-0 rounded-full bg-primary' aria-label='Não lida' />}</span><span className='mt-1 block text-sm leading-relaxed text-muted-foreground'>{item.message}</span><span className='mt-3 flex items-center gap-1.5 text-xs text-muted-foreground'><Clock3 className='size-3.5' />{relativeTime(item.created_at)}<span aria-hidden='true'>·</span>{new Date(item.created_at).toLocaleDateString('pt-MZ', { day: '2-digit', month: '2-digit', year: 'numeric' })}</span></span>
         </button>;
       })}</div>}
-      {!loading && !error && more && items.length > 0 && <div className='mt-5 text-center'><Button variant='outline' className='rounded-full' onClick={() => void load(false)}>Carregar mais</Button></div>}
+      {!loading && !error && more && items.length > 0 && <div className='mt-5 text-center'><Button variant='outline' className='rounded-full' onClick={() => void load(false, items.length)}>Carregar mais</Button></div>}
     </main>
   );
 }
