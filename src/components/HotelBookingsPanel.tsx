@@ -131,7 +131,7 @@ export function HotelBookingsPanel({ bookings, onChanged }: Props) {
             const actions = hotelActions(b.status, b.check_in, today);
             const busy = busyId === b.id;
             return (
-              <article key={b.id} className='rounded-xl border p-4 text-sm'>
+              <article id={'booking-' + b.id} key={b.id} className='scroll-mt-24 rounded-xl border p-4 text-sm'>
                 <div className='flex flex-wrap items-start justify-between gap-2'>
                   <div>
                     <p className='font-semibold'>{b.guest_name}</p>
