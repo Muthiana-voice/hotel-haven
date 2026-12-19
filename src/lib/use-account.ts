@@ -16,6 +16,8 @@ export type Account = {
   lastName: string | null;
   /** WhatsApp em formato internacional (+258...). */
   phone: string | null;
+  /** Indica se o número guardado foi confirmado por código. */
+  phoneVerified: boolean;
   /** Hóspede sem nome, apelido, WhatsApp (ou sem palavra-passe, se veio do Google). */
   needsProfile: boolean;
   /** Conta criada com Google que ainda não tem palavra-passe. */
@@ -47,11 +49,13 @@ function providersOf(user: User): string[] {
 
 /** Lê o perfil do utilizador e calcula o que ainda falta preencher. */
 export async function loadAccount(user: User): Promise<Account> {
-  const { data } = await supabase
+  // phone_verified_at ainda não existe nos tipos gerados; consulta dinâmica sem editar tipos à mão.
+  const profileResult = await supabase
     .from('profiles')
-    .select('role, full_name, first_name, last_name, phone, account_status')
+    .select('role, full_name, first_name, last_name, phone, account_status, phone_verified_at' as string)
     .eq('id', user.id)
     .maybeSingle();
+  const { data } = profileResult as unknown as { data: { role: string | null; full_name: string | null; first_name: string | null; last_name: string | null; phone: string | null; account_status: string | null; phone_verified_at: string | null } | null };
 
   const meta = user.user_metadata as { full_name?: string; name?: string; has_password?: boolean } | undefined;
   const firstName = data?.first_name ?? null;
@@ -71,6 +75,7 @@ export async function loadAccount(user: User): Promise<Account> {
     firstName,
     lastName,
     phone,
+    phoneVerified: Boolean(data?.phone_verified_at),
     needsProfile: needsProfileCompletion({ role, firstName, lastName, phone, ...facts }),
     needsPassword: needsPassword(facts),
     status: isAccountStatus(data?.account_status) ? data.account_status : 'active',

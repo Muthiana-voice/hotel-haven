@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { Eye, EyeOff, Loader2, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { AvatarUploader } from '@/components/AvatarUploader';
+import { WhatsappVerification } from '@/components/WhatsappVerification';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useSignOut } from '@/lib/auth';
@@ -123,6 +124,7 @@ function PersonalDataForm({ account, onSaved }: { account: Account; onSaved: () 
         <input type='tel' inputMode='tel' required={isGuest} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder='84 123 4567' className={input} autoComplete='tel' />
         <span className='mt-1.5 block text-xs text-muted-foreground'>Número de Moçambique (+258). O hotel usa-o para confirmar as suas reservas.</span>
       </label>
+      <WhatsappVerification phone={account.phone} phoneVerified={account.phoneVerified} phoneSaved={normalizeMzPhone(phone) === account.phone} onVerified={onSaved} />
       <Button type='submit' className='h-11 w-full rounded-full font-bold' disabled={busy}>
         {busy ? <><Loader2 className='animate-spin' />A guardar…</> : 'Guardar dados'}
       </Button>
