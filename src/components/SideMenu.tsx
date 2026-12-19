@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Bell, Building2, CalendarCheck, ChevronDown, CircleHelp, Compass, LogIn, LogOut, Map as MapIcon, MapPin, Menu, Scale, ShieldCheck } from 'lucide-react';
+import { Building2, CalendarCheck, ChevronDown, CircleHelp, Compass, LogIn, LogOut, Map as MapIcon, MapPin, Menu, Scale, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
