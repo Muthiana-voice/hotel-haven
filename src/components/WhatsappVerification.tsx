@@ -1,121 +1,160 @@
-import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, MessageCircle, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ExternalLink, Loader2, MessageCircle, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cleanCode, EXPIRES_MINUTES, requestWhatsappCode, verifyWhatsappCode } from '@/lib/whatsapp-verification';
-import { formatCountdown, nextCountdownValue, resendButtonState, verificationButtonState } from '@/lib/whatsapp-verification-ui';
+import { supabase } from '@/integrations/supabase/client';
+import { formatCountdown, getStartVerificationMessage, nextCountdownValue, whatsappConfirmationLink } from '@/lib/whatsapp-verification-ui';
 
 type Props = { phone: string | null; phoneVerified: boolean; phoneSaved?: boolean; onVerified: () => Promise<void> };
-type FeedbackKind = 'info' | 'success' | 'error';
+type StartResult = { status?: string; code?: string; business_number?: string; expires_in?: number; retry_after?: number };
 
 export function WhatsappVerification({ phone, phoneVerified, phoneSaved = true, onVerified }: Props) {
-  const [step, setStep] = useState<'idle' | 'code'>('idle');
-  const [code, setCode] = useState('');
-  const [phoneMasked, setPhoneMasked] = useState('');
-  const [resendSeconds, setResendSeconds] = useState(0);
-  const [expiresSeconds, setExpiresSeconds] = useState(0);
-  const [sending, setSending] = useState(false);
-  const [verifying, setVerifying] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
+  const [businessNumber, setBusinessNumber] = useState('');
+  const [expiresIn, setExpiresIn] = useState(900);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [retryAfter, setRetryAfter] = useState(0);
   const [feedback, setFeedback] = useState('');
-  const [feedbackKind, setFeedbackKind] = useState<FeedbackKind>('info');
-  const inputRef = useRef<HTMLInputElement>(null);
-  const autoSubmitRef = useRef(false);
-  const buttonState = verificationButtonState({ hasPhone: Boolean(phone), phoneSaved, verified: phoneVerified, busy: sending });
-  const resend = resendButtonState(resendSeconds, sending);
+  const [feedbackError, setFeedbackError] = useState(false);
+  const [expired, setExpired] = useState(false);
 
-  useEffect(() => { if (step === 'code') inputRef.current?.focus(); }, [step]);
-  const counting = resendSeconds > 0 || expiresSeconds > 0;
   useEffect(() => {
-    if (!counting) return;
-    const timer = window.setInterval(() => {
-      setResendSeconds((value) => nextCountdownValue(value));
-      setExpiresSeconds((value) => nextCountdownValue(value));
-    }, 1000);
+    if (retryAfter <= 0) return;
+    const timer = window.setInterval(() => setRetryAfter(nextCountdownValue), 1000);
     return () => window.clearInterval(timer);
-  }, [counting]);
+  }, [retryAfter > 0]);
 
-  if (!phone) return null;
-  function message(value: string, kind: FeedbackKind = 'info') { setFeedback(value); setFeedbackKind(kind); }
+  useEffect(() => {
+    if (!waiting) return;
+    let cancelled = false;
+    const expiresAt = Date.now() + expiresIn * 1000;
 
-  async function sendCode() {
-    if (!phoneSaved || sending || resendSeconds > 0) return;
-    setSending(true); setFeedback('');
-    try {
-      const result = await requestWhatsappCode();
-      if (result.ok) {
-        setPhoneMasked(result.phoneMasked);
-        setResendSeconds(result.resendIn);
-        setExpiresSeconds(result.expiresIn);
-        setCode(''); autoSubmitRef.current = false; setStep('code');
-        message('Código solicitado. Introduza os seis números recebidos.', 'success');
+    async function checkVerification() {
+      if (cancelled) return;
+      try {
+        const { data: userResult, error: userError } = await supabase.auth.getUser();
+        if (userError || !userResult.user) throw userError ?? new Error('Sessão não disponível.');
+        const query = await supabase.from('profiles').select('phone_verified_at' as string).eq('id', userResult.user.id).maybeSingle();
+        const profile = query as unknown as { data: { phone_verified_at: string | null } | null; error: { message: string } | null };
+        if (profile.error) throw new Error(profile.error.message);
+        if (profile.data?.phone_verified_at) {
+          if (!cancelled) {
+            setWaiting(false);
+            setCode(null);
+            setExpired(false);
+            setFeedback('WhatsApp confirmado com sucesso.');
+            setFeedbackError(false);
+            await onVerified();
+          }
+          return;
+        }
+      } catch {
+        // Uma falha momentânea de leitura não termina a espera.
+      }
+      if (cancelled) return;
+      const remaining = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining === 0) {
+        setWaiting(false);
+        setExpired(true);
+        setFeedback('O prazo de confirmação terminou. Gere um novo código para tentar novamente.');
+        setFeedbackError(false);
         return;
       }
-      if (result.error === 'not_configured') { message('O envio por WhatsApp ainda não está disponível.'); return; }
-      if (result.error === 'cooldown' && result.retryAfter) setResendSeconds(result.retryAfter);
-      if (result.error === 'already_verified') await onVerified();
-      message(result.message, result.error === 'network' || result.error === 'server_error' ? 'error' : 'info');
-    } catch { message('Não foi possível pedir o código. Tente novamente.', 'error'); }
-    finally { setSending(false); }
-  }
+      window.setTimeout(checkVerification, 3000);
+    }
 
-  async function confirmCode(value: string) {
-    if (value.length !== 6 || verifying) return;
-    setVerifying(true);
+    setSecondsLeft(expiresIn);
+    void checkVerification();
+    return () => { cancelled = true; };
+  }, [waiting, expiresIn, onVerified]);
+
+  if (!phone) return null;
+
+  async function startVerification() {
+    if (!phoneSaved || starting || retryAfter > 0 || waiting) return;
+    setStarting(true);
+    setFeedback('');
+    setExpired(false);
     try {
-      const result = await verifyWhatsappCode(value);
-      message(result.message, result.status === 'verified' || result.status === 'already_verified' ? 'success' : 'error');
-      if (result.status === 'verified' || result.status === 'already_verified') {
-        setStep('idle'); setCode(''); await onVerified();
-      } else if (result.status === 'expired' || result.status === 'too_many_attempts' || result.status === 'no_active_code') {
-        setStep('idle'); setCode(''); setExpiresSeconds(0); autoSubmitRef.current = false;
-      } else {
-        autoSubmitRef.current = false;
-        if (result.status === 'wrong_code') setCode('');
+      const rpc = (supabase as unknown as {
+        rpc: (name: string, args: Record<string, never>) => Promise<{ data: unknown; error: { message: string } | null }>;
+      }).rpc.bind(supabase);
+      const { data, error } = await rpc('start_whatsapp_verification', {});
+      if (error) throw new Error(error.message);
+      const result = (Array.isArray(data) ? data[0] : data) as StartResult | null;
+      if (!result?.status) {
+        setFeedback('Não foi possível iniciar a confirmação. Tente novamente.');
+        setFeedbackError(true);
+        return;
       }
-    } catch { autoSubmitRef.current = false; message('Não foi possível confirmar o código. Tente novamente.', 'error'); }
-    finally { setVerifying(false); }
+      if (result.status === 'ok') {
+        if (!result.code || !result.business_number) {
+          setFeedback('Não foi possível preparar a ligação ao WhatsApp. Tente novamente.');
+          setFeedbackError(true);
+          return;
+        }
+        setCode(result.code);
+        setBusinessNumber(result.business_number);
+        setExpiresIn(typeof result.expires_in === 'number' ? result.expires_in : 900);
+        setWaiting(true);
+        setFeedback('Abra o WhatsApp e envie a mensagem pré-preenchida.');
+        setFeedbackError(false);
+        return;
+      }
+      if (result.status === 'already_verified') await onVerified();
+      if (result.status === 'cooldown' && typeof result.retry_after === 'number') setRetryAfter(result.retry_after);
+      setFeedback(getStartVerificationMessage(result.status));
+      setFeedbackError(false);
+    } catch {
+      setFeedback('Não foi possível iniciar a confirmação. Verifique a ligação e tente novamente.');
+      setFeedbackError(true);
+    } finally {
+      setStarting(false);
+    }
   }
 
-  function changeCode(value: string) {
-    const next = cleanCode(value); setCode(next);
-    if (next.length < 6) { autoSubmitRef.current = false; return; }
-    if (!autoSubmitRef.current) { autoSubmitRef.current = true; void confirmCode(next); }
-  }
-
-  if (phoneVerified) return (
-    <div className='mt-2 flex min-h-11 items-center gap-2 text-sm text-success-ink' aria-live='polite'>
+  if (phoneVerified) {
+    return <div className='mt-2 flex min-h-11 items-center gap-2 text-sm' aria-live='polite'>
       <span className='luv-badge inline-flex items-center gap-1.5'><ShieldCheck className='size-4' />WhatsApp confirmado</span>
-    </div>
-  );
+    </div>;
+  }
+
+  const waLink = code && businessNumber ? whatsappConfirmationLink(businessNumber, code) : null;
+  const canStart = phoneSaved && !starting && !waiting && retryAfter === 0;
 
   return (
     <section className='mt-3 space-y-3' aria-label='Confirmação do WhatsApp'>
       <div className='flex flex-wrap items-center gap-2'>
         <span className='luv-badge inline-flex min-h-8 items-center gap-1.5'><MessageCircle className='size-4' />Por confirmar</span>
-        {buttonState === 'save-first' ? <span className='text-xs text-muted-foreground'>Guarde primeiro o número.</span> : null}
+        {!phoneSaved ? <span className='text-xs text-muted-foreground'>Guarde primeiro o número.</span> : null}
       </div>
-      {step === 'idle' ? (
-        <Button type='button' variant='outline' className='min-h-11 w-full rounded-full font-bold sm:w-auto' disabled={buttonState !== 'ready' || resendSeconds > 0} onClick={() => void sendCode()}>
-          {sending ? <Loader2 className='size-4 animate-spin' /> : <MessageCircle className='size-4' />}
-          {resendSeconds > 0 ? resend.label : 'Confirmar WhatsApp'}
+      {!waiting ? (
+        <Button type='button' variant='outline' className='min-h-11 w-full rounded-full font-bold sm:w-auto' disabled={!canStart} onClick={() => void startVerification()}>
+          {starting ? <Loader2 className='size-4 animate-spin' /> : <MessageCircle className='size-4' />}
+          {retryAfter > 0 ? 'Aguarde ' + formatCountdown(retryAfter) : expired ? 'Gerar novo código' : 'Confirmar WhatsApp'}
         </Button>
       ) : (
         <div className='space-y-3 rounded-2xl border border-border/70 bg-muted/30 p-4'>
-          <p className='text-sm text-foreground'>Enviámos um código para <strong>{phoneMasked || 'o número guardado no seu perfil'}</strong>.</p>
-          <label className='block text-sm font-semibold' htmlFor='whatsapp-verification-code'>Código de 6 números</label>
-          <input ref={inputRef} id='whatsapp-verification-code' type='text' inputMode='numeric' autoComplete='one-time-code' pattern='[0-9 ]*' maxLength={12} value={code}
-            onChange={(event) => changeCode(event.target.value)}
-            onPaste={(event) => { event.preventDefault(); changeCode(event.clipboardData.getData('text')); }}
-            disabled={verifying} aria-describedby='whatsapp-code-help'
-            className='h-12 w-full rounded-xl border border-input bg-background px-4 text-center text-xl font-bold tracking-[0.35em] outline-none focus-visible:ring-2 focus-visible:ring-ring' />
-          <p id='whatsapp-code-help' className='text-xs text-muted-foreground'>O código é válido durante {EXPIRES_MINUTES} minutos.{expiresSeconds > 0 ? ' Tempo restante: ' + formatCountdown(expiresSeconds) + '.' : ''}</p>
-          {expiresSeconds === 0 ? <p className='text-xs font-medium text-warning-ink'>O prazo pode ter terminado. Se o código expirar, peça um novo.</p> : null}
-          <Button type='button' className='min-h-11 w-full rounded-full font-bold' disabled={code.length !== 6 || verifying} onClick={() => void confirmCode(code)}>
-            {verifying ? <Loader2 className='size-4 animate-spin' /> : <CheckCircle2 className='size-4' />}Confirmar
-          </Button>
-          <Button type='button' variant='outline' className='min-h-11 w-full rounded-full' disabled={resend.disabled} onClick={() => void sendCode()}>{resend.label}</Button>
+          <p className='text-sm font-semibold text-foreground'>Abra o WhatsApp e envie a mensagem pré-preenchida.</p>
+          {waLink ? <a href={waLink} target='_blank' rel='noopener noreferrer'
+            className='inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto'>
+            <ExternalLink className='size-4' />Abrir WhatsApp
+          </a> : null}
+          <div className='rounded-xl border bg-background p-3 text-sm'>
+            <p className='text-xs font-semibold text-muted-foreground'>Número de destino</p>
+            <p className='mt-1 font-semibold'>+{businessNumber.replace(/\D/g, '')}</p>
+            <p className='mt-3 text-xs font-semibold text-muted-foreground'>Código de confirmação</p>
+            <p className='mt-1 select-all font-mono text-xl font-bold tracking-[0.2em]'>{code}</p>
+            <p className='mt-2 text-xs text-muted-foreground'>Se a ligação não abrir, envie manualmente: «Confirmo o meu número no LUV CONECT. Código: {code}».</p>
+          </div>
+          <p className='flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground' role='status' aria-live='polite'>
+            <Loader2 className='size-4 animate-spin' />A aguardar confirmação… {formatCountdown(secondsLeft)}
+          </p>
         </div>
       )}
-      {feedback ? <p role='status' aria-live='polite' className={feedbackKind === 'success' ? 'text-sm font-medium text-success-ink' : feedbackKind === 'error' ? 'text-sm font-medium text-destructive' : 'text-sm text-muted-foreground'}>{feedback}</p> : null}
+      {feedback ? <p role='status' aria-live='polite' className={feedbackError ? 'text-sm font-medium text-destructive' : 'text-sm text-muted-foreground'}>{feedback}</p> : null}
     </section>
   );
 }

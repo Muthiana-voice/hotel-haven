@@ -1,56 +1,32 @@
 # Confirmação do WhatsApp por código
 
-Estado: **base de dados e função prontas; o envio real só funciona depois de configurar o WhatsApp da Meta** (ver "Configurar o envio").
+A interface inicia a confirmação através de `start_whatsapp_verification` e encaminha a pessoa para o WhatsApp. Não existe campo para introduzir o código nem envio de mensagem pelo site.
 
-## Como funciona
+## Fluxo da interface
 
-1. A pessoa guarda o número no perfil (`profiles.phone`, formato `+258XXXXXXXXX`).
-2. A interface chama `requestWhatsappCode()` → a função `send-whatsapp-code` gera um código de 6 dígitos, guarda **só um resumo** e envia o código por WhatsApp. O código nunca volta ao navegador.
-3. A pessoa escreve o código; a interface chama `verifyWhatsappCode(codigo)` → a base de dados confirma e preenche `profiles.phone_verified_at`.
-4. Se o número for alterado, `phone_verified_at` volta a `null` e é preciso confirmar de novo.
+1. A pessoa guarda o número no perfil (`profiles.phone`).
+2. Ao seleccionar «Confirmar WhatsApp», a interface chama `supabase.rpc('start_whatsapp_verification')`.
+3. Com `status: ok`, a função devolve o código e o número WhatsApp da empresa (`business_number`). A interface apresenta «Abrir WhatsApp» com uma mensagem pré-preenchida e mostra também o número e o código como alternativa manual.
+4. A interface consulta `profiles.phone_verified_at` a cada 3 segundos, durante até 15 minutos (`expires_in: 900`). Quando o campo deixa de ser nulo, apresenta a confirmação.
+5. Se o prazo terminar, a pessoa pode gerar um novo código.
 
-## Regras (todas aplicadas na base de dados)
+O código é mantido apenas no estado em memória do componente, apresentado ao utilizador que iniciou o pedido e nunca guardado em `localStorage` nem escrito em registos.
 
-| Regra | Valor |
+## Estados tratados
+
+| Estado | Mensagem / comportamento |
 |---|---|
-| Validade do código | 10 minutos |
-| Tentativas por código | 5 (à 5.ª errada o código fica inutilizado) |
-| Intervalo entre pedidos | 60 segundos (um envio falhado não conta) |
-| Pedidos por conta | 5 por hora |
-| Pedidos por número | 3 por hora e 8 por dia |
-| Quem pode marcar o número como confirmado | só a função `verify_phone_code` (ou o administrador geral) |
-| Quem lê a tabela `phone_verifications` | ninguém (sem acesso directo) |
+| `ok` | Mostrar ligação para abrir WhatsApp, número e código; iniciar consulta de confirmação |
+| `not_configured` | Confirmação indisponível de momento |
+| `no_phone` | Pedir que adicione e guarde o número no perfil |
+| `account_inactive` | Informar que a conta não pode confirmar neste momento |
+| `already_verified` | Informar que o WhatsApp já está confirmado e actualizar a conta |
+| `cooldown` | Esperar os segundos devolvidos em `retry_after` |
+| `too_many` | Demasiadas tentativas, tenta mais tarde |
 
-O código é enviado para o número **que está no perfil**, nunca para um número indicado no pedido.
+## Segurança
 
-## Contrato para a interface (`src/lib/whatsapp-verification.ts`)
-
-- `requestWhatsappCode()` devolve `{ ok: true, expiresIn, resendIn, phoneMasked }` ou `{ ok: false, error, message, retryAfter? }`.
-  Erros: `unauthorized`, `not_configured`, `no_phone`, `account_inactive`, `already_verified`, `cooldown`, `too_many`, `send_failed`, `server_error`, `network`.
-- `verifyWhatsappCode(codigo)` devolve `{ status, message, attemptsLeft? }`.
-  Estados: `verified`, `wrong_code`, `expired`, `too_many_attempts`, `no_active_code`, `invalid_format`, `already_verified`, `error`.
-- `cleanCode(texto)` deixa só os 6 números; `RESEND_SECONDS` (60) e `EXPIRES_MINUTES` (10) servem para o contador.
-- As mensagens em português já estão em `SEND_ERROR_MESSAGE` e `VERIFY_MESSAGE`.
-- Para saber se o número está confirmado, ler `profiles.phone_verified_at` (não é `null` quando confirmado). O hook de conta ainda não o carrega.
-- Nota: os tipos gerados (`types.ts`) ainda não incluem `verify_phone_code` nem `phone_verified_at`; `verifyWhatsappCode` já funciona sem eles. Regenerar os tipos quando convier.
-
-## Configurar o envio (WhatsApp Cloud API da Meta)
-
-1. Conta Meta Business verificada e uma aplicação com o produto **WhatsApp**; anotar o **ID do número de telefone** e criar um **token de acesso permanente**.
-2. Criar um modelo de mensagem da categoria **Autenticação** em português (por exemplo `luvconect_codigo`). A Meta aprova-o antes de ser usado.
-3. No Supabase → Edge Functions → Secrets, definir:
-   - `WHATSAPP_ACCESS_TOKEN` (obrigatório)
-   - `WHATSAPP_PHONE_NUMBER_ID` (obrigatório, só números)
-   - `WHATSAPP_TEMPLATE_NAME` (obrigatório, por exemplo `luvconect_codigo`)
-   - `WHATSAPP_TEMPLATE_LANGUAGE` (opcional, por omissão `pt_PT`)
-   - `WHATSAPP_TEMPLATE_HAS_BUTTON` (opcional, por omissão `true`; usar `false` se o modelo não tiver o botão "copiar código")
-   - `WHATSAPP_GRAPH_VERSION` (opcional, por omissão `v21.0`)
-
-Enquanto os três segredos obrigatórios não existirem, a função responde `not_configured` e **não gera nenhum código nem gasta limites**.
-
-As mensagens de autenticação da Meta têm custo por mensagem.
-
-## O que não está feito de propósito
-
-- Não é obrigatório ter o WhatsApp confirmado para reservar. Se for essa a vontade, é uma regra a acrescentar depois (na reserva e/ou no painel do hotel).
-- A interface (ecrã de pedir e introduzir o código) fica para outro agente.
+- O código só é apresentado na sessão do próprio utilizador que iniciou o pedido.
+- O código não é guardado em armazenamento persistente do navegador nem registado em logs.
+- A confirmação efectiva é determinada exclusivamente por `profiles.phone_verified_at`, não pelo clique na ligação.
+- A interface não altera a base de dados, as políticas RLS ou as funções SQL.

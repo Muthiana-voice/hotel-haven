@@ -1,21 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { formatCountdown, nextCountdownValue, resendButtonState, verificationButtonState } from './whatsapp-verification-ui';
-describe('lógica da interface de confirmação do WhatsApp', () => {
-  it('formata o tempo', () => {
-    expect(formatCountdown(60)).toBe('1:00'); expect(formatCountdown(45)).toBe('0:45');
-    expect(formatCountdown(0)).toBe('0:00'); expect(formatCountdown(-4)).toBe('0:00');
+import { formatCountdown, getStartVerificationMessage, nextCountdownValue, whatsappConfirmationLink } from './whatsapp-verification-ui';
+
+describe('interface de confirmação do WhatsApp', () => {
+  it('formata a contagem decrescente', () => {
+    expect(formatCountdown(900)).toBe('15:00');
+    expect(formatCountdown(45)).toBe('0:45');
+    expect(formatCountdown(0)).toBe('0:00');
   });
-  it('conta até zero', () => { expect(nextCountdownValue(60)).toBe(59); expect(nextCountdownValue(1)).toBe(0); expect(nextCountdownValue(0)).toBe(0); });
-  it('controla o reenvio', () => {
-    expect(resendButtonState(45, false)).toEqual({ disabled: true, label: 'Enviar novo código em 0:45' });
-    expect(resendButtonState(0, true)).toEqual({ disabled: true, label: 'A enviar…' });
-    expect(resendButtonState(0, false)).toEqual({ disabled: false, label: 'Enviar novo código' });
+  it('conta até zero sem valores negativos', () => {
+    expect(nextCountdownValue(3)).toBe(2);
+    expect(nextCountdownValue(0)).toBe(0);
   });
-  it('resolve o estado do botão', () => {
-    expect(verificationButtonState({ hasPhone: false, phoneSaved: false, verified: false, busy: false })).toBe('no-phone');
-    expect(verificationButtonState({ hasPhone: true, phoneSaved: false, verified: false, busy: false })).toBe('save-first');
-    expect(verificationButtonState({ hasPhone: true, phoneSaved: true, verified: true, busy: false })).toBe('verified');
-    expect(verificationButtonState({ hasPhone: true, phoneSaved: true, verified: false, busy: true })).toBe('busy');
-    expect(verificationButtonState({ hasPhone: true, phoneSaved: true, verified: false, busy: false })).toBe('ready');
+  it('cria a ligação wa.me com número sem + e mensagem codificada', () => {
+    expect(whatsappConfirmationLink('+258 84 123 4567', '004271')).toBe('https://wa.me/258841234567?text=Confirmo%20o%20meu%20n%C3%BAmero%20no%20LUV%20CONECT.%20C%C3%B3digo%3A%20004271');
+  });
+  it('mapeia todos os estados indicados pelo RPC', () => {
+    expect(getStartVerificationMessage('not_configured')).toBe('Confirmação indisponível de momento.');
+    expect(getStartVerificationMessage('no_phone')).toContain('Adicione e guarde');
+    expect(getStartVerificationMessage('account_inactive')).toContain('não pode confirmar');
+    expect(getStartVerificationMessage('already_verified')).toContain('já está confirmado');
+    expect(getStartVerificationMessage('cooldown')).toContain('Aguarde');
+    expect(getStartVerificationMessage('too_many')).toBe('Demasiadas tentativas, tenta mais tarde.');
   });
 });
