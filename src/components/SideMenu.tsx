@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/Logo';
+import { NotificationsLink } from '@/components/NotificationsLink';
 import { compareStore, useCompare } from '@/lib/compare';
 import { useSignOut } from '@/lib/auth';
 import { MOZAMBIQUE_PROVINCES } from '@/lib/provinces';
@@ -57,7 +58,7 @@ export function SideMenu() {
 
         {isHotelAdmin ? (
           <nav aria-label='Menu de administração' className='flex-1 space-y-1 p-3'>
-            <Link to='/notificacoes' onClick={close} className={cn(row, pathname.startsWith('/notificacoes') && rowActive)}><Bell className='size-5' />Notificações</Link>
+            <NotificationsLink menu />
             <Link
               to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'}
               search={{}}
