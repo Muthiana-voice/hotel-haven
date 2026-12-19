@@ -115,7 +115,7 @@ export function SideMenu() {
             >
               <Scale className='size-5' />Comparar{compare.length > 0 ? ' (' + compare.length + ')' : ''}
             </button>
-            <Link to='/notificacoes' onClick={close} className={cn(row, pathname.startsWith('/notificacoes') && rowActive)}><Bell className='size-5' />Notificações</Link>
+            <NotificationsLink menu onClick={close} />
             <Link to='/reservas' onClick={close} className={cn(row, pathname.startsWith('/reservas') && rowActive)}>
               <CalendarCheck className='size-5' />As minhas reservas
             </Link>
