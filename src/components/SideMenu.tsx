@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Building2, CalendarCheck, ChevronDown, CircleHelp, Compass, LogIn, LogOut, Map as MapIcon, MapPin, Menu, Scale, ShieldCheck } from 'lucide-react';
+import { Bell, Building2, CalendarCheck, ChevronDown, CircleHelp, Compass, LogIn, LogOut, Map as MapIcon, MapPin, Menu, Scale, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -57,6 +57,7 @@ export function SideMenu() {
 
         {isHotelAdmin ? (
           <nav aria-label='Menu de administração' className='flex-1 space-y-1 p-3'>
+            <Link to='/notificacoes' onClick={close} className={cn(row, pathname.startsWith('/notificacoes') && rowActive)}><Bell className='size-5' />Notificações</Link>
             <Link
               to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'}
               search={{}}
@@ -113,6 +114,7 @@ export function SideMenu() {
             >
               <Scale className='size-5' />Comparar{compare.length > 0 ? ' (' + compare.length + ')' : ''}
             </button>
+            <Link to='/notificacoes' onClick={close} className={cn(row, pathname.startsWith('/notificacoes') && rowActive)}><Bell className='size-5' />Notificações</Link>
             <Link to='/reservas' onClick={close} className={cn(row, pathname.startsWith('/reservas') && rowActive)}>
               <CalendarCheck className='size-5' />As minhas reservas
             </Link>
