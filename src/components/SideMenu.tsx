@@ -58,7 +58,7 @@ export function SideMenu() {
 
         {isHotelAdmin ? (
           <nav aria-label='Menu de administração' className='flex-1 space-y-1 p-3'>
-            <NotificationsLink menu />
+            <NotificationsLink menu onClick={close} />
             <Link
               to={isSuperAdmin ? '/admin/geral' : '/admin/hotel'}
               search={{}}
