@@ -194,3 +194,16 @@ Atualizar sempre que o dono decidir algo novo.
 - O campo do número de hóspedes selecciona o valor ao receber foco e mantém o valor como texto durante a edição, permitindo apagar e voltar a escrever; a validação exige inteiro entre 1 e a capacidade do quarto.
 - Commits: `29d82752` (diálogo de reserva) e `9fc0f1b9` (detalhes em Minhas reservas).
 - Verificação: estrutura da tabela, assinatura da função, permissões e triggers consultados no Supabase. O teste sem sessão foi bloqueado como esperado. Não foi possível testar uma reserva real com sessão autenticada. O GitHub ainda não apresentou execução de CI para o commit final; build e TypeScript permanecem por confirmar.
+
+
+## Centro de notificações para clientes e hotéis (19 dez 2026)
+- Criada a página autenticada `/notificacoes`, disponível a clientes, gestores de hotel e administradores gerais.
+- A lista lê as notificações do utilizador autenticado por ordem decrescente, em blocos de 50, com carregamento adicional, esqueleto, estado vazio, erro e nova tentativa.
+- Os cartões mostram ícone e cor por tipo conhecido, ícone genérico para tipos futuros, título, mensagem, tempo relativo, data em DD/MM/AAAA e destaque visual para itens por ler.
+- Abrir um cartão actualiza exclusivamente `read_at` e encaminha para a reserva associada, quando existe. Foram acrescentados destinos por ID aos cartões de reserva do cliente e ao painel de reservas do hotel.
+- A acção “Marcar todas como lidas” chama a RPC existente `mark_all_notifications_read`; não foram criadas nem alteradas tabelas, funções, políticas RLS ou configurações de Auth.
+- A navegação inclui sino e contador de não lidas (máximo visual “9+”), com actualização por Realtime; a página recebe INSERT em tempo real e apresenta aviso discreto.
+- Não foi incluído botão de push, conforme decisão: o envio e a gravação de subscrições push ficam para uma fase posterior.
+- Ficheiros: `src/routes/notificacoes.tsx`, `src/components/NotificationsLink.tsx`, `src/components/SiteHeader.tsx`, `src/components/BottomNav.tsx`, `src/components/SideMenu.tsx`, `src/components/HotelBookingsPanel.tsx`, `src/routes/reservas.tsx`.
+- Commits principais: `3f70337d`, `8bfbfd11`, `76200f9b`, `2b64fbdc`, `d8104447`, `a0769377`, `3e4f899d`, `a148423e`, `96cb6d08`, `44ec395f`, `aba2f0f0`, `0fe2ed60`.
+- Verificação CI: ainda sem execução devolvida para os commits desta implementação. Não declarar build, TypeScript, lint ou testes aprovados até os checks terminarem.
