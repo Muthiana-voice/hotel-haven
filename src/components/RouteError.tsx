@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { useRouter } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
+import { reportClientError } from '@/lib/client-error-report';
 
 // Traduz erros técnicos (por exemplo "TypeError: fetch failed") para uma
 // mensagem que o utilizador final consegue perceber.
@@ -19,8 +21,11 @@ type Props = {
 export function RouteError({ error, reset }: Props) {
   const router = useRouter();
 
-  // O detalhe técnico fica na consola, não no ecrã.
+  // O detalhe técnico fica na consola e nos logs do servidor, não no ecrã.
   if (typeof console !== 'undefined') console.error('[route-error]', error);
+  useEffect(() => {
+    reportClientError(error, 'route');
+  }, [error]);
 
   return (
     <div role='alert' className='mx-auto my-16 flex max-w-md flex-col items-center gap-4 px-4 text-center'>
