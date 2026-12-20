@@ -70,8 +70,9 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   // Para criar conta (por e-mail ou Google) é preciso aceitar os Termos e a Política de Privacidade.
   const [accepted, setAccepted] = useState(false);
-  // E-mail à espera de confirmação (mostra o ecrã "Verifique o seu e-mail", com reenvio).
+  // E-mail à espera de confirmação por código (OTP): mostra o ecrã "Escreva o código", com reenvio.
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [pendingCode, setPendingCode] = useState('');
   // Recuperação de palavra-passe por código (OTP): e-mail a que o código foi enviado e código escrito.
   const [otpEmail, setOtpEmail] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState('');
@@ -138,18 +139,39 @@ function AuthPage() {
     }
   }
 
-  async function resendConfirmation() {
-    if (!pendingEmail || cooldown > 0) return;
+  // Pede ao Supabase um novo código de confirmação de conta.
+  async function resendConfirmation(target: string | null = pendingEmail, silent = false) {
+    if (!target) return;
+    if (!silent && cooldown > 0) return;
     setBusy(true);
     const { error } = await supabase.auth.resend({
       type: 'signup',
-      email: pendingEmail,
+      email: target,
       options: { emailRedirectTo: window.location.origin + '/auth/callback' },
     });
     setBusy(false);
     if (error) { toast.error(ptAuthError(error.message)); return; }
-    toast.success('E-mail reenviado. Veja também a pasta de spam.');
+    toast.success(silent ? 'Enviámos um código de confirmação para o seu e-mail.' : 'Novo código enviado. Veja também a pasta de spam.');
     setCooldown(RESEND_COOLDOWN_SECONDS);
+  }
+
+  // Valida o código de confirmação de conta; se estiver certo, a conta fica activa e entra-se logo.
+  async function verifySignupCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!pendingEmail) return;
+    const token = pendingCode.replace(/\D/g, '');
+    if (token.length < 6) { toast.error('Escreva o código completo que recebeu por e-mail.'); return; }
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({ email: pendingEmail, token, type: 'signup' });
+      if (error) throw error;
+      toast.success('E-mail confirmado. Bem-vindo(a)!');
+      setPendingEmail(null);
+      setPendingCode('');
+      await finishLogin(data.user ?? data.session?.user);
+    } catch (error) {
+      toast.error(error instanceof Error ? ptAuthError(error.message) : 'Não foi possível confirmar o código.');
+    } finally { setBusy(false); }
   }
 
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
@@ -185,8 +207,9 @@ function AuthPage() {
           return;
         }
         if (!data.session) {
-          // O Supabase enviou um e-mail de confirmação: mostra o ecrã de espera, com reenvio.
+          // O Supabase enviou um código de confirmação por e-mail: mostra o ecrã para o escrever.
           setPendingEmail(email.trim());
+          setPendingCode('');
           setCooldown(RESEND_COOLDOWN_SECONDS);
           setPassword('');
           setConfirmPassword('');
@@ -204,10 +227,12 @@ function AuthPage() {
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       if (!isRegister && /email not confirmed/i.test(message)) {
-        // Conta criada mas ainda sem confirmação: oferece o reenvio em vez de um erro seco.
-        setPendingEmail(email.trim());
-        setCooldown(0);
-        toast.error('Ainda não confirmou o seu e-mail. Abra o link que lhe enviámos ou peça um novo.');
+        // Conta criada mas ainda sem confirmação: envia um código novo e mostra o ecrã para o escrever.
+        const target = email.trim();
+        setPendingEmail(target);
+        setPendingCode('');
+        toast.error('Ainda não confirmou o seu e-mail. Vamos enviar-lhe um código.');
+        void resendConfirmation(target, true);
         return;
       }
       toast.error(message ? ptAuthError(message) : 'Não foi possível autenticar.');
@@ -350,22 +375,34 @@ function AuthPage() {
                 </button>
               </form>
             ) : pendingEmail ? (
-              <div className='space-y-4 text-center' role='status' aria-live='polite'>
+              <form onSubmit={verifySignupCode} className='space-y-4 text-center'>
                 <span className='mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary'><MailCheck className='size-7' /></span>
-                <h1 className='font-display text-3xl font-extrabold tracking-tight'>Verifique o seu e-mail</h1>
+                <h1 className='font-display text-3xl font-extrabold tracking-tight'>Confirme o seu e-mail</h1>
                 <p className='text-sm leading-relaxed text-muted-foreground'>
-                  Enviámos um link de confirmação para <strong className='break-all text-foreground'>{pendingEmail}</strong>. Abra-o para activar a conta e depois entre. Se não o encontrar, veja também a pasta de spam.
+                  Enviámos um código para <strong className='break-all text-foreground'>{pendingEmail}</strong>. Escreva-o abaixo para activar a conta. Se não o encontrar, veja também a pasta de spam.
                 </p>
-                <button type='button' onClick={() => void resendConfirmation()} disabled={busy || cooldown > 0} className={primaryBtn}>
-                  {busy ? 'A enviar…' : cooldown > 0 ? 'Reenviar e-mail em ' + cooldown + ' s' : 'Reenviar e-mail'}
+                <label className='block text-left text-sm font-medium'>Código de confirmação
+                  <input
+                    inputMode='numeric'
+                    autoComplete='one-time-code'
+                    pattern='[0-9]*'
+                    maxLength={10}
+                    required
+                    autoFocus
+                    value={pendingCode}
+                    onChange={(e) => setPendingCode(e.target.value.replace(/\D/g, ''))}
+                    placeholder='000000'
+                    className={field + ' text-center font-mono text-2xl tracking-[0.4em]'}
+                  />
+                </label>
+                <button type='submit' className={primaryBtn} disabled={busy || pendingCode.length < 6}>{busy ? 'A verificar…' : 'Confirmar e entrar'}</button>
+                <button type='button' onClick={() => void resendConfirmation()} disabled={busy || cooldown > 0} className={softBtn + ' font-bold text-primary'}>
+                  {cooldown > 0 ? 'Reenviar código em ' + cooldown + ' s' : 'Reenviar código'}
                 </button>
-                <button type='button' onClick={() => { setPendingEmail(null); setMode('login'); }} className={softBtn + ' font-bold text-primary'}>
-                  Já confirmei, entrar
-                </button>
-                <button type='button' onClick={() => { setPendingEmail(null); setMode('register'); }} className='text-sm font-medium text-muted-foreground underline-offset-4 hover:underline'>
+                <button type='button' onClick={() => { setPendingEmail(null); setPendingCode(''); setMode('register'); }} className='text-sm font-medium text-muted-foreground underline-offset-4 hover:underline'>
                   Usar outro e-mail
                 </button>
-              </div>
+              </form>
             ) : (
               <>
                 <div role='tablist' aria-label='Entrar ou criar conta' className='grid grid-cols-2 gap-1.5 rounded-full bg-muted p-1.5'>
