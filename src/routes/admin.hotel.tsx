@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { HotelBookingsPanel } from "@/components/HotelBookingsPanel";
 import { requireRole } from "@/lib/auth";
 import { formatMZN } from "@/lib/format";
+import { MOZAMBIQUE_PROVINCES } from "@/lib/provinces";
 import { toast } from "sonner";
 import { Eye, Image as ImageIcon, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 
@@ -167,6 +168,9 @@ function HotelAdminPage() {
       if (!payload.name || !payload.city || !Number.isFinite(payload.latitude) || !Number.isFinite(payload.longitude)) {
         throw new Error("Preencha nome, cidade e coordenadas válidas.");
       }
+      if (!(MOZAMBIQUE_PROVINCES as readonly string[]).includes(payload.province)) {
+        throw new Error("Seleccione a província na lista.");
+      }
       const request = hotelId
         ? await supabase.from("hotels").update(payload).eq("id",hotelId).select("*").single()
         : await supabase.from("hotels").insert({...payload,approved:false,paused:false}).select("*").single();
@@ -253,7 +257,12 @@ function HotelAdminPage() {
       </div>
       <form onSubmit={saveHotel} className="grid gap-4 md:grid-cols-2">
         <label className="text-sm font-medium">Nome do hotel<input required value={name} onChange={e=>setName(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
-        <label className="text-sm font-medium">Província<input value={province} onChange={e=>setProvince(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium">Província
+          <select required value={province} onChange={e=>setProvince(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3">
+            <option value="">Seleccione a província</option>
+            {MOZAMBIQUE_PROVINCES.map(p=><option key={p} value={p}>{p}</option>)}
+          </select>
+        </label>
         <label className="text-sm font-medium">Cidade / Distrito<input required value={city} onChange={e=>setCity(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
         <label className="text-sm font-medium">Endereço<input value={address} onChange={e=>setAddress(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
         <label className="text-sm font-medium md:col-span-2">Descrição<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} className="mt-1 w-full rounded-2xl border bg-background p-3"/></label>
