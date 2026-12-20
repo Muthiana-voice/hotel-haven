@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, Eye, EyeOff, MailCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, MailCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Logo, LogoMark } from '@/components/Logo';
 import type { User } from '@supabase/supabase-js';
@@ -31,6 +31,7 @@ function ptAuthError(message: string): string {
   if (/rate limit|too many requests|over_email_send_rate_limit|for security purposes/i.test(message)) return 'Foram feitos demasiados pedidos. Aguarde alguns minutos e tente novamente.';
   if (/password should be at least|weak password/i.test(message)) return 'A palavra-passe é demasiado fraca. Use pelo menos 8 caracteres, com letras e números.';
   if (/signup.*disabled|signups not allowed/i.test(message)) return 'Neste momento não é possível criar contas novas.';
+  if (/token has expired|otp.*expired|invalid.*(token|otp)|token.*invalid/i.test(message)) return 'Código inválido ou expirado. Confira os números ou peça um novo código.';
   if (/failed to fetch|network/i.test(message)) return 'Sem ligação ao servidor. Verifique a internet e tente novamente.';
   return friendlyAuthError(message);
 }
@@ -67,20 +68,23 @@ function AuthPage() {
   const [accepted, setAccepted] = useState(false);
   // E-mail à espera de confirmação (mostra o ecrã "Verifique o seu e-mail", com reenvio).
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  // Recuperação de palavra-passe por código (OTP): e-mail a que o código foi enviado e código escrito.
+  const [otpEmail, setOtpEmail] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState('');
   const [cooldown, setCooldown] = useState(0);
 
   const isRegister = mode === 'register';
   const consentMissing = isRegister && !accepted;
 
-  // Contagem decrescente do botão "Reenviar e-mail".
+  // Contagem decrescente do botão "Reenviar".
   useEffect(() => {
     if (cooldown <= 0) return;
     const timer = setTimeout(() => setCooldown((seconds) => seconds - 1), 1000);
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  // Link de recuperação de palavra-passe: mostra o formulário de nova palavra-passe
-  // e impede o redireccionamento automático.
+  // Link de recuperação de palavra-passe (alternativa ao código): mostra o formulário de nova
+  // palavra-passe e impede o redireccionamento automático.
   useEffect(() => {
     if (/type=recovery/.test(window.location.hash + window.location.search)) {
       recoveryRef.current = true;
@@ -206,14 +210,45 @@ function AuthPage() {
     } finally { setBusy(false); }
   }
 
+  // Passo 1 da recuperação: pede ao Supabase o envio do código por e-mail.
+  async function requestRecoveryCode(target: string, isResend = false) {
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(target, { redirectTo: window.location.origin + '/auth' });
+    setBusy(false);
+    if (error) { toast.error(ptAuthError(error.message)); return; }
+    setOtpEmail(target);
+    setOtpCode('');
+    setCooldown(RESEND_COOLDOWN_SECONDS);
+    // Mensagem neutra: não revela se o e-mail tem conta.
+    toast.success(isResend ? 'Novo código enviado. Veja também a pasta de spam.' : 'Se este e-mail tiver conta, enviámos um código. Veja também a pasta de spam.');
+  }
+
   async function forgotPassword() {
     const value = email.trim();
     if (!value) { toast.error('Escreva primeiro o seu e-mail.'); return; }
+    await requestRecoveryCode(value);
+  }
+
+  // Passo 2: valida o código. Se estiver certo, abre-se uma sessão de recuperação e segue-se
+  // para o formulário de nova palavra-passe (sem redireccionar para o painel).
+  async function verifyRecoveryCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!otpEmail) return;
+    const token = otpCode.replace(/\D/g, '');
+    if (token.length < 6) { toast.error('Escreva o código completo que recebeu por e-mail.'); return; }
     setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(value, { redirectTo: window.location.origin + '/auth' });
+    recoveryRef.current = true;
+    const { error } = await supabase.auth.verifyOtp({ email: otpEmail, token, type: 'recovery' });
     setBusy(false);
-    if (error) toast.error(ptAuthError(error.message));
-    else toast.success('Se este e-mail tiver conta, enviámos um link para redefinir a palavra-passe.');
+    if (error) {
+      recoveryRef.current = false;
+      toast.error(ptAuthError(error.message));
+      return;
+    }
+    setOtpEmail(null);
+    setOtpCode('');
+    setRecovering(true);
+    toast.success('Código confirmado. Escolha a nova palavra-passe.');
   }
 
   async function saveNewPassword(event: FormEvent<HTMLFormElement>) {
@@ -280,6 +315,35 @@ function AuthPage() {
                   {showPassword ? <EyeOff className='size-4' /> : <Eye className='size-4' />}{showPassword ? 'Ocultar' : 'Mostrar'} palavra-passe
                 </button>
                 <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A guardar…' : 'Guardar palavra-passe'}</button>
+              </form>
+            ) : otpEmail ? (
+              <form onSubmit={verifyRecoveryCode} className='space-y-4 text-center'>
+                <span className='mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary'><KeyRound className='size-7' /></span>
+                <h1 className='font-display text-3xl font-extrabold tracking-tight'>Escreva o código</h1>
+                <p className='text-sm leading-relaxed text-muted-foreground'>
+                  Se existir uma conta com <strong className='break-all text-foreground'>{otpEmail}</strong>, enviámos-lhe um código por e-mail. Escreva-o abaixo. Veja também a pasta de spam.
+                </p>
+                <label className='block text-left text-sm font-medium'>Código de recuperação
+                  <input
+                    inputMode='numeric'
+                    autoComplete='one-time-code'
+                    pattern='[0-9]*'
+                    maxLength={10}
+                    required
+                    autoFocus
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                    placeholder='000000'
+                    className={field + ' text-center font-mono text-2xl tracking-[0.4em]'}
+                  />
+                </label>
+                <button type='submit' className={primaryBtn} disabled={busy || otpCode.length < 6}>{busy ? 'A verificar…' : 'Verificar código'}</button>
+                <button type='button' onClick={() => void requestRecoveryCode(otpEmail, true)} disabled={busy || cooldown > 0} className={softBtn + ' font-bold text-primary'}>
+                  {cooldown > 0 ? 'Reenviar código em ' + cooldown + ' s' : 'Reenviar código'}
+                </button>
+                <button type='button' onClick={() => { setOtpEmail(null); setOtpCode(''); }} className='text-sm font-medium text-muted-foreground underline-offset-4 hover:underline'>
+                  Voltar a entrar
+                </button>
               </form>
             ) : pendingEmail ? (
               <div className='space-y-4 text-center' role='status' aria-live='polite'>
@@ -377,7 +441,7 @@ function AuthPage() {
                   </button>
                   {!isRegister && (
                     <div className='text-right'>
-                      <button type='button' onClick={forgotPassword} className='text-sm font-medium text-primary hover:underline'>Esqueci a palavra-passe</button>
+                      <button type='button' onClick={forgotPassword} disabled={busy} className='text-sm font-medium text-primary hover:underline'>Esqueci a palavra-passe</button>
                     </div>
                   )}
                   <button type='submit' className={primaryBtn} disabled={busy || consentMissing}>{busy ? 'A processar…' : isRegister ? 'Criar conta' : 'Entrar'}</button>
