@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { BellRing, CalendarCheck, CheckCheck, CircleAlert, CircleCheck, Clock3, Info, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PushToggle } from '@/components/PushToggle';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
 import { requireRole } from '@/lib/auth';
@@ -123,6 +124,8 @@ function NotificationsPage() {
           <Button variant='outline' className='rounded-full bg-background/80' disabled={unread === 0 || busy} onClick={() => void markAll()}>{busy ? <Loader2 className='size-4 animate-spin' /> : <CheckCheck className='size-4' />}Marcar todas como lidas</Button>
         </div>
       </header>
+
+      <PushToggle />
 
       {loading ? <div role='status' className='mt-5 space-y-3'>{[0,1,2].map(i => <div key={i} className='h-28 animate-pulse rounded-2xl border bg-muted/50' />)}<span className='sr-only'>A carregar notificações…</span></div>
       : error ? <div role='alert' className='mt-5 grid place-items-center gap-3 rounded-3xl border border-dashed bg-card px-6 py-14 text-center'><p className='text-sm text-muted-foreground'>Não foi possível carregar as notificações.</p><Button className='rounded-full' onClick={() => void load(true)}>Tentar novamente</Button></div>
