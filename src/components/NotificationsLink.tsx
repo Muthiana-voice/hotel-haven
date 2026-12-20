@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Bell } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,6 +7,11 @@ import { useAccount } from '@/lib/use-account';
 export function NotificationsLink({ compact = false, bottomNav = false, menu = false, onClick }: { compact?: boolean; bottomNav?: boolean; menu?: boolean; onClick?: () => void }) {
   const { account } = useAccount();
   const [unread, setUnread] = useState(0);
+  // Este componente aparece em vários sítios ao mesmo tempo (cabeçalho, menu, barra inferior).
+  // O Supabase reutiliza canais com o mesmo nome, e adicionar um ouvinte a um canal já subscrito
+  // lança erro e deixa o site inteiro em "Não foi possível carregar esta página".
+  // Por isso cada instância usa um nome de canal próprio.
+  const instanceId = useId();
 
   useEffect(() => {
     if (!account?.id) { setUnread(0); return; }
@@ -16,11 +21,11 @@ export function NotificationsLink({ compact = false, bottomNav = false, menu = f
       if (!error && active) setUnread(count ?? 0);
     };
     void refresh();
-    const channel = supabase.channel('notifications-menu-' + account.id)
+    const channel = supabase.channel('notifications-menu-' + account.id + '-' + instanceId.replace(/[^a-zA-Z0-9]/g, ''))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + account.id }, () => { void refresh(); })
       .subscribe();
     return () => { active = false; void supabase.removeChannel(channel); };
-  }, [account?.id]);
+  }, [account?.id, instanceId]);
 
   if (!account) return null;
   return (
