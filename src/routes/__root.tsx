@@ -20,6 +20,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { AccountProvider, useAccount } from '@/lib/use-account';
 import appCss from '../styles.css?url';
 import { reportLovableError } from '../lib/lovable-error-reporting';
+import { reportClientError } from '../lib/client-error-report';
 
 function NotFoundComponent() {
   return (
@@ -48,6 +49,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: 'tanstack_root_error_component' });
+    // Também vai para os logs do Render, para se perceber a causa sem abrir a consola do navegador.
+    reportClientError(error, 'root');
   }, [error]);
 
   return (
