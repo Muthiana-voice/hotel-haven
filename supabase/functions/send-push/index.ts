@@ -1,6 +1,7 @@
 // Envia o push (navegador/telemóvel) de uma notificação já criada na tabela notifications.
 // Chamada pela base de dados (trigger com pg_net) só com o id da notificação. A função não confia
 // em mais nada do pedido: lê a notificação com a chave de serviço e só envia uma vez (push_sent_at).
+// O aviso vai para TODOS os dispositivos que a pessoa ativou (cada telemóvel/navegador tem a sua subscrição).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -46,10 +47,11 @@ Deno.serve(async (req: Request) => {
   if (!subs || subs.length === 0) return reply(200, { ok: true, sent: 0 });
 
   webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
+  // Ao tocar no aviso, abre a página de notificações já posicionada nesta notificação.
   const payload = JSON.stringify({
     title: claimed.title,
     body: claimed.message,
-    url: '/notificacoes',
+    url: '/notificacoes#n-' + claimed.id,
     tag: claimed.type + ':' + claimed.id,
   });
 

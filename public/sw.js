@@ -15,18 +15,19 @@ self.addEventListener('push', (event) => {
   }));
 });
 
+// Ao tocar no aviso, abre (ou foca) o site na página de notificações, posicionada nessa notificação (#n-<id>).
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/notificacoes';
+  const target = new URL((event.notification.data && event.notification.data.url) || '/notificacoes', self.location.origin).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
       if ('focus' in client) {
         await client.focus();
-        if ('navigate' in client) await client.navigate(url).catch(() => undefined);
+        if ('navigate' in client) await client.navigate(target).catch(() => undefined);
         return;
       }
     }
-    await self.clients.openWindow(url);
+    await self.clients.openWindow(target);
   })());
 });

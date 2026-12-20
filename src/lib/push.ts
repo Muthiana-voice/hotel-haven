@@ -33,6 +33,16 @@ export async function getPushState(): Promise<PushState> {
   }
 }
 
+// Guarda a subscrição deste dispositivo na conta atual. Cada telemóvel/navegador tem a sua própria.
+async function saveSubscription(subscription: PushSubscription): Promise<string | null> {
+  const json = subscription.toJSON();
+  const p256dh = json.keys?.p256dh;
+  const auth = json.keys?.auth;
+  if (!json.endpoint || !p256dh || !auth) return 'Subscrição incompleta.';
+  const { error } = await supabase.rpc('save_push_subscription' as never, { p_endpoint: json.endpoint, p_p256dh: p256dh, p_auth: auth } as never);
+  return error ? (error as { message: string }).message : null;
+}
+
 // Deve ser chamada a partir de um clique do utilizador (os navegadores exigem-no).
 export async function enablePush(): Promise<void> {
   if (!VAPID_PUBLIC_KEY) throw new Error('Os avisos ainda não estão configurados.');
@@ -42,18 +52,21 @@ export async function enablePush(): Promise<void> {
 
   const registration = await navigator.serviceWorker.register('/sw.js');
   await navigator.serviceWorker.ready;
-  const subscription = (await registration.pushManager.getSubscription())
-    ?? (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) }));
+  const subscribe = () => registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
 
-  const json = subscription.toJSON();
-  const p256dh = json.keys?.p256dh;
-  const auth = json.keys?.auth;
-  if (!json.endpoint || !p256dh || !auth) throw new Error('Não foi possível ativar os avisos neste dispositivo.');
+  let subscription = (await registration.pushManager.getSubscription()) ?? (await subscribe());
+  let problem = await saveSubscription(subscription);
 
-  const { error } = await supabase.rpc('save_push_subscription' as never, { p_endpoint: json.endpoint, p_p256dh: p256dh, p_auth: auth } as never);
-  if (error) {
+  // Se este dispositivo ficou ligado a outra conta (telemóvel partilhado), cria uma subscrição nova para esta conta.
+  if (problem && problem.includes('outra conta')) {
     await subscription.unsubscribe().catch(() => undefined);
-    throw new Error('Não foi possível guardar o aviso: ' + (error as { message: string }).message);
+    subscription = await subscribe();
+    problem = await saveSubscription(subscription);
+  }
+
+  if (problem) {
+    await subscription.unsubscribe().catch(() => undefined);
+    throw new Error('Não foi possível ativar os avisos neste dispositivo: ' + problem);
   }
 }
 
