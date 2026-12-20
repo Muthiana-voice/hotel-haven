@@ -8,6 +8,7 @@ import { useAfterLogin } from '@/lib/after-login';
 import { normalizeMzPhone } from '@/lib/phone';
 import { passwordProblem } from '@/lib/password';
 import { friendlyAuthError } from '@/lib/account-status';
+import { reportClientError } from '@/lib/client-error-report';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -26,9 +27,12 @@ const RESEND_COOLDOWN_SECONDS = 60;
 
 /** Traduz as mensagens técnicas mais comuns do Supabase Auth para português. */
 function ptAuthError(message: string): string {
+  // A mensagem técnica original vai para os logs do Render; ao visitante mostra-se a versão em português.
+  reportClientError(new Error('[auth] ' + message), 'auth');
   if (/invalid login credentials/i.test(message)) return 'E-mail ou palavra-passe incorretos.';
   if (/user already registered|already been registered/i.test(message)) return 'Este e-mail já tem conta. Entre, ou use "Esqueci a palavra-passe".';
   if (/rate limit|too many requests|over_email_send_rate_limit|for security purposes/i.test(message)) return 'Foram feitos demasiados pedidos. Aguarde alguns minutos e tente novamente.';
+  if (/error sending|sending.*email|unexpected_failure|smtp/i.test(message)) return 'Não foi possível enviar o e-mail neste momento. Tente novamente dentro de alguns minutos.';
   if (/password should be at least|weak password/i.test(message)) return 'A palavra-passe é demasiado fraca. Use pelo menos 8 caracteres, com letras e números.';
   if (/signup.*disabled|signups not allowed/i.test(message)) return 'Neste momento não é possível criar contas novas.';
   if (/token has expired|otp.*expired|invalid.*(token|otp)|token.*invalid/i.test(message)) return 'Código inválido ou expirado. Confira os números ou peça um novo código.';
