@@ -296,7 +296,8 @@ function HotelAdminPage() {
       { id: "overview", label: "Unidade seleccionada" },
       { id: "hotel-details", label: "Dados do hotel" },
       { id: "rooms", label: "Quartos e fotografias" },
-      { id: "bookings", label: "Reservas" },
+      { id: "bookings", label: "Reservas actuais" },
+      { id: "booking-history", label: "Histórico de reservas" },
     ]} />
     {role==="super_admin" && <div className="rounded-xl border bg-muted/40 p-3 text-sm">Está a aceder como administrador geral. Pode seleccionar qualquer hotel para confirmar reservas, editar dados e quartos, e aprovar ou pausar a unidade. <Link to="/admin/geral" search={{aba:"reservas"}} className="font-semibold text-primary underline">Ver reservas de todos os hotéis</Link></div>}
     <div id="overview" className="scroll-mt-24 flex flex-wrap items-end gap-3 rounded-3xl border bg-card p-4 shadow-soft sm:p-5">
@@ -419,7 +420,8 @@ function HotelAdminPage() {
         <div className="flex flex-wrap gap-2 md:col-span-2"><Button type="submit" disabled={busy||!hotelId} className="rounded-full"><Plus className="mr-2 size-4"/>Guardar quarto</Button>{roomId&&<Button type="button" variant="outline" className="rounded-full" onClick={resetRoomForm}>Cancelar edição</Button>}</div>
       </form>
     </section>
-    <div id="bookings" className="scroll-mt-24">{hotelId && <HotelBookingsPanel bookings={bookings} onChanged={()=>loadHotelData(hotelId)}/>}</div>
-    <p className="text-xs text-muted-foreground">As imagens são guardadas no bucket público hotel-images. Novos hotéis ficam pendentes de aprovação pela administração geral.</p>
+    <div id="bookings" className="scroll-mt-24">{hotelId && <HotelBookingsPanel mode="active" bookings={bookings} onChanged={()=>loadHotelData(hotelId)}/>}</div>
+    <div id="booking-history" className="scroll-mt-24">{hotelId && <HotelBookingsPanel mode="history" bookings={bookings} onChanged={()=>loadHotelData(hotelId)}/>}</div>
+    <p className="text-xs text-muted-foreground">A área de gestão permite actualizar os dados do hotel, administrar quartos, fotografias e períodos bloqueados. As reservas actuais e o histórico ficam separados para facilitar o acompanhamento diário.</p>
   </main>;
 }
