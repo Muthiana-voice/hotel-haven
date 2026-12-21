@@ -24,7 +24,7 @@ import { HotelMap } from "@/components/HotelMap";
 import { RouteError } from "@/components/RouteError";
 import { BookingDialog, type BookingRoom } from "@/components/BookingDialog";
 import { hotelQuery } from "@/lib/hotels";
-import { availableRoomsQuery, validStay } from "@/lib/availability";
+import { availableRoomsQuery, formatDatePt, validStay } from "@/lib/availability";
 import { formatMZN, formatRating } from "@/lib/format";
 import { joinAddress } from "@/lib/hotel-utils";
 import { useMemo, useState } from "react";
