@@ -194,6 +194,16 @@ function HotelAdminPage() {
     }
   }
 
+  // Só o administrador geral aprova ou pausa hotéis (o gatilho da base de dados recusa qualquer outra conta).
+  async function setHotelState(change:{approved?:boolean;paused?:boolean}) {
+    if (!selectedHotel) return;
+    setBusy(true);
+    const {error} = await supabase.from("hotels").update(change).eq("id",selectedHotel.id);
+    if (error) toast.error(error.message);
+    else { await refreshHotels(userId,role,selectedHotel.id); toast.success("Estado do hotel actualizado."); }
+    setBusy(false);
+  }
+
   async function saveRoom(event:React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if(!hotelId) {toast.error("Guarde primeiro os dados do hotel.");return;}
     setBusy(true);
@@ -240,7 +250,7 @@ function HotelAdminPage() {
       { id: "rooms", label: "Quartos e fotografias" },
       { id: "bookings", label: "Reservas" },
     ]} />
-    {role==="super_admin" && <div className="rounded-xl border bg-muted/40 p-3 text-sm">Está a aceder como administrador geral. Pode seleccionar qualquer hotel para prestar assistência.</div>}
+    {role==="super_admin" && <div className="rounded-xl border bg-muted/40 p-3 text-sm">Está a aceder como administrador geral. Pode seleccionar qualquer hotel para confirmar reservas, editar dados e quartos, e aprovar ou pausar a unidade. <Link to="/admin/geral" search={{aba:"reservas"}} className="font-semibold text-primary underline">Ver reservas de todos os hotéis</Link></div>}
     <div id="overview" className="scroll-mt-24 flex flex-wrap items-end gap-3 rounded-3xl border bg-card p-4 shadow-soft sm:p-5">
     {hotels.length>0 && <label className="block min-w-0 max-w-xl flex-1 text-sm font-medium">Hotel a gerir
       <select value={hotelId} onChange={async e=>{const id=e.target.value;setHotelId(id);setMainPhoto(null);resetRoomForm();const h=hotels.find(x=>x.id===id);if(h)fillHotel(h);await loadHotelData(id);}} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3">
@@ -253,7 +263,11 @@ function HotelAdminPage() {
     <section id="hotel-details" className="scroll-mt-24 rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-wider text-primary">Informações principais</p><h2 className="mt-1 text-xl font-extrabold">{hotelId?"Editar hotel":"Cadastrar hotel"}</h2></div>
-        {selectedHotel && <span className="rounded-full border bg-muted/50 px-3 py-1 text-xs font-semibold text-muted-foreground">{selectedHotel.approved?"Aprovado":"Pendente"} · {selectedHotel.paused?"Pausado":"Publicado"}</span>}
+        <div className="flex flex-wrap items-center gap-2">
+          {selectedHotel && <span className="rounded-full border bg-muted/50 px-3 py-1 text-xs font-semibold text-muted-foreground">{selectedHotel.approved?"Aprovado":"Pendente"} · {selectedHotel.paused?"Pausado":"Publicado"}</span>}
+          {role==="super_admin" && selectedHotel && !selectedHotel.approved && <Button type="button" size="sm" className="rounded-full" disabled={busy} onClick={()=>void setHotelState({approved:true,paused:false})}>Aprovar hotel</Button>}
+          {role==="super_admin" && selectedHotel && selectedHotel.approved && <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={busy} onClick={()=>void setHotelState({paused:!selectedHotel.paused})}>{selectedHotel.paused?"Reactivar hotel":"Pausar hotel"}</Button>}
+        </div>
       </div>
       <form onSubmit={saveHotel} className="grid gap-4 md:grid-cols-2">
         <label className="text-sm font-medium">Nome do hotel<input required value={name} onChange={e=>setName(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
