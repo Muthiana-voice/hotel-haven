@@ -15,7 +15,10 @@ export function PushToggle() {
     return () => { active = false; };
   }, []);
 
-  if (!state || state === 'not-configured') return null;
+  if (!state) return null;
+  if (state === 'not-configured') {
+    return <p className='mt-5 rounded-2xl border bg-card p-4 text-sm text-muted-foreground'>As notificações neste dispositivo ainda não estão configuradas. A equipa técnica precisa de configurar a chave pública VAPID no ambiente da aplicação para activar os avisos.</p>;
+  }
 
   async function toggle() {
     setBusy(true);
