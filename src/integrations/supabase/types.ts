@@ -404,6 +404,60 @@ export type Database = {
           },
         ]
       }
+      room_blocks: {
+        Row: {
+          block_type: string
+          check_in: string
+          check_out: string
+          created_at: string
+          created_by: string | null
+          guest_name: string | null
+          hotel_id: string
+          id: string
+          notes: string | null
+          room_id: string
+        }
+        Insert: {
+          block_type?: string
+          check_in: string
+          check_out: string
+          created_at?: string
+          created_by?: string | null
+          guest_name?: string | null
+          hotel_id: string
+          id?: string
+          notes?: string | null
+          room_id: string
+        }
+        Update: {
+          block_type?: string
+          check_in?: string
+          check_out?: string
+          created_at?: string
+          created_by?: string | null
+          guest_name?: string | null
+          hotel_id?: string
+          id?: string
+          notes?: string | null
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_blocks_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_blocks_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       site_views: {
         Row: {
           created_at: string
@@ -519,6 +573,21 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      create_room_block: {
+        Args: {
+          p_room_id: string
+          p_check_in: string
+          p_check_out: string
+          p_block_type?: string
+          p_guest_name?: string | null
+          p_notes?: string | null
+        }
+        Returns: string
+      }
+      delete_room_block: {
+        Args: { p_block_id: string }
+        Returns: boolean
       }
       current_profile_role: {
         Args: Record<PropertyKey, never>
