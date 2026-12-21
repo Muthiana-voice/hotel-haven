@@ -377,6 +377,9 @@ function HotelPage() {
               const unavailable = !!stay && availabilityConfirmed && !free;
               const nights = stay ? Math.max(0, Math.round((new Date(stay.checkOut + "T00:00:00").getTime() - new Date(stay.checkIn + "T00:00:00").getTime()) / 86400000)) : 0;
               const roomTotal = nights > 0 ? nights * Number(r.price_per_night) : null;
+              const hotelLimit = (hotel as typeof hotel & { availability_until?: string | null }).availability_until ?? null;
+              const roomLimit = (r as typeof r & { availability_until?: string | null }).availability_until ?? null;
+              const effectiveLimit = [hotelLimit, roomLimit].filter((value): value is string => !!value).sort()[0] ?? null;
 
               return (
                 <article key={r.id} className="group flex min-w-0 flex-col overflow-hidden rounded-[1.65rem] border border-border/80 bg-card shadow-soft transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift">
@@ -403,6 +406,7 @@ function HotelPage() {
                       <div className="mt-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
                         <Users className="size-4 text-primary" /> Até {r.capacity} {r.capacity === 1 ? "hóspede" : "hóspedes"}
                       </div>
+                      {effectiveLimit && <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">Disponibilidade limitada até {formatDatePt(effectiveLimit)}.</p>}
                       {r.amenities && r.amenities.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-1.5">
                           {r.amenities.slice(0, 4).map((amenity: string) => (
