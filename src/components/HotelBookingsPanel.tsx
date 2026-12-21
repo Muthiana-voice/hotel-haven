@@ -83,7 +83,7 @@ const isHistoryStatus = (status: string) =>
 export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title, mode = 'all' }: Props) {
   const [filter, setFilter] = useState<'all' | BookingStatus>('all');
   const [busyId, setBusyId] = useState<string | null>(null);\n  const [stays, setStays] = useState<Record<string, StayRecord>>({});
-  const today = localToday();\n\n  useEffect(() => {\n    let active = true;\n    const ids = bookings.map((booking) => booking.id);\n    if (!ids.length) { setStays({}); return; }\n    void supabase.from('booking_stays').select('booking_id,checked_in_at,checked_out_at').in('booking_id', ids)\n      .then(({ data, error }) => {\n        if (!active) return;\n        if (error) { toast.error('Não foi possível carregar os registos de estadia: ' + error.message); return; }\n        setStays(Object.fromEntries((data ?? []).map((stay) => [stay.booking_id, stay as StayRecord])));\n      });\n    return () => { active = false; };\n  }, [bookings]);
+  const today = localToday();\n\n  useEffect(() => {\n    let active = true;\n    const ids = bookings.map((booking) => booking.id);\n    if (!ids.length) { setStays({}); return; }\n    void (supabase as any).from('booking_stays').select('booking_id,checked_in_at,checked_out_at').in('booking_id', ids)\n      .then(({ data, error }) => {\n        if (!active) return;\n        if (error) { toast.error('Não foi possível carregar os registos de estadia: ' + error.message); return; }\n        setStays(Object.fromEntries((data ?? []).map((stay) => [stay.booking_id, stay as StayRecord])));\n      });\n    return () => { active = false; };\n  }, [bookings]);
 
   const scopedBookings = useMemo(() => {
     if (mode === 'active') return bookings.filter((b) => b.status === 'pending' || b.status === 'confirmed');
@@ -261,7 +261,7 @@ export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title, mod
                     {b.special_requests && <p className='mt-2 rounded-xl border border-dashed bg-muted/30 p-2.5 text-xs text-muted-foreground'><strong className='text-foreground'>Pedido especial: </strong>{b.special_requests}</p>}
                   </div>
 
-                  {mode !== 'history' && (b.status === 'confirmed' || b.status === 'completed') && (
+                  {(b.status === 'confirmed' || b.status === 'completed') && (
                     <div className='mt-4 rounded-xl border bg-muted/20 p-3'>
                       <p className='text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground'>Operação de recepção</p>
                       <div className='mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2'>
