@@ -84,7 +84,20 @@ export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title, mod
   const [filter, setFilter] = useState<'all' | BookingStatus>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [stays, setStays] = useState<Record<string, StayRecord>>({});
-  const today = localToday();\n\n  useEffect(() => {\n    let active = true;\n    const ids = bookings.map((booking) => booking.id);\n    if (!ids.length) { setStays({}); return; }\n    void (supabase as any).from('booking_stays').select('booking_id,checked_in_at,checked_out_at').in('booking_id', ids)\n      .then(({ data, error }) => {\n        if (!active) return;\n        if (error) { toast.error('Não foi possível carregar os registos de estadia: ' + error.message); return; }\n        setStays(Object.fromEntries((data ?? []).map((stay) => [stay.booking_id, stay as StayRecord])));\n      });\n    return () => { active = false; };\n  }, [bookings]);
+  const today = localToday();
+
+  useEffect(() => {
+    let active = true;
+    const ids = bookings.map((booking) => booking.id);
+    if (!ids.length) { setStays({}); return; }
+    void (supabase as any).from('booking_stays').select('booking_id,checked_in_at,checked_out_at').in('booking_id', ids)
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) { toast.error('Não foi possível carregar os registos de estadia: ' + error.message); return; }
+        setStays(Object.fromEntries((data ?? []).map((stay) => [stay.booking_id, stay as StayRecord])));
+      });
+    return () => { active = false; };
+  }, [bookings]);
 
   const scopedBookings = useMemo(() => {
     if (mode === 'active') return bookings.filter((b) => b.status === 'pending' || b.status === 'confirmed');
@@ -122,7 +135,22 @@ export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title, mod
     }
   }
 
-  const defaultTitle = mode === 'active' ? 'Reservas actuais' : mode === 'history' ? 'Histórico de reservas' : 'Reservas recebidas';\n\n  async function registerStayAction(booking: PanelBooking, action: 'hotel_check_in' | 'hotel_check_out') {\n    setBusyId(booking.id);\n    try {\n      const { error } = await (supabase as any).rpc(action, { p_booking_id: booking.id });\n      if (error) throw error;\n      toast.success(action === 'hotel_check_in' ? 'Check-in registado.' : 'Check-out registado e estadia concluída.');\n      await onChanged();\n      const { data, error: stayError } = await supabase.from('booking_stays').select('booking_id,checked_in_at,checked_out_at').eq('booking_id', booking.id).maybeSingle();\n      if (stayError) throw stayError;\n      setStays((current) => ({ ...current, ...(data ? { [booking.id]: data as StayRecord } : {}) }));\n    } catch (e) {\n      toast.error(e instanceof Error ? e.message : 'Não foi possível registar a operação.');\n    } finally { setBusyId(null); }\n  }
+  const defaultTitle = mode === 'active' ? 'Reservas actuais' : mode === 'history' ? 'Histórico de reservas' : 'Reservas recebidas';
+
+  async function registerStayAction(booking: PanelBooking, action: 'hotel_check_in' | 'hotel_check_out') {
+    setBusyId(booking.id);
+    try {
+      const { error } = await (supabase as any).rpc(action, { p_booking_id: booking.id });
+      if (error) throw error;
+      toast.success(action === 'hotel_check_in' ? 'Check-in registado.' : 'Check-out registado e estadia concluída.');
+      await onChanged();
+      const { data, error: stayError } = await supabase.from('booking_stays').select('booking_id,checked_in_at,checked_out_at').eq('booking_id', booking.id).maybeSingle();
+      if (stayError) throw stayError;
+      setStays((current) => ({ ...current, ...(data ? { [booking.id]: data as StayRecord } : {}) }));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível registar a operação.');
+    } finally { setBusyId(null); }
+  }
 
   return (
     <section className='overflow-hidden rounded-[1.75rem] border bg-card shadow-soft'>
