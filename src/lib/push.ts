@@ -77,6 +77,8 @@ export async function disablePush(): Promise<void> {
   const db = supabase as unknown as {
     from: (table: string) => { delete: () => { eq: (column: string, value: string) => Promise<{ error: { message: string } | null }> } };
   };
-  await db.from('push_subscriptions').delete().eq('endpoint', subscription.endpoint);
-  await subscription.unsubscribe();
+  const { error } = await db.from('push_subscriptions').delete().eq('endpoint', subscription.endpoint);
+  if (error) throw new Error('Não foi possível remover a subscrição deste dispositivo: ' + error.message);
+  const removed = await subscription.unsubscribe();
+  if (!removed) throw new Error('O navegador não confirmou a desactivação dos avisos.');
 }
