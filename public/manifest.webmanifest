@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "LUV CONECT",
+  "short_name": "LUV CONECT",
+  "description": "Descubra, compare e reserve hotéis em Moçambique.",
+  "lang": "pt-MZ",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#3F59D9",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
