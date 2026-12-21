@@ -61,7 +61,7 @@ function nightsBetween(checkin: string, checkout: string): number {
 
 // Traduz mensagens técnicas do servidor para algo que o hóspede entende.
 function friendly(message: string): string {
-  if (/overlap|sobrepos|ocupad|indispon|already|unavailable/i.test(message)) return 'Este quarto já está reservado para essas datas. Escolha outras datas.';
+  if (/overlap|sobrepos|ocupad|indispon|disponibilidade|termina em|limite|already|unavailable/i.test(message)) return 'Este quarto já está reservado para essas datas. Escolha outras datas.';
   if (/capacity|capacidade/i.test(message)) return 'O número de hóspedes é superior à capacidade do quarto.';
   if (/fetch failed|failed to fetch|network/i.test(message)) return 'Sem ligação ao servidor. Tente novamente dentro de instantes.';
   if (/not authenticated|jwt|login|auth/i.test(message)) return 'Entre na sua conta para reservar.';
