@@ -10,11 +10,12 @@ import { requireRole } from "@/lib/auth";
 import { formatMZN } from "@/lib/format";
 import { MOZAMBIQUE_PROVINCES } from "@/lib/provinces";
 import { toast } from "sonner";
-import { Eye, Image as ImageIcon, Loader2, Plus, Save, Trash2, X } from "lucide-react";
+import { CalendarPlus, Eye, Image as ImageIcon, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 
-type Hotel = { id:string; name:string; province:string|null; city:string; address:string|null; description:string|null; image_url:string|null; latitude:number|null; longitude:number|null; owner_id:string|null; approved:boolean; paused:boolean; pay_at_hotel:boolean; availability_until?:string|null };
-type Room = { id:string; hotel_id:string; name:string; price_per_night:number; capacity:number; amenities:string[]; images:string[]; description:string|null; availability_until?:string|null };
+type Hotel = { id:string; name:string; province:string|null; city:string; address:string|null; description:string|null; image_url:string|null; latitude:number|null; longitude:number|null; owner_id:string|null; approved:boolean; paused:boolean; pay_at_hotel:boolean };
+type Room = { id:string; hotel_id:string; name:string; price_per_night:number; capacity:number; amenities:string[]; images:string[]; description:string|null };
 type Booking = { id:string; guest_name:string; guest_email:string; guest_phone:string|null; guest_whatsapp?:string|null; booking_for_other?:boolean; guest_first_name?:string|null; guest_last_name?:string|null; check_in:string; check_out:string; guests:number; total_amount:number; status:string };
+type RoomBlock = { id:string; room_id:string; hotel_id:string; check_in:string; check_out:string; block_type:"offline_reservation"|"maintenance"|"other"; guest_name:string|null; notes:string|null; created_at:string };
 
 export const Route = createFileRoute("/admin/hotel")({ beforeLoad: () => requireRole(["hotel_admin", "super_admin"]), component: HotelAdminPage });
 
@@ -49,16 +50,22 @@ function HotelAdminPage() {
   const [hotelId,setHotelId] = useState("");
   const [rooms,setRooms] = useState<Room[]>([]);
   const [bookings,setBookings] = useState<Booking[]>([]);
+  const [roomBlocks,setRoomBlocks] = useState<RoomBlock[]>([]);
+  const [blockRoomId,setBlockRoomId] = useState("");
+  const [blockCheckIn,setBlockCheckIn] = useState("");
+  const [blockCheckOut,setBlockCheckOut] = useState("");
+  const [blockType,setBlockType] = useState<RoomBlock["block_type"]>("offline_reservation");
+  const [blockGuestName,setBlockGuestName] = useState("");
+  const [blockNotes,setBlockNotes] = useState("");
+  const [blockBusy,setBlockBusy] = useState(false);
   const [name,setName] = useState(""); const [province,setProvince] = useState(""); const [city,setCity] = useState("");
   const [address,setAddress] = useState(""); const [description,setDescription] = useState(""); const [imageUrl,setImageUrl] = useState("");
   const [payAtHotel,setPayAtHotel] = useState(true);
-  const [hotelAvailabilityUntil,setHotelAvailabilityUntil] = useState("");
   const [lat,setLat] = useState("-25.9692"); const [lng,setLng] = useState("32.5732");
   const [mainPhoto,setMainPhoto] = useState<File|null>(null);
   const [mainPhotoPreview,setMainPhotoPreview] = useState<string|null>(null);
   const [roomId,setRoomId] = useState(""); const [roomName,setRoomName] = useState(""); const [price,setPrice] = useState("0");
   const [capacity,setCapacity] = useState("2"); const [amenities,setAmenities] = useState(""); const [roomDescription,setRoomDescription] = useState("");
-  const [roomAvailabilityUntil,setRoomAvailabilityUntil] = useState("");
   const [roomPhotos,setRoomPhotos] = useState<FileList|null>(null);
   const [roomPhotoPreviews,setRoomPhotoPreviews] = useState<string[]>([]);
   const [roomImages,setRoomImages] = useState<string[]>([]); const [removedImages,setRemovedImages] = useState<string[]>([]);
@@ -66,12 +73,14 @@ function HotelAdminPage() {
   const selectedHotel = useMemo(()=>hotels.find(h=>h.id===hotelId) ?? null,[hotels,hotelId]);
 
   async function loadHotelData(id:string) {
-    if (!id) { setRooms([]); setBookings([]); return; }
-    const [r,b] = await Promise.all([
+    if (!id) { setRooms([]); setBookings([]); setRoomBlocks([]); return; }
+    const [r,b,rb] = await Promise.all([
       supabase.from("rooms").select("*").eq("hotel_id",id).order("created_at",{ascending:false}),
       supabase.from("bookings").select("*").eq("hotel_id",id).order("created_at",{ascending:false}),
+      supabase.from("room_blocks").select("*").eq("hotel_id",id).order("check_in",{ascending:true}),
     ]);
     if (r.error) toast.error("Não foi possível carregar os quartos: "+r.error.message); else setRooms(r.data ?? []);
+    if (rb.error) toast.error("Não foi possível carregar os bloqueios: "+rb.error.message); else setRoomBlocks((rb.data ?? []) as RoomBlock[]);
     if (b.error) {
       if (b.error.code === "42P01" || b.error.code === "PGRST205") setBookings([]);
       else toast.error("Não foi possível carregar as reservas: "+b.error.message);
@@ -95,17 +104,15 @@ function HotelAdminPage() {
     setName(h.name ?? ""); setProvince(h.province ?? ""); setCity(h.city ?? "");
     setAddress(h.address ?? ""); setDescription(h.description ?? ""); setImageUrl(h.image_url ?? "");
     setPayAtHotel(h.pay_at_hotel !== false);
-    setHotelAvailabilityUntil(h.availability_until ?? "");
     setLat(String(h.latitude ?? -25.9692)); setLng(String(h.longitude ?? 32.5732));
   }
 
-  function resetRoomForm() { setRoomId("");setRoomName("");setPrice("0");setCapacity("2");setAmenities("");setRoomDescription("");setRoomAvailabilityUntil("");setRoomPhotos(null);setRoomImages([]);setRemovedImages([]); }
+  function resetRoomForm() { setRoomId("");setRoomName("");setPrice("0");setCapacity("2");setAmenities("");setRoomDescription("");setRoomPhotos(null);setRoomImages([]);setRemovedImages([]); }
 
   function startNewHotel() {
     setHotelId(""); setRooms([]); setBookings([]); setRoomBlocks([]); setBlockRoomId(""); resetRoomForm();
     setName(""); setProvince(""); setCity(""); setAddress(""); setDescription(""); setImageUrl(""); setMainPhoto(null);
     setPayAtHotel(true);
-    setHotelAvailabilityUntil("");
     setLat("-25.9692"); setLng("32.5732");
   }
 
@@ -165,7 +172,6 @@ function HotelAdminPage() {
         description:description.trim(),
         image_url:photo || null,
         pay_at_hotel:payAtHotel,
-        availability_until:hotelAvailabilityUntil || null,
         latitude:Number(lat),
         longitude:Number(lng),
         owner_id:selectedHotel ? selectedHotel.owner_id : userId,
@@ -215,7 +221,7 @@ function HotelAdminPage() {
     const uploaded:string[]=[];
     try {
       if(roomPhotos?.length) for(const file of Array.from(roomPhotos)) uploaded.push(await uploadImage(file,userId));
-      const payload={hotel_id:hotelId,name:roomName.trim(),price_per_night:Number(price),capacity:Number(capacity),amenities:amenities.split(",").map(x=>x.trim()).filter(Boolean),description:roomDescription.trim(),availability_until:roomAvailabilityUntil || null,images:[...roomImages,...uploaded]};
+      const payload={hotel_id:hotelId,name:roomName.trim(),price_per_night:Number(price),capacity:Number(capacity),amenities:amenities.split(",").map(x=>x.trim()).filter(Boolean),description:roomDescription.trim(),images:[...roomImages,...uploaded]};
       if(!payload.name || !Number.isFinite(payload.price_per_night) || payload.price_per_night<0 || !Number.isInteger(payload.capacity) || payload.capacity<1) throw new Error("Verifique o nome, preço e capacidade do quarto.");
       const result=roomId ? await supabase.from("rooms").update(payload).eq("id",roomId) : await supabase.from("rooms").insert(payload);
       if(result.error) throw result.error;
@@ -322,7 +328,7 @@ function HotelAdminPage() {
         <label className="text-sm font-medium">Cidade / Distrito<input required value={city} onChange={e=>setCity(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
         <label className="text-sm font-medium">Endereço<input value={address} onChange={e=>setAddress(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
         <label className="text-sm font-medium md:col-span-2">Descrição<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} className="mt-1 w-full rounded-2xl border bg-background p-3"/></label>
-        <div className="rounded-2xl border bg-muted/20 p-4 md:col-span-2"><label className="block text-sm font-semibold">Disponibilidade geral do hotel até<input type="date" value={hotelAvailabilityUntil} onChange={e=>setHotelAvailabilityUntil(e.target.value)} className="mt-2 h-11 w-full rounded-xl border bg-background px-3 sm:max-w-xs"/></label><p className="mt-2 text-xs text-muted-foreground">A data indicada é o último dia de estadia permitido para todos os quartos. Deixe em branco para não definir um limite geral.</p></div>
+        
         <div className="space-y-3 rounded-2xl border bg-muted/20 p-4 md:col-span-2">
           <div>
             <p className="text-sm font-bold">Fotografia principal do hotel</p>
@@ -372,7 +378,7 @@ function HotelAdminPage() {
           {room.images?.[0] ? <img src={room.images[0]} alt="" className="size-16 shrink-0 rounded-xl border object-cover"/> : <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><ImageIcon className="size-6"/></span>}
           <div className="min-w-0"><h3 className="truncate font-bold">{room.name}</h3><p className="text-sm text-muted-foreground">{formatMZN(Number(room.price_per_night))}/noite · {room.capacity} pessoa(s)</p><p className="truncate text-xs text-muted-foreground">{room.amenities?.join(", ")}</p><p className="mt-1 text-[11px] text-muted-foreground">{room.images?.length ?? 0} fotografia(s)</p></div>
         </div>
-        <div className="flex gap-2"><Button size="sm" variant="outline" className="rounded-full" onClick={()=>{setBlockRoomId(room.id);setBlockCheckIn("");setBlockCheckOut("");setBlockType("offline_reservation");setBlockGuestName("");setBlockNotes("");}}>Bloquear datas</Button><Button size="sm" variant="outline" className="rounded-full" onClick={()=>{setRoomId(room.id);setRoomName(room.name);setPrice(String(room.price_per_night));setCapacity(String(room.capacity));setAmenities(room.amenities?.join(", ")??"");setRoomDescription(room.description??"");setRoomAvailabilityUntil(room.availability_until ?? "");setRoomImages(room.images ?? []);setRemovedImages([]);setRoomPhotos(null);}}>Editar</Button><Button size="icon" variant="destructive" className="rounded-full" onClick={()=>void deleteRoom(room.id)} aria-label="Eliminar quarto"><Trash2 className="size-4"/></Button></div>
+        <div className="flex gap-2"><Button size="sm" variant="outline" className="rounded-full" onClick={()=>{setBlockRoomId(room.id);setBlockCheckIn("");setBlockCheckOut("");setBlockType("offline_reservation");setBlockGuestName("");setBlockNotes("");}}>Bloquear datas</Button><Button size="sm" variant="outline" className="rounded-full" onClick={()=>{setRoomId(room.id);setRoomName(room.name);setPrice(String(room.price_per_night));setCapacity(String(room.capacity));setAmenities(room.amenities?.join(", ")??"");setRoomDescription(room.description??"");setRoomImages(room.images ?? []);setRemovedImages([]);setRoomPhotos(null);}}>Editar</Button><Button size="icon" variant="destructive" className="rounded-full" onClick={()=>void deleteRoom(room.id)} aria-label="Eliminar quarto"><Trash2 className="size-4"/></Button></div>
       </article>)}</div>
       {blockRoomId && <form onSubmit={saveRoomBlock} className="mt-5 grid gap-3 rounded-2xl border border-primary/30 bg-primary/[0.03] p-4 md:grid-cols-2">
         <div className="md:col-span-2"><h3 className="font-semibold">Bloquear período do quarto</h3><p className="text-xs text-muted-foreground">O quarto fica indisponível no LUV CONECT durante estas datas. Os outros quartos do hotel continuam disponíveis.</p></div>
@@ -392,7 +398,7 @@ function HotelAdminPage() {
         <label className="text-sm font-medium">Capacidade<input type="number" min="1" step="1" required value={capacity} onChange={e=>setCapacity(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
         <label className="text-sm font-medium">Comodidades (separadas por vírgulas)<input value={amenities} onChange={e=>setAmenities(e.target.value)} placeholder="Wi-Fi, Ar condicionado, TV" className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
         <label className="text-sm font-medium md:col-span-2">Descrição<textarea value={roomDescription} onChange={e=>setRoomDescription(e.target.value)} rows={2} className="mt-1 w-full rounded-2xl border bg-background p-3"/></label>
-        <div className="rounded-2xl border bg-card p-4 md:col-span-2"><label className="block text-sm font-semibold">Disponibilidade deste quarto até<input type="date" value={roomAvailabilityUntil} onChange={e=>setRoomAvailabilityUntil(e.target.value)} className="mt-2 h-11 w-full rounded-xl border bg-background px-3 sm:max-w-xs"/></label><p className="mt-2 text-xs text-muted-foreground">Esta data limita apenas este quarto. Se ficar em branco, aplica-se o limite geral do hotel.</p></div>
+        
         {roomImages.length>0 && <div className="md:col-span-2"><p className="text-sm font-medium">Fotos actuais</p><div className="mt-2 flex flex-wrap gap-3">{roomImages.map(url=><div key={url} className="relative"><img src={url} alt="Foto do quarto" loading="lazy" className="h-20 w-28 rounded-lg border object-cover"/><button type="button" aria-label="Remover foto" onClick={()=>{setRoomImages(list=>list.filter(x=>x!==url));setRemovedImages(list=>[...list,url]);}} className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-destructive text-destructive-foreground shadow"><X className="size-3.5"/></button></div>)}</div><p className="mt-1 text-xs text-muted-foreground">As fotos removidas só são apagadas quando guardar o quarto.</p></div>}
         <label className="text-sm font-medium md:col-span-2">Adicionar fotos (JPEG, PNG ou WebP, até 8 MB cada)<input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e=>setRoomPhotos(e.target.files)} className="mt-1 block w-full text-sm"/></label>
         {roomPhotoPreviews.length > 0 && (
