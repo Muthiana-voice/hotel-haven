@@ -9,10 +9,11 @@ import { HeroPhotosPanel } from "@/components/HeroPhotosPanel";
 import { AdminPageHeader } from "@/components/AdminPageHeader";
 import { AdminTabs } from "@/components/AdminTabs";
 import { AssignHotelDialog, type AssignUser } from "@/components/AssignHotelDialog";
+import { AllBookingsPanel } from "@/components/AllBookingsPanel";
 import { ADMIN_TAB_IDS, adminPanelId, adminTabId, resolveAdminTab, type AdminTab } from "@/lib/admin-tabs";
 import { requireRole } from "@/lib/auth";
 import { toast } from "sonner";
-import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X, PencilLine, Eye, UserPlus } from "lucide-react";
+import { Loader2, ShieldCheck, Building2, BedDouble, Users, Trash2, MailPlus, X, LayoutDashboard, Eye, UserPlus, Search } from "lucide-react";
 
 type Hotel={id:string;name:string;city:string;province:string|null;approved:boolean;paused:boolean;image_url:string|null;owner_id:string|null};
 type Role="cliente"|"hotel_admin"|"super_admin";
@@ -42,6 +43,8 @@ function GeneralAdminPage(){
   const [roomCount,setRoomCount]=useState(0);
   const [meId,setMeId]=useState("");
   const [viewTotals,setViewTotals]=useState<ViewTotals|null>(null);
+  const [pendingByHotel,setPendingByHotel]=useState<Record<string,number>>({});
+  const [hotelQuery,setHotelQuery]=useState("");
 
   async function load(){
     const [h,p,r,i]=await Promise.all([
@@ -61,6 +64,9 @@ function GeneralAdminPage(){
       const o=await supabase.from("profiles").select("id,full_name,email").in("id",ownerIds);
       setOwners(Object.fromEntries((o.data??[]).map(x=>[x.id,x.full_name||x.email||"Sem nome"])));
     }else setOwners({});
+    // Reservas a aguardar decisão, por hotel (a maioria dos hotéis ainda não tem gestor, por isso quem decide é a administração geral).
+    const pb=await supabase.from("bookings").select("hotel_id").eq("status","pending");
+    setPendingByHotel(pb.error?{}:(pb.data??[]).reduce<Record<string,number>>((acc,x)=>{acc[x.hotel_id]=(acc[x.hotel_id]??0)+1;return acc;},{}));
     // As visualizações não impedem o resto do painel de carregar.
     const v=await supabase.rpc("site_view_totals");
     setViewTotals(!v.error&&v.data?.[0]?v.data[0]:null);
@@ -153,6 +159,10 @@ function GeneralAdminPage(){
   const pendingInvites=invites.filter(i=>!i.accepted_at);
   const acceptedInvites=invites.filter(i=>i.accepted_at);
   const pendingHotels=hotels.filter(h=>!h.approved).length;
+  const pendingBookings=Object.values(pendingByHotel).reduce((sum,n)=>sum+n,0);
+  const hotelsWithoutManager=hotels.filter(h=>!h.owner_id).length;
+  const normalizedQuery=hotelQuery.trim().toLowerCase();
+  const visibleHotels=normalizedQuery?hotels.filter(h=>[h.name,h.city,h.province??""].some(v=>v.toLowerCase().includes(normalizedQuery))):hotels;
 
   const panel=(id:AdminTab,children:React.ReactNode)=>tab===id?<div role="tabpanel" id={adminPanelId(id)} aria-labelledby={adminTabId(id)} tabIndex={0} className="space-y-4 focus-visible:outline-none">{children}</div>:null;
   const statCard=(icon:React.ReactNode,tone:string,value:number,label:string)=><article className="rounded-3xl border bg-card p-5 shadow-soft"><span className={"grid size-10 place-items-center rounded-2xl "+tone}>{icon}</span><p className="mt-4 text-3xl font-extrabold">{value}</p><p className="text-sm text-muted-foreground">{label}</p></article>;
@@ -167,7 +177,7 @@ function GeneralAdminPage(){
       title="Administração Geral"
       description="Aprove hotéis, acompanhe a actividade da plataforma e administre utilizadores e permissões num só lugar."
     />
-    <AdminTabs active={tab} onChange={goToTab} badges={{hoteis:pendingHotels,gestores:pendingInvites.length}}/>
+    <AdminTabs active={tab} onChange={goToTab} badges={{hoteis:pendingHotels,reservas:pendingBookings,gestores:pendingInvites.length}}/>
     {panel("visao-geral",<>
       <section aria-label="Números da plataforma" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {statCard(<Building2 className="size-5"/>,"bg-primary/10 text-primary",hotels.length,"Hotéis registados")}
@@ -178,7 +188,8 @@ function GeneralAdminPage(){
         <div><h2 className="text-lg font-extrabold">Visualizações do site</h2><p className="text-sm text-muted-foreground">Não contam as visitas de administradores.</p></div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[viewCard("Hoje",viewTotals?.today),viewCard("Últimos 7 dias",viewTotals?.last_7_days),viewCard("Últimos 30 dias",viewTotals?.last_30_days),viewCard("Desde sempre",viewTotals?.all_time)]}</div>
       </section>
-      <section aria-label="Pendentes" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <section aria-label="Pendentes" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <article className="flex items-center justify-between gap-3 rounded-3xl border bg-card p-5 shadow-soft"><div><p className="text-2xl font-extrabold">{pendingBookings}</p><p className="text-sm text-muted-foreground">Reservas a aguardar decisão</p><p className="mt-0.5 text-xs text-muted-foreground">{hotelsWithoutManager} hotel(éis) sem gestor atribuído</p></div><Button variant="outline" className="rounded-full" onClick={()=>goToTab("reservas")}>Ver reservas</Button></article>
         <article className="flex items-center justify-between gap-3 rounded-3xl border bg-card p-5 shadow-soft"><div><p className="text-2xl font-extrabold">{pendingHotels}</p><p className="text-sm text-muted-foreground">Hotéis a aguardar aprovação</p></div><Button variant="outline" className="rounded-full" onClick={()=>goToTab("hoteis")}>Ver hotéis</Button></article>
         <article className="flex items-center justify-between gap-3 rounded-3xl border bg-card p-5 shadow-soft"><div><p className="text-2xl font-extrabold">{pendingInvites.length}</p><p className="text-sm text-muted-foreground">Convites de gestor pendentes</p></div><Button variant="outline" className="rounded-full" onClick={()=>goToTab("gestores")}>Ver convites</Button></article>
       </section>
@@ -192,7 +203,8 @@ function GeneralAdminPage(){
           <Button size="sm" className="rounded-full" onClick={()=>setAssign({open:true})}><UserPlus className="mr-1.5 size-4"/>Atribuir hotel a um utilizador</Button>
         </div>
       </div>
-      {hotels.length===0?<p className="text-sm text-muted-foreground">Ainda não existem hotéis.</p>:<div className="space-y-3">{hotels.map(h=><article key={h.id} className="rounded-2xl border p-3 transition hover:border-primary/30 sm:p-4">
+      {hotels.length>0&&<label className="relative mb-4 block"><span className="sr-only">Pesquisar hotéis</span><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input type="search" value={hotelQuery} onChange={e=>setHotelQuery(e.target.value)} placeholder="Pesquisar por nome, cidade ou província" className="h-11 w-full rounded-2xl border bg-background pl-9 pr-3 sm:max-w-md"/></label>}
+      {hotels.length===0?<p className="text-sm text-muted-foreground">Ainda não existem hotéis.</p>:visibleHotels.length===0?<p className="text-sm text-muted-foreground">Nenhum hotel corresponde à pesquisa.</p>:<div className="space-y-3">{visibleHotels.map(h=><article key={h.id} className="rounded-2xl border p-3 transition hover:border-primary/30 sm:p-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             {h.image_url ? <img src={h.image_url} alt="" className="size-16 shrink-0 rounded-xl border object-cover sm:size-20"/> : <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground sm:size-20"><Building2 className="size-6"/></span>}
@@ -200,7 +212,7 @@ function GeneralAdminPage(){
           </div>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" className="rounded-full" onClick={()=>setAssign({open:true,hotelId:h.id})}><UserPlus className="mr-1.5 size-4"/>{h.owner_id?"Mudar gestor":"Atribuir gestor"}</Button>
-            <Button asChild size="sm" variant="outline" className="rounded-full"><a href={"/admin/hotel?hotel="+encodeURIComponent(h.id)}><PencilLine className="mr-1.5 size-4"/>Editar dados</a></Button>
+            <Button asChild size="sm" className="rounded-full"><a href={"/admin/hotel?hotel="+encodeURIComponent(h.id)}><LayoutDashboard className="mr-1.5 size-4"/>Painel do hotel{pendingByHotel[h.id]?" · "+pendingByHotel[h.id]+" pendente(s)":""}</a></Button>
             {!h.approved&&<Button size="sm" className="rounded-full" disabled={busy===h.id} onClick={()=>void setHotelState(h,{approved:true,paused:false})}>Aprovar</Button>}
             {h.approved&&<Button size="sm" variant="outline" className="rounded-full" disabled={busy===h.id} onClick={()=>void setHotelState(h,{paused:!h.paused})}>{h.paused?"Reactivar":"Pausar"}</Button>}
             <Button size="icon" variant="destructive" className="rounded-full" aria-label="Eliminar hotel" disabled={busy===h.id} onClick={()=>void deleteHotel(h)}><Trash2 className="size-4"/></Button>
@@ -209,6 +221,7 @@ function GeneralAdminPage(){
       </article>)}</div>}
     </section>
     )}
+    {panel("reservas",<AllBookingsPanel hotels={hotels} onChanged={load}/>)}
     {panel("fotos",<HeroPhotosPanel/>)}
     {panel("gestores",
     <section className="rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
