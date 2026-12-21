@@ -50,6 +50,14 @@ function displayDate(value: string): string {
   return date ? date.toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Escolher data';
 }
 
+function lastAvailableDateFromRange(range: DateRange): string | null {
+  if (range.check_out !== 'infinity') return null;
+  const blockedFrom = parseLocalDate(range.check_in);
+  if (!blockedFrom) return null;
+  blockedFrom.setDate(blockedFrom.getDate() - 1);
+  return toISODate(blockedFrom);
+}
+
 function nightsBetween(checkin: string, checkout: string): number {
   const start = parseLocalDate(checkin);
   const end = parseLocalDate(checkout);
@@ -133,7 +141,7 @@ export function BookingDialog({ open, onOpenChange, hotelName, room, defaults }:
     if (checkin < localToday()) { toast.error('A data de entrada não pode ser no passado.'); return; }
     if (nights < 1) { toast.error('A saída tem de ser pelo menos um dia depois da entrada.'); return; }
     if (busyQuery.isFetching) { toast.error('Aguarde pela actualização da disponibilidade.'); return; }
-    if (conflict) { toast.error('Este quarto já está reservado entre ' + formatDatePt(conflict.check_in) + ' e ' + formatDatePt(conflict.check_out) + '.'); return; }
+    if (conflict) { const limit = lastAvailableDateFromRange(conflict); toast.error(limit ? 'A disponibilidade deste quarto termina em ' + formatDatePt(limit) + '.' : 'Este quarto já está reservado entre ' + formatDatePt(conflict.check_in) + ' e ' + formatDatePt(conflict.check_out) + '.'); return; }
     if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > room.capacity) { toast.error('Este quarto aceita até ' + room.capacity + ' hóspedes.'); return; }
     setBusy(true);
     try {
