@@ -18,6 +18,8 @@ import { formatMzPhone, whatsappLink } from '@/lib/phone';
 
 export type PanelBooking = {
   id: string;
+  hotel_id?: string;
+  special_requests?: string | null;
   guest_name: string;
   guest_email: string;
   guest_phone: string | null;
@@ -32,7 +34,13 @@ export type PanelBooking = {
   status: string;
 };
 
-type Props = { bookings: PanelBooking[]; onChanged: () => Promise<void> | void };
+type Props = {
+  bookings: PanelBooking[];
+  onChanged: () => Promise<void> | void;
+  /** Quando indicado (administração geral), cada reserva mostra o nome do hotel a que pertence. */
+  hotelNames?: Record<string, string>;
+  title?: string;
+};
 
 const BADGE: Record<BookingStatus, string> = {
   pending: 'bg-amber-100 text-amber-900',
@@ -60,7 +68,7 @@ const CONFIRM_TEXT: Partial<Record<BookingStatus, string>> = {
 };
 
 /** Reservas recebidas pelo hotel: contacto do hóspede por WhatsApp e acções de estado. */
-export function HotelBookingsPanel({ bookings, onChanged }: Props) {
+export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title = 'Reservas recebidas' }: Props) {
   const [filter, setFilter] = useState<'all' | BookingStatus>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const today = localToday();
@@ -93,7 +101,7 @@ export function HotelBookingsPanel({ bookings, onChanged }: Props) {
   return (
     <section className='rounded-2xl border bg-card p-5 sm:p-7'>
       <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
-        <h2 className='text-xl font-semibold'>Reservas recebidas</h2>
+        <h2 className='text-xl font-semibold'>{title}</h2>
         {counts['pending'] ? (
           <span className='rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900'>
             {counts['pending']} a aguardar a sua confirmação
@@ -121,7 +129,11 @@ export function HotelBookingsPanel({ bookings, onChanged }: Props) {
 
       {visible.length === 0 ? (
         <p className='text-sm text-muted-foreground'>
-          {bookings.length === 0 ? 'Ainda não existem reservas para este hotel.' : 'Não há reservas neste estado.'}
+          {bookings.length === 0
+            ? hotelNames
+              ? 'Ainda não existem reservas.'
+              : 'Ainda não existem reservas para este hotel.'
+            : 'Não há reservas neste estado.'}
         </p>
       ) : (
         <div className='space-y-3'>
@@ -134,6 +146,9 @@ export function HotelBookingsPanel({ bookings, onChanged }: Props) {
               <article id={'booking-' + b.id} key={b.id} className='scroll-mt-24 rounded-xl border p-4 text-sm'>
                 <div className='flex flex-wrap items-start justify-between gap-2'>
                   <div>
+                    {hotelNames && b.hotel_id ? (
+                      <p className='text-xs font-bold uppercase tracking-wide text-primary'>{hotelNames[b.hotel_id] ?? 'Hotel'}</p>
+                    ) : null}
                     <p className='font-semibold'>{b.guest_name}</p>
                     {b.booking_for_other && <span className='mt-1 inline-flex rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-semibold text-sky-900'>Reserva para outra pessoa</span>}
                     <p className='text-xs text-muted-foreground'>Código {b.id.slice(0, 8).toUpperCase()}</p>
@@ -164,6 +179,13 @@ export function HotelBookingsPanel({ bookings, onChanged }: Props) {
                     <span className='text-xs text-muted-foreground'>Sem WhatsApp registado</span>
                   )}
                 </div>
+
+                {b.special_requests ? (
+                  <p className='mt-2 rounded-lg bg-muted/50 p-2 text-xs text-muted-foreground'>
+                    <span className='font-semibold text-foreground'>Pedidos especiais: </span>
+                    {b.special_requests}
+                  </p>
+                ) : null}
 
                 {actions.length > 0 && (
                   <div className='mt-3 flex flex-wrap gap-2'>

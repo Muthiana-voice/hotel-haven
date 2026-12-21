@@ -1,12 +1,13 @@
 // Abas da administração geral. A aba activa vive no endereço (?aba=...), para o botão "voltar"
 // e as ligações directas funcionarem.
 
-export const ADMIN_TAB_IDS = ['visao-geral', 'hoteis', 'fotos', 'gestores', 'utilizadores'] as const;
+export const ADMIN_TAB_IDS = ['visao-geral', 'hoteis', 'reservas', 'fotos', 'gestores', 'utilizadores'] as const;
 export type AdminTab = (typeof ADMIN_TAB_IDS)[number];
 
 export const ADMIN_TABS: { id: AdminTab; label: string }[] = [
   { id: 'visao-geral', label: 'Visão geral' },
   { id: 'hoteis', label: 'Hotéis' },
+  { id: 'reservas', label: 'Reservas' },
   { id: 'fotos', label: 'Fotos em destaque' },
   { id: 'gestores', label: 'Gestores e convites' },
   { id: 'utilizadores', label: 'Utilizadores' },
