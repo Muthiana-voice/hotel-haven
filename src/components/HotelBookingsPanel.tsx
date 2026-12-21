@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Loader2, MessageCircle } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock3, History, MessageCircle, Users, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,18 +37,18 @@ export type PanelBooking = {
 type Props = {
   bookings: PanelBooking[];
   onChanged: () => Promise<void> | void;
-  /** Quando indicado (administração geral), cada reserva mostra o nome do hotel a que pertence. */
   hotelNames?: Record<string, string>;
   title?: string;
+  mode?: 'all' | 'active' | 'history';
 };
 
 const BADGE: Record<BookingStatus, string> = {
-  pending: 'bg-amber-100 text-amber-900',
-  confirmed: 'bg-emerald-100 text-emerald-900',
-  completed: 'bg-slate-200 text-slate-800',
-  cancelled: 'bg-rose-100 text-rose-900',
-  rejected: 'bg-rose-100 text-rose-900',
-  unavailable: 'bg-orange-100 text-orange-900',
+  pending: 'border-amber-200 bg-amber-50 text-amber-800',
+  confirmed: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  completed: 'border-slate-200 bg-slate-100 text-slate-700',
+  cancelled: 'border-rose-200 bg-rose-50 text-rose-800',
+  rejected: 'border-rose-200 bg-rose-50 text-rose-800',
+  unavailable: 'border-orange-200 bg-orange-50 text-orange-800',
 };
 
 const ACTION_LABEL: Record<BookingStatus, string> = {
@@ -60,26 +60,43 @@ const ACTION_LABEL: Record<BookingStatus, string> = {
   unavailable: 'Sem disponibilidade',
 };
 
-/** Pergunta de confirmação antes de decisões que avisam o hóspede e não se desfazem. */
 const CONFIRM_TEXT: Partial<Record<BookingStatus, string>> = {
   cancelled: 'Cancelar esta reserva? O quarto volta a ficar livre.',
   rejected: 'Recusar este pedido de reserva? O hóspede será avisado e o quarto fica livre.',
   unavailable: 'Marcar este pedido como sem disponibilidade? O hóspede será avisado e o quarto fica livre.',
 };
 
-/** Reservas recebidas pelo hotel: contacto do hóspede por WhatsApp e acções de estado. */
-export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title = 'Reservas recebidas' }: Props) {
+const formatDate = (value: string) => new Date(value + 'T00:00:00').toLocaleDateString('pt-MZ', {
+  day: '2-digit', month: 'short', year: 'numeric',
+});
+
+const isHistoryStatus = (status: string) =>
+  status === 'completed' || status === 'cancelled' || status === 'rejected' || status === 'unavailable';
+
+/** Reservas actuais e histórico do hotel, com acções restritas aos pedidos ainda activos. */
+export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title, mode = 'all' }: Props) {
   const [filter, setFilter] = useState<'all' | BookingStatus>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const today = localToday();
 
-  const counts = useMemo(() => {
-    const result: Record<string, number> = { all: bookings.length };
-    for (const status of BOOKING_STATUSES) result[status] = bookings.filter((b) => b.status === status).length;
-    return result;
-  }, [bookings]);
+  const scopedBookings = useMemo(() => {
+    if (mode === 'active') return bookings.filter((b) => b.status === 'pending' || b.status === 'confirmed');
+    if (mode === 'history') return bookings.filter((b) => isHistoryStatus(b.status));
+    return bookings;
+  }, [bookings, mode]);
 
-  const visible = filter === 'all' ? bookings : bookings.filter((b) => b.status === filter);
+  const counts = useMemo(() => {
+    const result: Record<string, number> = { all: scopedBookings.length };
+    for (const status of BOOKING_STATUSES) result[status] = scopedBookings.filter((b) => b.status === status).length;
+    return result;
+  }, [scopedBookings]);
+
+  const visible = filter === 'all' ? scopedBookings : scopedBookings.filter((b) => b.status === filter);
+  const pendingCount = bookings.filter((b) => b.status === 'pending').length;
+  const confirmedCount = bookings.filter((b) => b.status === 'confirmed').length;
+  const historyCount = bookings.filter((b) => isHistoryStatus(b.status)).length;
+  const revenue = bookings.filter((b) => b.status === 'confirmed' || b.status === 'completed')
+    .reduce((sum, b) => sum + Number(b.total_amount || 0), 0);
 
   async function change(booking: PanelBooking, next: BookingStatus) {
     const question = CONFIRM_TEXT[next];
@@ -98,116 +115,162 @@ export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title = 'R
     }
   }
 
+  const defaultTitle = mode === 'active' ? 'Reservas actuais' : mode === 'history' ? 'Histórico de reservas' : 'Reservas recebidas';
+
   return (
-    <section className='rounded-2xl border bg-card p-5 sm:p-7'>
-      <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
-        <h2 className='text-xl font-semibold'>{title}</h2>
-        {counts['pending'] ? (
-          <span className='rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900'>
-            {counts['pending']} a aguardar a sua confirmação
+    <section className='overflow-hidden rounded-[1.75rem] border bg-card shadow-soft'>
+      <div className='relative isolate overflow-hidden border-b bg-gradient-to-br from-primary/[0.09] via-card to-card p-5 sm:p-7'>
+        <div aria-hidden='true' className='pointer-events-none absolute -right-12 -top-16 size-52 rounded-full bg-primary/10 blur-3xl' />
+        <div className='relative flex flex-wrap items-start justify-between gap-3'>
+          <div>
+            <p className='text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary'>
+              {mode === 'history' ? 'Arquivo de actividade' : 'Operação hoteleira'}
+            </p>
+            <h2 className='mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl'>{title ?? defaultTitle}</h2>
+            <p className='mt-1 max-w-2xl text-sm text-muted-foreground'>
+              {mode === 'history'
+                ? 'Consulte estadias concluídas e pedidos encerrados. O histórico fica guardado para acompanhamento da actividade do hotel.'
+                : mode === 'active'
+                  ? 'Acompanhe os pedidos, confirme estadias e mantenha a disponibilidade dos quartos actualizada.'
+                  : 'Acompanhe os pedidos recebidos e gira o estado de cada reserva.'}
+            </p>
+          </div>
+          <span className='inline-flex items-center gap-2 rounded-full border bg-background/80 px-3 py-2 text-xs font-bold shadow-sm'>
+            {mode === 'history' ? <History className='size-4 text-primary' /> : <CalendarDays className='size-4 text-primary' />}
+            {scopedBookings.length} registo(s)
           </span>
-        ) : null}
-      </div>
-
-      <div className='mb-4 flex flex-wrap gap-2' role='tablist' aria-label='Filtrar reservas por estado'>
-        {(['all', ...BOOKING_STATUSES] as const).map((key) => (
-          <button
-            key={key}
-            type='button'
-            role='tab'
-            aria-selected={filter === key}
-            onClick={() => setFilter(key)}
-            className={
-              'rounded-full border px-3 py-1.5 text-sm font-medium transition ' +
-              (filter === key ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted')
-            }
-          >
-            {key === 'all' ? 'Todas' : STATUS_LABEL[key]} ({counts[key] ?? 0})
-          </button>
-        ))}
-      </div>
-
-      {visible.length === 0 ? (
-        <p className='text-sm text-muted-foreground'>
-          {bookings.length === 0
-            ? hotelNames
-              ? 'Ainda não existem reservas.'
-              : 'Ainda não existem reservas para este hotel.'
-            : 'Não há reservas neste estado.'}
-        </p>
-      ) : (
-        <div className='space-y-3'>
-          {visible.map((b) => {
-            const status = isBookingStatus(b.status) ? b.status : null;
-            const nights = nightsBetween(b.check_in, b.check_out);
-            const actions = hotelActions(b.status, b.check_in, today);
-            const busy = busyId === b.id;
-            return (
-              <article id={'booking-' + b.id} key={b.id} className='scroll-mt-24 rounded-xl border p-4 text-sm'>
-                <div className='flex flex-wrap items-start justify-between gap-2'>
-                  <div>
-                    {hotelNames && b.hotel_id ? (
-                      <p className='text-xs font-bold uppercase tracking-wide text-primary'>{hotelNames[b.hotel_id] ?? 'Hotel'}</p>
-                    ) : null}
-                    <p className='font-semibold'>{b.guest_name}</p>
-                    {b.booking_for_other && <span className='mt-1 inline-flex rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-semibold text-sky-900'>Reserva para outra pessoa</span>}
-                    <p className='text-xs text-muted-foreground'>Código {b.id.slice(0, 8).toUpperCase()}</p>
-                  </div>
-                  <span className={'rounded-full px-3 py-1 text-xs font-semibold ' + (status ? BADGE[status] : 'bg-muted')}>
-                    {status ? STATUS_LABEL[status] : b.status}
-                  </span>
-                </div>
-
-                <p className='mt-2 text-muted-foreground'>
-                  {b.check_in} → {b.check_out} · {nights} noite(s) · {b.guests} hóspede(s) ·{' '}
-                  <span className='font-semibold text-foreground'>{formatMZN(Number(b.total_amount))}</span>
-                </p>
-
-                <div className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1'>
-                  <a href={'mailto:' + b.guest_email} className='text-primary underline'>{b.guest_email}</a>
-                  {b.guest_phone && <a href={'tel:' + b.guest_phone} className='text-foreground underline'>Contacto {formatMzPhone(b.guest_phone)}</a>}
-                  {(b.guest_whatsapp || b.guest_phone) ? (
-                    <a
-                      href={whatsappLink(b.guest_whatsapp || b.guest_phone || '')}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='inline-flex items-center gap-1 font-medium text-emerald-700 underline'
-                    >
-                      <MessageCircle className='size-4' />WhatsApp {formatMzPhone(b.guest_whatsapp || b.guest_phone)}
-                    </a>
-                  ) : (
-                    <span className='text-xs text-muted-foreground'>Sem WhatsApp registado</span>
-                  )}
-                </div>
-
-                {b.special_requests ? (
-                  <p className='mt-2 rounded-lg bg-muted/50 p-2 text-xs text-muted-foreground'>
-                    <span className='font-semibold text-foreground'>Pedidos especiais: </span>
-                    {b.special_requests}
-                  </p>
-                ) : null}
-
-                {actions.length > 0 && (
-                  <div className='mt-3 flex flex-wrap gap-2'>
-                    {actions.map((next) => (
-                      <Button
-                        key={next}
-                        size='sm'
-                        variant={next === 'confirmed' || next === 'completed' ? 'default' : 'outline'}
-                        disabled={busy}
-                        onClick={() => void change(b, next)}
-                      >
-                        {busy ? <Loader2 className='animate-spin' /> : null}
-                        {ACTION_LABEL[next]}
-                      </Button>
-                    ))}
-                  </div>
-                )}
-              </article>
-            );
-          })}
         </div>
-      )}
+
+        {mode !== 'history' && (
+          <div className='relative mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4'>
+            <div className='rounded-2xl border bg-background/85 p-3'>
+              <span className='flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground'><Clock3 className='size-3.5 text-amber-600' />Por confirmar</span>
+              <p className='mt-1 text-2xl font-extrabold tabular-nums'>{pendingCount}</p>
+            </div>
+            <div className='rounded-2xl border bg-background/85 p-3'>
+              <span className='flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground'><CheckCircle2 className='size-3.5 text-emerald-600' />Confirmadas</span>
+              <p className='mt-1 text-2xl font-extrabold tabular-nums'>{confirmedCount}</p>
+            </div>
+            <div className='rounded-2xl border bg-background/85 p-3'>
+              <span className='flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground'><History className='size-3.5 text-slate-500' />No histórico</span>
+              <p className='mt-1 text-2xl font-extrabold tabular-nums'>{historyCount}</p>
+            </div>
+            <div className='rounded-2xl border bg-background/85 p-3'>
+              <span className='flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground'><Wallet className='size-3.5 text-primary' />Valor confirmado</span>
+              <p className='mt-1 truncate text-lg font-extrabold tabular-nums'>{formatMZN(revenue)}</p>
+            </div>
+          </div>
+        )}
+        {mode === 'active' && pendingCount > 0 && (
+          <p className='relative mt-3 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900'>
+            <span className='size-2 animate-pulse rounded-full bg-amber-500' />
+            {pendingCount} pedido(s) aguardam a sua confirmação
+          </p>
+        )}
+      </div>
+
+      <div className='p-4 sm:p-6'>
+        <div className='mb-4 flex gap-2 overflow-x-auto pb-1' role='tablist' aria-label='Filtrar reservas por estado'>
+          {(['all', ...BOOKING_STATUSES] as const).filter((key) =>
+            mode === 'active' ? key === 'all' || key === 'pending' || key === 'confirmed'
+              : mode === 'history' ? key === 'all' || isHistoryStatus(key)
+                : true
+          ).map((key) => (
+            <button
+              key={key}
+              type='button'
+              role='tab'
+              aria-selected={filter === key}
+              onClick={() => setFilter(key)}
+              className={'shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition ' +
+                (filter === key ? 'border-primary bg-primary text-primary-foreground shadow-sm' : 'bg-background text-muted-foreground hover:border-primary/30 hover:bg-primary/5 hover:text-primary')}
+            >
+              {key === 'all' ? 'Todas' : STATUS_LABEL[key]} <span className='ml-1 opacity-75'>{counts[key] ?? 0}</span>
+            </button>
+          ))}
+        </div>
+
+        {visible.length === 0 ? (
+          <div className='grid place-items-center rounded-2xl border border-dashed bg-muted/20 px-5 py-12 text-center'>
+            <span className='grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary'>
+              {mode === 'history' ? <History className='size-6' /> : <CalendarDays className='size-6' />}
+            </span>
+            <p className='mt-3 font-bold'>{mode === 'history' ? 'Ainda não há histórico' : mode === 'active' ? 'Sem reservas por tratar' : 'Ainda não existem reservas'}</p>
+            <p className='mt-1 max-w-md text-sm text-muted-foreground'>
+              {mode === 'history'
+                ? 'As reservas concluídas, canceladas ou recusadas aparecerão aqui.'
+                : mode === 'active'
+                  ? 'Quando um hóspede fizer um pedido, poderá geri-lo nesta área.'
+                  : 'As novas reservas deste hotel serão apresentadas nesta área.'}
+            </p>
+          </div>
+        ) : (
+          <div className='grid gap-3 xl:grid-cols-2'>
+            {visible.map((b) => {
+              const status = isBookingStatus(b.status) ? b.status : null;
+              const nights = nightsBetween(b.check_in, b.check_out);
+              const actions = mode === 'history' ? [] : hotelActions(b.status, b.check_in, today);
+              const busy = busyId === b.id;
+              return (
+                <article id={'booking-' + b.id} key={b.id} className='group rounded-2xl border bg-background p-4 transition hover:border-primary/30 hover:shadow-soft sm:p-5'>
+                  <div className='flex items-start justify-between gap-3'>
+                    <div className='min-w-0'>
+                      {hotelNames && b.hotel_id && <p className='mb-1 text-[10px] font-extrabold uppercase tracking-wider text-primary'>{hotelNames[b.hotel_id] ?? 'Hotel'}</p>}
+                      <p className='truncate text-base font-extrabold'>{b.guest_name}</p>
+                      {b.booking_for_other && <span className='mt-1 inline-flex rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-bold text-sky-800'>Reserva para outra pessoa</span>}
+                      <p className='mt-1 text-[10px] font-semibold tracking-wide text-muted-foreground'>REF. {b.id.slice(0, 8).toUpperCase()}</p>
+                    </div>
+                    <span className={'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-extrabold ' + (status ? BADGE[status] : 'bg-muted')}>
+                      {status ? STATUS_LABEL[status] : b.status}
+                    </span>
+                  </div>
+
+                  <div className='mt-4 grid grid-cols-2 gap-2 rounded-xl bg-muted/35 p-3 sm:grid-cols-4'>
+                    <div><p className='text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'>Entrada</p><p className='mt-1 text-xs font-bold'>{formatDate(b.check_in)}</p></div>
+                    <div><p className='text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'>Saída</p><p className='mt-1 text-xs font-bold'>{formatDate(b.check_out)}</p></div>
+                    <div><p className='text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'>Duração</p><p className='mt-1 text-xs font-bold'>{nights} noite(s)</p></div>
+                    <div><p className='text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'>Hóspedes</p><p className='mt-1 inline-flex items-center gap-1 text-xs font-bold'><Users className='size-3.5 text-muted-foreground' />{b.guests}</p></div>
+                  </div>
+
+                  <div className='mt-3 flex flex-wrap items-center justify-between gap-2'>
+                    <div>
+                      <p className='text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'>Valor da reserva</p>
+                      <p className='text-lg font-extrabold text-foreground'>{formatMZN(Number(b.total_amount))}</p>
+                    </div>
+                    <div className='flex flex-wrap gap-2'>
+                      {(b.guest_whatsapp || b.guest_phone) && (
+                        <a href={whatsappLink(b.guest_whatsapp || b.guest_phone || '')} target='_blank' rel='noopener noreferrer'
+                          className='inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100'>
+                          <MessageCircle className='size-4' />WhatsApp
+                        </a>
+                      )}
+                      <a href={'mailto:' + b.guest_email} className='inline-flex h-9 items-center rounded-full border px-3 text-xs font-bold text-muted-foreground transition hover:bg-muted'>E-mail</a>
+                    </div>
+                  </div>
+
+                  <div className='mt-3 border-t pt-3'>
+                    <p className='text-xs font-bold'>{b.guest_email}</p>
+                    {b.guest_phone && <p className='mt-0.5 text-xs text-muted-foreground'>Contacto: {formatMzPhone(b.guest_phone)}</p>}
+                    {b.guest_whatsapp && <p className='mt-0.5 text-xs text-muted-foreground'>WhatsApp: {formatMzPhone(b.guest_whatsapp)}</p>}
+                    {b.special_requests && <p className='mt-2 rounded-xl border border-dashed bg-muted/30 p-2.5 text-xs text-muted-foreground'><strong className='text-foreground'>Pedido especial: </strong>{b.special_requests}</p>}
+                  </div>
+
+                  {actions.length > 0 && (
+                    <div className='mt-4 flex flex-wrap gap-2'>
+                      {actions.map((next) => (
+                        <Button key={next} size='sm' variant={next === 'confirmed' || next === 'completed' ? 'default' : 'outline'}
+                          className='rounded-full' disabled={busy} onClick={() => void change(b, next)}>
+                          {ACTION_LABEL[next]}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
