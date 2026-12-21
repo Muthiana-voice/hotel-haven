@@ -224,3 +224,11 @@ Atualizar sempre que o dono decidir algo novo.
 - O histórico não deve permitir reabrir ou alterar automaticamente estados encerrados; acções futuras de reabertura exigem regra de negócio explícita.
 - Os cartões de reserva apresentam referência, estado, datas, noites, hóspedes, valor, contactos e pedidos especiais, com acesso rápido a WhatsApp/e-mail.
 - Os dois separadores usam a mesma fonte de dados de reservas do hotel; não duplicam registos nem criam uma segunda tabela de histórico.
+
+
+## Calendário operacional e ocupação por quarto (21 dez 2026)
+- Adicionado ao painel do hotel um calendário mensal de ocupação, com uma linha por quarto e um estado diário derivado das reservas e dos bloqueios já existentes.
+- Estados visuais: livre, pedido pendente, reserva online confirmada, reserva presencial, manutenção e outro bloqueio.
+- O painel apresenta contagens do dia actual e listas de entradas/saídas previstas com base em reservas confirmadas.
+- O calendário é de consulta e não cria uma segunda fonte de disponibilidade; as regras de conflito continuam centralizadas nas funções existentes do Supabase.
+- O registo formal de check-in/check-out, limpeza, manutenção com ordens de serviço e relatórios financeiros ficam para fases próprias, com modelo de dados e permissões definidos antes de implementar.
