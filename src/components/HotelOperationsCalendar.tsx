@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, DoorOpen, LogOut, Wrench } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, DoorOpen, LogOut } from "lucide-react";
 
 type Room = { id: string; name: string };
 type Booking = {
