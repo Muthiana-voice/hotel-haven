@@ -88,7 +88,7 @@ function HotelAdminPage() {
     setHotels(list);
     const current = list.find(h=>h.id===(preferredHotelId ?? hotelId)) ?? list[0];
     if (current) { setHotelId(current.id); fillHotel(current); await loadHotelData(current.id); }
-    else { setHotelId(""); setRooms([]); setBookings([]); }
+    else { setHotelId(""); setRooms([]); setBookings([]); setRoomBlocks([]); }
   }
 
   function fillHotel(h:Hotel) {
@@ -102,7 +102,7 @@ function HotelAdminPage() {
   function resetRoomForm() { setRoomId("");setRoomName("");setPrice("0");setCapacity("2");setAmenities("");setRoomDescription("");setRoomAvailabilityUntil("");setRoomPhotos(null);setRoomImages([]);setRemovedImages([]); }
 
   function startNewHotel() {
-    setHotelId(""); setRooms([]); setBookings([]); resetRoomForm();
+    setHotelId(""); setRooms([]); setBookings([]); setRoomBlocks([]); setBlockRoomId(""); resetRoomForm();
     setName(""); setProvince(""); setCity(""); setAddress(""); setDescription(""); setImageUrl(""); setMainPhoto(null);
     setPayAtHotel(true);
     setHotelAvailabilityUntil("");
@@ -230,6 +230,43 @@ function HotelAdminPage() {
     finally {setBusy(false);}
   }
 
+
+  async function saveRoomBlock(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!blockRoomId || !blockCheckIn || !blockCheckOut || blockCheckOut <= blockCheckIn) {
+      toast.error("Seleccione o quarto e indique datas válidas de entrada e saída.");
+      return;
+    }
+    setBlockBusy(true);
+    try {
+      const { error } = await supabase.rpc("create_room_block", {
+        p_room_id: blockRoomId, p_check_in: blockCheckIn, p_check_out: blockCheckOut,
+        p_block_type: blockType, p_guest_name: blockGuestName.trim() || null,
+        p_notes: blockNotes.trim() || null,
+      });
+      if (error) throw error;
+      toast.success("Período bloqueado para este quarto.");
+      setBlockRoomId(""); setBlockCheckIn(""); setBlockCheckOut("");
+      setBlockType("offline_reservation"); setBlockGuestName(""); setBlockNotes("");
+      await loadHotelData(hotelId);
+    } catch(e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível bloquear este período.");
+    } finally { setBlockBusy(false); }
+  }
+
+  async function removeRoomBlock(id:string) {
+    if (!window.confirm("Remover este bloqueio? O quarto voltará a poder receber reservas nessas datas.")) return;
+    setBlockBusy(true);
+    try {
+      const { error } = await supabase.rpc("delete_room_block", { p_block_id: id });
+      if (error) throw error;
+      toast.success("Bloqueio removido.");
+      await loadHotelData(hotelId);
+    } catch(e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível remover o bloqueio.");
+    } finally { setBlockBusy(false); }
+  }
+
   async function deleteRoom(id:string) {
     if(!window.confirm("Eliminar este quarto?")) return;
     const images=rooms.find(r=>r.id===id)?.images ?? [];
@@ -335,9 +372,20 @@ function HotelAdminPage() {
           {room.images?.[0] ? <img src={room.images[0]} alt="" className="size-16 shrink-0 rounded-xl border object-cover"/> : <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><ImageIcon className="size-6"/></span>}
           <div className="min-w-0"><h3 className="truncate font-bold">{room.name}</h3><p className="text-sm text-muted-foreground">{formatMZN(Number(room.price_per_night))}/noite · {room.capacity} pessoa(s)</p><p className="truncate text-xs text-muted-foreground">{room.amenities?.join(", ")}</p><p className="mt-1 text-[11px] text-muted-foreground">{room.images?.length ?? 0} fotografia(s)</p></div>
         </div>
-        <div className="flex gap-2"><Button size="sm" variant="outline" className="rounded-full" onClick={()=>{setRoomId(room.id);setRoomName(room.name);setPrice(String(room.price_per_night));setCapacity(String(room.capacity));setAmenities(room.amenities?.join(", ")??"");setRoomDescription(room.description??"");setRoomAvailabilityUntil(room.availability_until ?? "");setRoomImages(room.images ?? []);setRemovedImages([]);setRoomPhotos(null);}}>Editar</Button><Button size="icon" variant="destructive" className="rounded-full" onClick={()=>void deleteRoom(room.id)} aria-label="Eliminar quarto"><Trash2 className="size-4"/></Button></div>
+        <div className="flex gap-2"><Button size="sm" variant="outline" className="rounded-full" onClick={()=>{setBlockRoomId(room.id);setBlockCheckIn("");setBlockCheckOut("");setBlockType("offline_reservation");setBlockGuestName("");setBlockNotes("");}}>Bloquear datas</Button><Button size="sm" variant="outline" className="rounded-full" onClick={()=>{setRoomId(room.id);setRoomName(room.name);setPrice(String(room.price_per_night));setCapacity(String(room.capacity));setAmenities(room.amenities?.join(", ")??"");setRoomDescription(room.description??"");setRoomAvailabilityUntil(room.availability_until ?? "");setRoomImages(room.images ?? []);setRemovedImages([]);setRoomPhotos(null);}}>Editar</Button><Button size="icon" variant="destructive" className="rounded-full" onClick={()=>void deleteRoom(room.id)} aria-label="Eliminar quarto"><Trash2 className="size-4"/></Button></div>
       </article>)}</div>
-      <form onSubmit={saveRoom} className="mt-6 grid gap-4 rounded-2xl border-t bg-muted/10 pt-6 md:grid-cols-2">
+      {blockRoomId && <form onSubmit={saveRoomBlock} className="mt-5 grid gap-3 rounded-2xl border border-primary/30 bg-primary/[0.03] p-4 md:grid-cols-2">
+        <div className="md:col-span-2"><h3 className="font-semibold">Bloquear período do quarto</h3><p className="text-xs text-muted-foreground">O quarto fica indisponível no LUV CONECT durante estas datas. Os outros quartos do hotel continuam disponíveis.</p></div>
+        <label className="text-sm font-medium">Quarto<select required value={blockRoomId} onChange={e=>setBlockRoomId(e.target.value)} className="mt-1 h-11 w-full rounded-xl border bg-background px-3">{rooms.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+        <label className="text-sm font-medium">Tipo<select value={blockType} onChange={e=>setBlockType(e.target.value as RoomBlock["block_type"])} className="mt-1 h-11 w-full rounded-xl border bg-background px-3"><option value="offline_reservation">Reserva feita no hotel</option><option value="maintenance">Manutenção / indisponível</option><option value="other">Outro motivo</option></select></label>
+        <label className="text-sm font-medium">Data de entrada<input type="date" required value={blockCheckIn} onChange={e=>setBlockCheckIn(e.target.value)} className="mt-1 h-11 w-full rounded-xl border bg-background px-3"/></label>
+        <label className="text-sm font-medium">Data de saída<input type="date" required min={blockCheckIn || undefined} value={blockCheckOut} onChange={e=>setBlockCheckOut(e.target.value)} className="mt-1 h-11 w-full rounded-xl border bg-background px-3"/></label>
+        {blockType === "offline_reservation" && <label className="text-sm font-medium md:col-span-2">Nome do hóspede (opcional)<input value={blockGuestName} onChange={e=>setBlockGuestName(e.target.value)} maxLength={150} className="mt-1 h-11 w-full rounded-xl border bg-background px-3" placeholder="Nome para referência interna"/></label>}
+        <label className="text-sm font-medium md:col-span-2">Descrição / observações (opcional)<textarea value={blockNotes} onChange={e=>setBlockNotes(e.target.value)} maxLength={1000} rows={2} className="mt-1 w-full rounded-xl border bg-background p-3" placeholder="Ex.: reserva presencial confirmada na recepção."/></label>
+        <div className="flex flex-wrap gap-2 md:col-span-2"><Button type="submit" disabled={blockBusy} className="rounded-full"><CalendarPlus className="mr-2 size-4"/>{blockBusy?"A guardar…":"Confirmar bloqueio"}</Button><Button type="button" variant="outline" className="rounded-full" onClick={()=>setBlockRoomId("")}>Cancelar</Button></div>
+      </form>}
+      {roomBlocks.length > 0 && <div className="mt-5 space-y-2"><h3 className="font-semibold">Reservas presenciais e bloqueios registados</h3>{roomBlocks.map(block=><article key={block.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3"><div className="min-w-0"><p className="font-semibold">{rooms.find(r=>r.id===block.room_id)?.name ?? "Quarto"} · {block.block_type === "offline_reservation" ? "Reserva feita no hotel" : block.block_type === "maintenance" ? "Manutenção" : "Outro bloqueio"}</p><p className="text-sm text-muted-foreground">{block.check_in} → {block.check_out}{block.guest_name ? " · "+block.guest_name : ""}</p>{block.notes && <p className="text-xs text-muted-foreground">{block.notes}</p>}</div><Button type="button" size="sm" variant="outline" disabled={blockBusy} onClick={()=>void removeRoomBlock(block.id)}>Remover bloqueio</Button></article>)}</div>}
+      <form onSubmit={saveRoom className="mt-6 grid gap-4 rounded-2xl border-t bg-muted/10 pt-6 md:grid-cols-2">
         <h3 className="font-semibold md:col-span-2">{roomId?"Editar quarto":"Adicionar quarto"}</h3>
         <label className="text-sm font-medium">Nome<input required value={roomName} onChange={e=>setRoomName(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
         <label className="text-sm font-medium">Preço por noite (MZN)<input type="number" min="0" step="0.01" required value={price} onChange={e=>setPrice(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border bg-background px-3"/></label>
