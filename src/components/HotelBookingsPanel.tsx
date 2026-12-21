@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, CheckCircle2, Clock3, History, MessageCircle, Users, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -66,6 +66,12 @@ const CONFIRM_TEXT: Partial<Record<BookingStatus, string>> = {
   unavailable: 'Marcar este pedido como sem disponibilidade? O hóspede será avisado e o quarto fica livre.',
 };
 
+type StayRecord = { booking_id: string; checked_in_at: string | null; checked_out_at: string | null };
+
+const formatDateTime = (value: string | null) => value
+  ? new Date(value).toLocaleString('pt-MZ', { dateStyle: 'medium', timeStyle: 'short' })
+  : '—';
+
 const formatDate = (value: string) => new Date(value + 'T00:00:00').toLocaleDateString('pt-MZ', {
   day: '2-digit', month: 'short', year: 'numeric',
 });
@@ -76,8 +82,8 @@ const isHistoryStatus = (status: string) =>
 /** Reservas actuais e histórico do hotel, com acções restritas aos pedidos ainda activos. */
 export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title, mode = 'all' }: Props) {
   const [filter, setFilter] = useState<'all' | BookingStatus>('all');
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const today = localToday();
+  const [busyId, setBusyId] = useState<string | null>(null);\n  const [stays, setStays] = useState<Record<string, StayRecord>>({});
+  const today = localToday();\n\n  useEffect(() => {\n    let active = true;\n    const ids = bookings.map((booking) => booking.id);\n    if (!ids.length) { setStays({}); return; }\n    void supabase.from('booking_stays').select('booking_id,checked_in_at,checked_out_at').in('booking_id', ids)\n      .then(({ data, error }) => {\n        if (!active) return;\n        if (error) { toast.error('Não foi possível carregar os registos de estadia: ' + error.message); return; }\n        setStays(Object.fromEntries((data ?? []).map((stay) => [stay.booking_id, stay as StayRecord])));\n      });\n    return () => { active = false; };\n  }, [bookings]);
 
   const scopedBookings = useMemo(() => {
     if (mode === 'active') return bookings.filter((b) => b.status === 'pending' || b.status === 'confirmed');
@@ -115,7 +121,7 @@ export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title, mod
     }
   }
 
-  const defaultTitle = mode === 'active' ? 'Reservas actuais' : mode === 'history' ? 'Histórico de reservas' : 'Reservas recebidas';
+  const defaultTitle = mode === 'active' ? 'Reservas actuais' : mode === 'history' ? 'Histórico de reservas' : 'Reservas recebidas';\n\n  async function registerStayAction(booking: PanelBooking, action: 'hotel_check_in' | 'hotel_check_out') {\n    setBusyId(booking.id);\n    try {\n      const { error } = await (supabase as any).rpc(action, { p_booking_id: booking.id });\n      if (error) throw error;\n      toast.success(action === 'hotel_check_in' ? 'Check-in registado.' : 'Check-out registado e estadia concluída.');\n      await onChanged();\n      const { data, error: stayError } = await supabase.from('booking_stays').select('booking_id,checked_in_at,checked_out_at').eq('booking_id', booking.id).maybeSingle();\n      if (stayError) throw stayError;\n      setStays((current) => ({ ...current, ...(data ? { [booking.id]: data as StayRecord } : {}) }));\n    } catch (e) {\n      toast.error(e instanceof Error ? e.message : 'Não foi possível registar a operação.');\n    } finally { setBusyId(null); }\n  }
 
   return (
     <section className='overflow-hidden rounded-[1.75rem] border bg-card shadow-soft'>
@@ -254,6 +260,31 @@ export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title, mod
                     {b.guest_whatsapp && <p className='mt-0.5 text-xs text-muted-foreground'>WhatsApp: {formatMzPhone(b.guest_whatsapp)}</p>}
                     {b.special_requests && <p className='mt-2 rounded-xl border border-dashed bg-muted/30 p-2.5 text-xs text-muted-foreground'><strong className='text-foreground'>Pedido especial: </strong>{b.special_requests}</p>}
                   </div>
+
+                  {mode !== 'history' && (b.status === 'confirmed' || b.status === 'completed') && (
+                    <div className='mt-4 rounded-xl border bg-muted/20 p-3'>
+                      <p className='text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground'>Operação de recepção</p>
+                      <div className='mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2'>
+                        <p>Check-in: <strong className='text-foreground'>{formatDateTime(stays[b.id]?.checked_in_at ?? null)}</strong></p>
+                        <p>Check-out: <strong className='text-foreground'>{formatDateTime(stays[b.id]?.checked_out_at ?? null)}</strong></p>
+                      </div>
+                      {b.status === 'confirmed' && (
+                        <div className='mt-3 flex flex-wrap gap-2'>
+                          {!stays[b.id]?.checked_in_at && b.check_in <= today && (
+                            <Button size='sm' className='rounded-full' disabled={busy} onClick={() => void registerStayAction(b, 'hotel_check_in')}>Registar check-in</Button>
+                          )}
+                          {!!stays[b.id]?.checked_in_at && !stays[b.id]?.checked_out_at && (
+                            <Button size='sm' variant='outline' className='rounded-full' disabled={busy} onClick={() => {
+                              if (window.confirm('Registar o check-out e concluir esta estadia?')) void registerStayAction(b, 'hotel_check_out');
+                            }}>Registar check-out</Button>
+                          )}
+                        </div>
+                      )}
+                      {b.status === 'confirmed' && !stays[b.id]?.checked_in_at && b.check_in > today && (
+                        <p className='mt-2 text-[11px] text-muted-foreground'>O check-in ficará disponível na data de entrada da reserva.</p>
+                      )}
+                    </div>
+                  )}
 
                   {actions.length > 0 && (
                     <div className='mt-4 flex flex-wrap gap-2'>
