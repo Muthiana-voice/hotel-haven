@@ -12,7 +12,7 @@ import { MOZAMBIQUE_PROVINCES } from "@/lib/provinces";
 import { toast } from "sonner";
 import { Eye, Image as ImageIcon, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 
-type Hotel = { id:string; name:string; province:string|null; city:string; address:string|null; description:string|null; image_url:string|null; latitude:number|null; longitude:number|null; owner_id:string|null; approved:boolean; paused:boolean; pay_at_hotel:boolean; availability_until:string|null };
+type Hotel = { id:string; name:string; province:string|null; city:string; address:string|null; description:string|null; image_url:string|null; latitude:number|null; longitude:number|null; owner_id:string|null; approved:boolean; paused:boolean; pay_at_hotel:boolean; availability_until?:string|null };
 type Room = { id:string; hotel_id:string; name:string; price_per_night:number; capacity:number; amenities:string[]; images:string[]; description:string|null; availability_until:string|null };
 type Booking = { id:string; guest_name:string; guest_email:string; guest_phone:string|null; guest_whatsapp?:string|null; booking_for_other?:boolean; guest_first_name?:string|null; guest_last_name?:string|null; check_in:string; check_out:string; guests:number; total_amount:number; status:string };
 
