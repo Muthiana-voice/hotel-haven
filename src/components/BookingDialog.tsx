@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/use-account';
 import { formatMZN } from '@/lib/format';
-import { firstConflict, formatDatePt, rangesOverlap, unavailableRangesQuery } from '@/lib/availability';
+import { firstConflict, formatDatePt, rangesOverlap, unavailableRangesQuery, type DateRange } from '@/lib/availability';
 
 export type BookingRoom = { id: string; name: string; capacity: number; price_per_night: number | string };
 
