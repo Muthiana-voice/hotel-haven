@@ -207,3 +207,12 @@ Atualizar sempre que o dono decidir algo novo.
 - Ficheiros: `src/routes/notificacoes.tsx`, `src/components/NotificationsLink.tsx`, `src/components/SiteHeader.tsx`, `src/components/BottomNav.tsx`, `src/components/SideMenu.tsx`, `src/components/HotelBookingsPanel.tsx`, `src/routes/reservas.tsx`.
 - Commits principais: `3f70337d`, `8bfbfd11`, `76200f9b`, `2b64fbdc`, `d8104447`, `a0769377`, `3e4f899d`, `a148423e`, `96cb6d08`, `44ec395f`, `aba2f0f0`, `0fe2ed60`, `53fa72f5`, `54709f03`, `6d2004a6`, `d8fae8f2`.
 - Verificação CI: ainda sem execução devolvida para os commits desta implementação. Não declarar build, TypeScript, lint ou testes aprovados até os checks terminarem.
+
+
+## Disponibilidade por quarto e reservas presenciais (21 dez 2026)
+- A disponibilidade pública é calculada individualmente por quarto, nunca por um limite geral do hotel.
+- As reservas online continuam associadas ao quarto e ao intervalo de datas.
+- O gestor pode registar uma reserva feita directamente no hotel ou um bloqueio por manutenção/outro motivo, escolhendo quarto, entrada, saída e observações.
+- Os bloqueios são privados para o gestor do hotel e administrador geral; a interface pública recebe apenas os intervalos indisponíveis, sem dados pessoais do hóspede.
+- A criação de bloqueios e reservas online bloqueia a mesma linha do quarto e verifica conflitos no servidor, evitando sobreposição entre reservas presenciais e online.
+- Os antigos campos `hotels.availability_until` e `rooms.availability_until` ficam sem efeito; não são usados para determinar disponibilidade.
