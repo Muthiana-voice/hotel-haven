@@ -6,6 +6,7 @@ import { AdminPageHeader } from "@/components/AdminPageHeader";
 import { AdminSectionNav } from "@/components/AdminSectionNav";
 import { Button } from "@/components/ui/button";
 import { HotelBookingsPanel } from "@/components/HotelBookingsPanel";
+import { HotelOperationsCalendar } from "@/components/HotelOperationsCalendar";
 import { requireRole } from "@/lib/auth";
 import { formatMZN } from "@/lib/format";
 import { MOZAMBIQUE_PROVINCES } from "@/lib/provinces";
@@ -14,7 +15,7 @@ import { CalendarPlus, Eye, Image as ImageIcon, Loader2, Plus, Save, Trash2, X }
 
 type Hotel = { id:string; name:string; province:string|null; city:string; address:string|null; description:string|null; image_url:string|null; latitude:number|null; longitude:number|null; owner_id:string|null; approved:boolean; paused:boolean; pay_at_hotel:boolean };
 type Room = { id:string; hotel_id:string; name:string; price_per_night:number; capacity:number; amenities:string[]; images:string[]; description:string|null };
-type Booking = { id:string; guest_name:string; guest_email:string; guest_phone:string|null; guest_whatsapp?:string|null; booking_for_other?:boolean; guest_first_name?:string|null; guest_last_name?:string|null; check_in:string; check_out:string; guests:number; total_amount:number; status:string };
+type Booking = { id:string; room_id:string|null; guest_name:string; guest_email:string; guest_phone:string|null; guest_whatsapp?:string|null; booking_for_other?:boolean; guest_first_name?:string|null; guest_last_name?:string|null; check_in:string; check_out:string; guests:number; total_amount:number; status:string };
 type RoomBlock = { id:string; room_id:string; hotel_id:string; check_in:string; check_out:string; block_type:"offline_reservation"|"maintenance"|"other"; guest_name:string|null; notes:string|null; created_at:string };
 
 export const Route = createFileRoute("/admin/hotel")({ beforeLoad: () => requireRole(["hotel_admin", "super_admin"]), component: HotelAdminPage });
@@ -296,6 +297,7 @@ function HotelAdminPage() {
       { id: "overview", label: "Unidade seleccionada" },
       { id: "hotel-details", label: "Dados do hotel" },
       { id: "rooms", label: "Quartos e fotografias" },
+      { id: "operations", label: "Ocupação" },
       { id: "bookings", label: "Reservas actuais" },
       { id: "booking-history", label: "Histórico de reservas" },
     ]} />
@@ -420,7 +422,7 @@ function HotelAdminPage() {
         <div className="flex flex-wrap gap-2 md:col-span-2"><Button type="submit" disabled={busy||!hotelId} className="rounded-full"><Plus className="mr-2 size-4"/>Guardar quarto</Button>{roomId&&<Button type="button" variant="outline" className="rounded-full" onClick={resetRoomForm}>Cancelar edição</Button>}</div>
       </form>
     </section>
-    <div id="bookings" className="scroll-mt-24">{hotelId && <HotelBookingsPanel mode="active" bookings={bookings} onChanged={()=>loadHotelData(hotelId)}/>}</div>
+    {hotelId && <HotelOperationsCalendar rooms={rooms} bookings={bookings} roomBlocks={roomBlocks}/>}\n    <div id="bookings" className="scroll-mt-24">{hotelId && <HotelBookingsPanel mode="active" bookings={bookings} onChanged={()=>loadHotelData(hotelId)}/>}</div>
     <div id="booking-history" className="scroll-mt-24">{hotelId && <HotelBookingsPanel mode="history" bookings={bookings} onChanged={()=>loadHotelData(hotelId)}/>}</div>
     <p className="text-xs text-muted-foreground">A área de gestão permite actualizar os dados do hotel, administrar quartos, fotografias e períodos bloqueados. As reservas actuais e o histórico ficam separados para facilitar o acompanhamento diário.</p>
   </main>;
