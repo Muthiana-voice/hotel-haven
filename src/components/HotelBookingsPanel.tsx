@@ -82,7 +82,8 @@ const isHistoryStatus = (status: string) =>
 /** Reservas actuais e histórico do hotel, com acções restritas aos pedidos ainda activos. */
 export function HotelBookingsPanel({ bookings, onChanged, hotelNames, title, mode = 'all' }: Props) {
   const [filter, setFilter] = useState<'all' | BookingStatus>('all');
-  const [busyId, setBusyId] = useState<string | null>(null);\n  const [stays, setStays] = useState<Record<string, StayRecord>>({});
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [stays, setStays] = useState<Record<string, StayRecord>>({});
   const today = localToday();\n\n  useEffect(() => {\n    let active = true;\n    const ids = bookings.map((booking) => booking.id);\n    if (!ids.length) { setStays({}); return; }\n    void (supabase as any).from('booking_stays').select('booking_id,checked_in_at,checked_out_at').in('booking_id', ids)\n      .then(({ data, error }) => {\n        if (!active) return;\n        if (error) { toast.error('Não foi possível carregar os registos de estadia: ' + error.message); return; }\n        setStays(Object.fromEntries((data ?? []).map((stay) => [stay.booking_id, stay as StayRecord])));\n      });\n    return () => { active = false; };\n  }, [bookings]);
 
   const scopedBookings = useMemo(() => {
