@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Loader2, MessageCircle, Search, Users } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Loader2, MessageCircle, Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { avatarUrl } from '@/lib/avatar-url';
 import { Button } from '@/components/ui/button';
@@ -60,10 +60,13 @@ function initials(name: string | null, email: string | null) {
 export function UsersPanel({
   currentUserId,
   onChanged,
+  onAssignHotel,
   id,
 }: {
   currentUserId: string;
   onChanged?: () => Promise<void> | void;
+  /** Se existir, cada conta ativa ganha o botão "Dar hotel". */
+  onAssignHotel?: (user: { id: string; email: string | null; full_name: string | null; role: string; account_status: string }) => void;
   id?: string;
 }) {
   const [text, setText] = useState('');
@@ -302,6 +305,17 @@ export function UsersPanel({
                         <option key={option} value={option}>{ROLE_LABEL[option]}</option>
                       ))}
                     </select>
+                    {onAssignHotel && status === 'active' ? (
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        className='h-9 rounded-full text-xs'
+                        disabled={busy}
+                        onClick={() => onAssignHotel({ id: u.id, email: u.email, full_name: u.full_name, role: u.role, account_status: u.account_status })}
+                      >
+                        <Building2 className='mr-1 size-3.5' />Dar hotel
+                      </Button>
+                    ) : null}
                     {targets.map((target) => (
                       <Button
                         key={target}
