@@ -232,3 +232,11 @@ Atualizar sempre que o dono decidir algo novo.
 - O painel apresenta contagens do dia actual e listas de entradas/saídas previstas com base em reservas confirmadas.
 - O calendário é de consulta e não cria uma segunda fonte de disponibilidade; as regras de conflito continuam centralizadas nas funções existentes do Supabase.
 - O registo formal de check-in/check-out, limpeza, manutenção com ordens de serviço e relatórios financeiros ficam para fases próprias, com modelo de dados e permissões definidos antes de implementar.
+
+
+## Check-in e check-out (21 dez 2026)
+- O painel de reservas permite registar a chegada efectiva do hóspede a partir da data de entrada confirmada.
+- O registo guarda data/hora e utilizador responsável, com uma operação protegida por função SQL e autorização do gestor do hotel ou super administrador.
+- O check-out exige check-in prévio, guarda data/hora e responsável e conclui a reserva para o histórico.
+- O histórico apresenta os registos de entrada e saída; reservas sem check-in não podem ser concluídas por esta operação.
+- O sistema ainda não altera automaticamente o estado de limpeza do quarto; essa integração fica para o módulo de housekeeping.
