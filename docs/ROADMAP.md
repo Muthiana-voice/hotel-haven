@@ -216,3 +216,11 @@ Atualizar sempre que o dono decidir algo novo.
 - Os bloqueios são privados para o gestor do hotel e administrador geral; a interface pública recebe apenas os intervalos indisponíveis, sem dados pessoais do hóspede.
 - A criação de bloqueios e reservas online bloqueia a mesma linha do quarto e verifica conflitos no servidor, evitando sobreposição entre reservas presenciais e online.
 - Os antigos campos `hotels.availability_until` e `rooms.availability_until` ficam sem efeito; não são usados para determinar disponibilidade.
+
+
+## Gestão do hotel e histórico de reservas (21 dez 2026)
+- O painel do gestor deve servir também para a operação do estabelecimento, não apenas para responder a reservas: manter dados da unidade, fotografias, quartos, preços, capacidade, comodidades e bloqueios de disponibilidade por quarto.
+- A área de reservas foi dividida em **Reservas actuais** (pedidos pendentes e confirmados, com acções de gestão) e **Histórico de reservas** (estadias concluídas, cancelamentos, recusas e indisponibilidades, em consulta).
+- O histórico não deve permitir reabrir ou alterar automaticamente estados encerrados; acções futuras de reabertura exigem regra de negócio explícita.
+- Os cartões de reserva apresentam referência, estado, datas, noites, hóspedes, valor, contactos e pedidos especiais, com acesso rápido a WhatsApp/e-mail.
+- Os dois separadores usam a mesma fonte de dados de reservas do hotel; não duplicam registos nem criam uma segunda tabela de histórico.
