@@ -20,6 +20,8 @@ export type SearchValues = {
 const label = 'flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--luv-ocean)]';
 const input = 'w-full bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground';
 const MAX_NIGHTLY_PRICE = 100000;
+const MAX_GUESTS = 20;
+const DEFAULT_GUESTS = 2;
 const PRICE_PRESETS: { label: string; min?: number; max?: number }[] = [
   { label: 'Até 3.000', max: 3000 },
   { label: '3.000 a 8.000', min: 3000, max: 8000 },
@@ -29,6 +31,13 @@ const PRICE_PRESETS: { label: string; min?: number; max?: number }[] = [
 function toPrice(text: string): number | undefined {
   const value = Number(text.replace(/[^\d]/g, ''));
   return Number.isFinite(value) && value > 0 ? Math.min(MAX_NIGHTLY_PRICE, value) : undefined;
+}
+
+/** Texto do campo de hóspedes para um número válido (1 a 20). Campo vazio ou inválido volta ao valor por omissão. */
+function normalizeGuests(text: string): number {
+  const value = parseInt(text, 10);
+  if (!Number.isFinite(value) || value < 1) return DEFAULT_GUESTS;
+  return Math.min(MAX_GUESTS, value);
 }
 
 function localToday(): string {
@@ -59,7 +68,8 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
   const [city, setCity] = useState(initial.city ?? '');
   const [checkin, setCheckin] = useState(initial.checkin);
   const [checkout, setCheckout] = useState(initial.checkout);
-  const [guests, setGuests] = useState(initial.guests ?? 2);
+  // Texto do campo: assim dá para apagar tudo e escrever qualquer número de hóspedes.
+  const [guestsText, setGuestsText] = useState(String(initial.guests ?? DEFAULT_GUESTS));
   const [minText, setMinText] = useState(initial.minPrice ? String(initial.minPrice) : '');
   const [maxText, setMaxText] = useState(initial.maxPrice ? String(initial.maxPrice) : '');
   const [panel, setPanel] = useState<'dates' | 'price' | null>(null);
@@ -71,7 +81,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
     setCity(initial.city ?? '');
     setCheckin(initial.checkin);
     setCheckout(initial.checkout);
-    setGuests(initial.guests ?? 2);
+    setGuestsText(String(initial.guests ?? DEFAULT_GUESTS));
     setMinText(initial.minPrice ? String(initial.minPrice) : '');
     setMaxText(initial.maxPrice ? String(initial.maxPrice) : '');
   }, [initial.city, initial.checkin, initial.checkout, initial.guests, initial.minPrice, initial.maxPrice]);
@@ -107,6 +117,8 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
     if (!!checkin !== !!checkout) { toast.error('Seleccione as datas de entrada e de saída.'); return; }
     if (start && checkin! < today) { toast.error('A data de entrada não pode ser no passado.'); return; }
     if (start && end && end <= start) { toast.error('A saída tem de ser depois da entrada.'); return; }
+    const guests = normalizeGuests(guestsText);
+    setGuestsText(String(guests));
     apply({ checkin, checkout, guests });
   }
 
@@ -126,7 +138,7 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
   }
 
   const datesSummary = initial.checkin && initial.checkout
-    ? displayDate(initial.checkin) + ' – ' + displayDate(initial.checkout) + ' · ' + (initial.guests ?? 2) + ' hósp.'
+    ? displayDate(initial.checkin) + ' – ' + displayDate(initial.checkout) + ' · ' + (initial.guests ?? DEFAULT_GUESTS) + ' hósp.'
     : 'Datas e hóspedes';
   const priceSummary = initial.minPrice && initial.maxPrice
     ? formatMZN(initial.minPrice) + ' a ' + formatMZN(initial.maxPrice)
@@ -206,7 +218,20 @@ export function SearchBar({ initial }: { initial: SearchValues }) {
             </Popover>
             <label className='flex flex-col gap-0.5 rounded-xl border border-[var(--luv-line)] bg-white px-3.5 py-2'>
               <span className={label}><Users className='luv-icon' />Hóspedes</span>
-              <input type='number' min={1} max={20} className={input} value={guests} onChange={(e) => setGuests(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} />
+              {/* Campo de texto numérico: dá para apagar tudo e escrever o número que quiser (1 a 20). */}
+              <input
+                type='text'
+                inputMode='numeric'
+                pattern='[0-9]*'
+                maxLength={2}
+                aria-label='Número de hóspedes'
+                placeholder={String(DEFAULT_GUESTS)}
+                className={input}
+                value={guestsText}
+                onChange={(e) => setGuestsText(e.target.value.replace(/[^\d]/g, ''))}
+                onFocus={(e) => e.currentTarget.select()}
+                onBlur={() => setGuestsText(String(normalizeGuests(guestsText)))}
+              />
             </label>
             <Button type='button' onClick={applyDates} className='h-12 rounded-full bg-[var(--luv-ocean)] font-extrabold text-white hover:bg-[var(--luv-ocean-deep)]'>Aplicar</Button>
           </section>
