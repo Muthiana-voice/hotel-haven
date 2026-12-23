@@ -1,0 +1,217 @@
+/*
+ * LUV CONECT · Neumorfismo
+ * Botões da interface e painéis de administração com relevo suave (luz em cima à esquerda,
+ * sombra em baixo à direita). Ficheiro de CSS simples, carregado depois de styles.css
+ * (ver links em src/routes/__root.tsx).
+ *
+ * Regras de uso:
+ * - Ações principais continuam a cores sólidas (verde-azulado), com relevo: contraste primeiro.
+ * - Botões secundários, chips e separadores ficam "salientes"; o estado ativo fica "afundado".
+ * - Campos de texto dos painéis de administração ficam "afundados".
+ */
+@layer theme, base, components, utilities;
+
+:root {
+  --neu-bg: #e9eef4;
+  --neu-text: #243447;
+  --neu-primary: #126b70;
+  --neu-light: rgb(255 255 255 / 95%);
+  --neu-dark: rgb(150 166 189 / 55%);
+  --neu-raised: 8px 8px 18px var(--neu-dark), -8px -8px 18px var(--neu-light);
+  --neu-raised-sm: 5px 5px 11px var(--neu-dark), -5px -5px 11px var(--neu-light);
+  --neu-inset: inset 5px 5px 11px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
+  --neu-inset-sm: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
+}
+
+/* ── Botões (componente Button) ─────────────────────────────────────────── */
+@layer components {
+  .neu-btn {
+    transition: box-shadow 0.18s ease, transform 0.18s ease, filter 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .neu-btn--default {
+    background: linear-gradient(145deg, #1a8289, #0f5c62);
+    box-shadow: 6px 6px 14px rgb(15 92 98 / 30%), -5px -5px 12px var(--neu-light);
+  }
+  .neu-btn--default:hover:not(:disabled) {
+    filter: brightness(1.06);
+    box-shadow: 8px 8px 18px rgb(15 92 98 / 36%), -6px -6px 14px var(--neu-light);
+  }
+  .neu-btn--default:active:not(:disabled),
+  .neu-btn--default[aria-pressed="true"] {
+    transform: translateY(1px);
+    box-shadow: inset 4px 4px 10px rgb(0 0 0 / 30%), inset -3px -3px 8px rgb(255 255 255 / 14%);
+  }
+
+  .neu-btn--destructive {
+    background: linear-gradient(145deg, #e5484d, #c2272d);
+    box-shadow: 6px 6px 14px rgb(194 39 45 / 28%), -5px -5px 12px var(--neu-light);
+  }
+  .neu-btn--destructive:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  .neu-btn--destructive:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: inset 4px 4px 10px rgb(0 0 0 / 30%), inset -3px -3px 8px rgb(255 255 255 / 14%);
+  }
+
+  .neu-btn--outline,
+  .neu-btn--secondary {
+    border: 0;
+    background: var(--neu-bg);
+    color: var(--neu-text);
+    box-shadow: var(--neu-raised-sm);
+  }
+  .neu-btn--outline:hover:not(:disabled),
+  .neu-btn--secondary:hover:not(:disabled) {
+    color: var(--neu-primary);
+    box-shadow: 7px 7px 15px var(--neu-dark), -7px -7px 15px var(--neu-light);
+  }
+  .neu-btn--outline:active:not(:disabled),
+  .neu-btn--secondary:active:not(:disabled),
+  .neu-btn--outline[aria-pressed="true"],
+  .neu-btn--secondary[aria-pressed="true"] {
+    color: var(--neu-primary);
+    box-shadow: var(--neu-inset-sm);
+  }
+
+  .neu-btn--ghost {
+    background: transparent;
+    box-shadow: none;
+  }
+  .neu-btn--ghost:hover:not(:disabled) {
+    background: var(--neu-bg);
+    color: var(--neu-primary);
+    box-shadow: var(--neu-raised-sm);
+  }
+  .neu-btn--ghost:active:not(:disabled) {
+    box-shadow: var(--neu-inset-sm);
+  }
+
+  .neu-btn:disabled {
+    box-shadow: none;
+    filter: grayscale(0.25);
+  }
+}
+
+/* ── Chips, filtros, separadores e botões "pílula" da interface ─────────── */
+:is(main, [role="dialog"]) button.rounded-full.border:not([data-slot="button"]):not(.neu-btn) {
+  border-color: transparent;
+  background: var(--neu-bg);
+  color: var(--neu-text);
+  box-shadow: var(--neu-raised-sm);
+  transition: box-shadow 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+:is(main, [role="dialog"]) button.rounded-full.border:not([data-slot="button"]):not(.neu-btn):hover:not(:disabled) {
+  color: var(--neu-primary);
+}
+:is(main, [role="dialog"]) button.rounded-full.border:not([data-slot="button"]):not(.neu-btn):active:not(:disabled),
+:is(main, [role="dialog"]) button.rounded-full.border:is([aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"]) {
+  background: var(--neu-bg);
+  color: var(--neu-primary);
+  box-shadow: var(--neu-inset-sm);
+}
+/* Grupo de ordenação ("Relevantes", "Menor preço"…): trilho afundado. */
+#hoteis [role="group"][aria-label="Ordenar"] {
+  border-color: transparent;
+  background: var(--neu-bg);
+  box-shadow: var(--neu-inset-sm);
+}
+#hoteis [role="group"][aria-label="Ordenar"] button {
+  transition: box-shadow 0.18s ease, color 0.18s ease;
+}
+#hoteis [role="group"][aria-label="Ordenar"] button[aria-pressed="true"] {
+  background: var(--neu-bg);
+  color: var(--neu-primary);
+  box-shadow: var(--neu-raised-sm);
+}
+
+/* ── Painéis de administração ───────────────────────────────────────────── */
+.admin-panel {
+  margin-top: 14px;
+  margin-bottom: 24px;
+  border-radius: 32px;
+  background: var(--neu-bg);
+  color: var(--neu-text);
+}
+
+.admin-panel > header {
+  border-color: transparent;
+  background: var(--neu-bg);
+  box-shadow: var(--neu-raised);
+}
+.admin-panel > header nav {
+  border-color: rgb(150 166 189 / 25%);
+}
+.admin-panel > header nav a {
+  border-color: transparent;
+  background: var(--neu-bg);
+  color: var(--neu-text);
+  box-shadow: var(--neu-raised-sm);
+  transition: box-shadow 0.18s ease, color 0.18s ease;
+}
+.admin-panel > header nav a:hover {
+  color: var(--neu-primary);
+}
+.admin-panel > header nav a.bg-primary {
+  background: var(--neu-bg);
+  color: var(--neu-primary);
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* Barra de separadores colada ao topo. */
+.admin-panel div.sticky {
+  border-color: transparent;
+  background: var(--neu-bg);
+  backdrop-filter: none;
+}
+.admin-panel [role="tablist"] {
+  gap: 0.85rem;
+  padding: 0.8rem 0.35rem;
+}
+
+/* Cartões e linhas: salientes; dentro de outro cartão ficam mais discretos. */
+.admin-panel :where(section, article, aside, div).border:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+  border-color: transparent;
+  background: var(--neu-bg);
+  box-shadow: var(--neu-raised);
+}
+.admin-panel :where(section, article, aside, div).border:is(.rounded-xl, .rounded-2xl, .rounded-3xl) :where(section, article, aside, div).border:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+  box-shadow: var(--neu-raised-sm);
+}
+/* Estados vazios (tracejados): afundados. */
+.admin-panel .border.border-dashed:not(#neu) {
+  border-color: transparent;
+  background: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+}
+
+/* Campos de formulário: afundados. */
+.admin-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
+  border: 0;
+  background-color: var(--neu-bg);
+  color: var(--neu-text);
+  box-shadow: var(--neu-inset);
+}
+.admin-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea):focus-visible {
+  box-shadow: var(--neu-inset), 0 0 0 3px rgb(18 107 112 / 28%);
+}
+.admin-panel input[type="file"]::file-selector-button {
+  background: var(--neu-bg);
+  color: var(--neu-primary);
+  box-shadow: var(--neu-raised-sm);
+}
+
+/* Tabelas e listas sem linhas duras. */
+.admin-panel hr,
+.admin-panel .border-t,
+.admin-panel .border-b {
+  border-color: rgb(150 166 189 / 28%);
+}
+
+@media (max-width: 640px) {
+  .admin-panel {
+    margin-inline: 8px;
+    border-radius: 22px;
+  }
+}
