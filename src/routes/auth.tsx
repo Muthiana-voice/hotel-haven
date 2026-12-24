@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeft, Eye, EyeOff, KeyRound, MailCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Logo, LogoMark } from '@/components/Logo';
+import { Turnstile } from '@/components/Turnstile';
 import type { User } from '@supabase/supabase-js';
 import { useAfterLogin } from '@/lib/after-login';
 import { normalizeMzPhone } from '@/lib/phone';
@@ -29,6 +30,7 @@ const RESEND_COOLDOWN_SECONDS = 60;
 function ptAuthError(message: string): string {
   // A mensagem técnica original vai para os logs do Render; ao visitante mostra-se a versão em português.
   reportClientError(new Error('[auth] ' + message), 'auth');
+  if (/captcha/i.test(message)) return 'Aguarde a verificação de segurança terminar e tente novamente.';
   if (/invalid login credentials/i.test(message)) return 'E-mail ou palavra-passe incorretos.';
   if (/user already registered|already been registered/i.test(message)) return 'Este e-mail já tem conta. Entre, ou use "Esqueci a palavra-passe".';
   if (/rate limit|too many requests|over_email_send_rate_limit|for security purposes/i.test(message)) return 'Foram feitos demasiados pedidos. Aguarde alguns minutos e tente novamente.';
@@ -77,6 +79,11 @@ function AuthPage() {
   const [otpEmail, setOtpEmail] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState('');
   const [cooldown, setCooldown] = useState(0);
+  // Verificação anti-robôs: o código é usado uma vez e depois pede-se outro.
+  const captcha = useRef<string | undefined>(undefined);
+  const [captchaRound, setCaptchaRound] = useState(0);
+  const storeCaptcha = useCallback((token: string | undefined) => { captcha.current = token; }, []);
+  const renewCaptcha = () => setCaptchaRound((round) => round + 1);
 
   const isRegister = mode === 'register';
   const consentMissing = isRegister && !accepted;
@@ -140,18 +147,18 @@ function AuthPage() {
   }
 
   // Pede ao Supabase um novo código de confirmação de conta.
-  async function resendConfirmation(target: string | null = pendingEmail, silent = false) {
-    if (!target) return;
-    if (!silent && cooldown > 0) return;
+  async function resendConfirmation() {
+    if (!pendingEmail || cooldown > 0) return;
     setBusy(true);
     const { error } = await supabase.auth.resend({
       type: 'signup',
-      email: target,
-      options: { emailRedirectTo: window.location.origin + '/auth/callback' },
+      email: pendingEmail,
+      options: { emailRedirectTo: window.location.origin + '/auth/callback', captchaToken: captcha.current },
     });
+    renewCaptcha();
     setBusy(false);
     if (error) { toast.error(ptAuthError(error.message)); return; }
-    toast.success(silent ? 'Enviámos um código de confirmação para o seu e-mail.' : 'Novo código enviado. Veja também a pasta de spam.');
+    toast.success('Novo código enviado. Veja também a pasta de spam.');
     setCooldown(RESEND_COOLDOWN_SECONDS);
   }
 
@@ -197,7 +204,7 @@ function AuthPage() {
         // são promovidos pelo administrador principal.
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(), password,
-          options: { data: signUpData, emailRedirectTo: window.location.origin + '/auth/callback' },
+          options: { data: signUpData, emailRedirectTo: window.location.origin + '/auth/callback', captchaToken: captcha.current },
         });
         if (error) throw error;
         // Com confirmação por e-mail, um e-mail já registado volta sem identidades (e sem erro).
@@ -218,7 +225,10 @@ function AuthPage() {
         toast.success('Conta criada com sucesso.');
         user = data.session.user;
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email.trim(), password,
+          options: { captchaToken: captcha.current },
+        });
         if (error) throw error;
         toast.success('Sessão iniciada.');
         user = data.user;
@@ -227,22 +237,23 @@ function AuthPage() {
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       if (!isRegister && /email not confirmed/i.test(message)) {
-        // Conta criada mas ainda sem confirmação: envia um código novo e mostra o ecrã para o escrever.
-        const target = email.trim();
-        setPendingEmail(target);
+        // Conta criada mas ainda sem confirmação: mostra o ecrã do código. O envio precisa de
+        // uma nova verificação anti-robôs, por isso é a pessoa que carrega em "Reenviar".
+        setPendingEmail(email.trim());
         setPendingCode('');
-        toast.error('Ainda não confirmou o seu e-mail. Vamos enviar-lhe um código.');
-        void resendConfirmation(target, true);
+        setCooldown(0);
+        toast.error('Ainda não confirmou o seu e-mail. Carregue em "Reenviar código".');
         return;
       }
       toast.error(message ? ptAuthError(message) : 'Não foi possível autenticar.');
-    } finally { setBusy(false); }
+    } finally { renewCaptcha(); setBusy(false); }
   }
 
   // Passo 1 da recuperação: pede ao Supabase o envio do código por e-mail.
   async function requestRecoveryCode(target: string, isResend = false) {
     setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(target, { redirectTo: window.location.origin + '/auth' });
+    const { error } = await supabase.auth.resetPasswordForEmail(target, { redirectTo: window.location.origin + '/auth', captchaToken: captcha.current });
+    renewCaptcha();
     setBusy(false);
     if (error) { toast.error(ptAuthError(error.message)); return; }
     setOtpEmail(target);
@@ -379,7 +390,7 @@ function AuthPage() {
                 <span className='mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary'><MailCheck className='size-7' /></span>
                 <h1 className='font-display text-3xl font-extrabold tracking-tight'>Confirme o seu e-mail</h1>
                 <p className='text-sm leading-relaxed text-muted-foreground'>
-                  Enviámos um código para <strong className='break-all text-foreground'>{pendingEmail}</strong>. Escreva-o abaixo para activar a conta. Se não o encontrar, veja também a pasta de spam.
+                  Escreva abaixo o código enviado para <strong className='break-all text-foreground'>{pendingEmail}</strong> para activar a conta. Se não o encontrar, veja também a pasta de spam.
                 </p>
                 <label className='block text-left text-sm font-medium'>Código de confirmação
                   <input
@@ -498,6 +509,7 @@ function AuthPage() {
                 </p>
               </>
             )}
+            {!recovering && <Turnstile round={captchaRound} onToken={storeCaptcha} />}
           </div>
         </div>
       </section>
