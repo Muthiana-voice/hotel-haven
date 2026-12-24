@@ -75,6 +75,9 @@ function AuthPage() {
   // E-mail à espera de confirmação por código (OTP): mostra o ecrã "Escreva o código", com reenvio.
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [pendingCode, setPendingCode] = useState('');
+  // "Esqueci a palavra-passe": ecrã próprio, com o seu próprio campo de e-mail.
+  const [forgot, setForgot] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
   // Recuperação de palavra-passe por código (OTP): e-mail a que o código foi enviado e código escrito.
   const [otpEmail, setOtpEmail] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState('');
@@ -256,6 +259,7 @@ function AuthPage() {
     renewCaptcha();
     setBusy(false);
     if (error) { toast.error(ptAuthError(error.message)); return; }
+    setForgot(false);
     setOtpEmail(target);
     setOtpCode('');
     setCooldown(RESEND_COOLDOWN_SECONDS);
@@ -263,9 +267,10 @@ function AuthPage() {
     toast.success(isResend ? 'Novo código enviado. Veja também a pasta de spam.' : 'Se este e-mail tiver conta, enviámos um código. Veja também a pasta de spam.');
   }
 
-  async function forgotPassword() {
-    const value = email.trim();
-    if (!value) { toast.error('Escreva primeiro o seu e-mail.'); return; }
+  async function submitForgot(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = resetEmail.trim();
+    if (!value) { toast.error('Escreva o seu e-mail.'); return; }
     await requestRecoveryCode(value);
   }
 
@@ -385,6 +390,19 @@ function AuthPage() {
                   Voltar a entrar
                 </button>
               </form>
+            ) : forgot ? (
+              <form onSubmit={submitForgot} className='space-y-4 text-center'>
+                <span className='mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary'><KeyRound className='size-7' /></span>
+                <h1 className='font-display text-3xl font-extrabold tracking-tight'>Recuperar palavra-passe</h1>
+                <p className='text-sm leading-relaxed text-muted-foreground'>Escreva o e-mail da sua conta para receber um código.</p>
+                <label className='block text-left text-sm font-medium'>E-mail
+                  <input type='email' required autoFocus value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} className={field} autoComplete='email' />
+                </label>
+                <button type='submit' className={primaryBtn} disabled={busy}>{busy ? 'A enviar…' : 'Enviar código'}</button>
+                <button type='button' onClick={() => setForgot(false)} className='text-sm font-medium text-muted-foreground underline-offset-4 hover:underline'>
+                  Voltar a entrar
+                </button>
+              </form>
             ) : pendingEmail ? (
               <form onSubmit={verifySignupCode} className='space-y-4 text-center'>
                 <span className='mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary'><MailCheck className='size-7' /></span>
@@ -493,7 +511,7 @@ function AuthPage() {
                   </button>
                   {!isRegister && (
                     <div className='text-right'>
-                      <button type='button' onClick={forgotPassword} disabled={busy} className='text-sm font-medium text-primary hover:underline'>Esqueci a palavra-passe</button>
+                      <button type='button' onClick={() => { setResetEmail(''); setForgot(true); }} disabled={busy} className='text-sm font-medium text-primary hover:underline'>Esqueci a palavra-passe</button>
                     </div>
                   )}
                   <button type='submit' className={primaryBtn} disabled={busy || consentMissing}>{busy ? 'A processar…' : isRegister ? 'Criar conta' : 'Entrar'}</button>
