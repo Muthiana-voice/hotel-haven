@@ -1,0 +1,74 @@
+/* A cor é registada para poder mudar suavemente, incluindo dentro dos degradês. */
+@property --lamp {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #126b70;
+}
+
+.luv-auth-page {
+  --lamp: #126b70;
+  --primary: var(--lamp);
+  --ring: var(--lamp);
+  --luv-ocean: var(--lamp);
+  transition: --lamp 0.7s ease;
+}
+
+/* Todas as cores têm contraste suficiente para texto branco. */
+html[data-lamp='ouro'] .luv-auth-page { --lamp: #8a6100; }
+html[data-lamp='azul'] .luv-auth-page { --lamp: #1d5fbf; }
+html[data-lamp='rosa'] .luv-auth-page { --lamp: #be1f5b; }
+html[data-lamp='verde'] .luv-auth-page { --lamp: #1f7a45; }
+html[data-lamp='prata'] .luv-auth-page { --lamp: #4a5a85; }
+
+/* A "luz" que cai sobre a página. */
+.luv-auth-page > aside {
+  background:
+    radial-gradient(ellipse 80% 70% at 100% 0%, color-mix(in srgb, var(--lamp) 90%, white), transparent 70%),
+    linear-gradient(145deg, color-mix(in srgb, var(--lamp) 40%, black), color-mix(in srgb, var(--lamp) 80%, black));
+}
+.luv-auth-page > section {
+  background:
+    radial-gradient(ellipse 90% 55% at 100% 0%, color-mix(in srgb, var(--lamp) 28%, transparent), transparent 75%),
+    #f8faf7;
+}
+
+.color-cord {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  right: 6px;
+  width: 44px;
+  height: 112px;
+  cursor: pointer;
+}
+.color-cord-line {
+  position: absolute;
+  top: 0;
+  left: 21px;
+  width: 2px;
+  height: 76px;
+  background: #9aa8a4;
+}
+.color-cord-knob {
+  position: absolute;
+  bottom: -20px;
+  left: -10px;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  background: var(--knob, #126b70);
+  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--knob, #126b70) 55%, transparent);
+  transition: background-color 0.7s ease, box-shadow 0.7s ease;
+}
+html[data-lamp='ouro'] .color-cord { --knob: #d79b0a; }
+html[data-lamp='azul'] .color-cord { --knob: #2f7ae5; }
+html[data-lamp='rosa'] .color-cord { --knob: #e02a6e; }
+html[data-lamp='verde'] .color-cord { --knob: #2a9d5b; }
+html[data-lamp='prata'] .color-cord { --knob: #8d9cc4; }
+
+.color-cord-line.is-pulled { animation: cord-pull 0.45s ease; }
+@keyframes cord-pull {
+  35% { height: 100px; }
+  65% { height: 68px; }
+}

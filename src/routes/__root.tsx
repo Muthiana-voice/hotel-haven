@@ -15,6 +15,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { BottomNav } from '@/components/BottomNav';
 import { CompareBar } from '@/components/CompareBar';
+import { ColorCord } from '@/components/ColorCord';
 import { PageViewTracker } from '@/components/PageViewTracker';
 import { Toaster } from '@/components/ui/sonner';
 import { AccountProvider, useAccount } from '@/lib/use-account';
@@ -165,6 +166,7 @@ function RootContent() {
           {!hidePublicChrome && <SiteFooter />}
         </div>
       )}
+      {pathname === '/auth' && <ColorCord />}
       {!hideBottomNav && !hidePublicChrome && <BottomNav />}
       {!bare && !hidePublicChrome && <CompareBar />}
       <Toaster />
