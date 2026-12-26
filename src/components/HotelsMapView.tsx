@@ -29,7 +29,9 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
   const [accuracy, setAccuracy] = useState<number | null>(userAccuracy);
   const [focusUser, setFocusUser] = useState(false);
   const [locating, setLocating] = useState(false);
-  const selected = useMemo(() => mappable.find((hotel) => hotel.id === selectedId) ?? null, [mappable, selectedId]);
+  const selectedIndex = mappable.findIndex((hotel) => hotel.id === selectedId);
+  const selected = selectedIndex >= 0 ? mappable[selectedIndex] : null;
+  const nextHotel = mappable.length > 1 ? mappable[(Math.max(0, selectedIndex) + 1) % mappable.length] : null;
 
   useEffect(() => { if (focusId) setSelectedId(focusId); }, [focusId]);
   useEffect(() => {
@@ -83,13 +85,13 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
 
       {selected && (
         <div className='absolute inset-x-0 bottom-0 z-[1000] px-3 pb-4 sm:px-6 sm:pb-6'>
-          <div className='mx-auto flex max-w-3xl gap-3 overflow-x-auto snap-x snap-mandatory pb-1'>
+          <div className='mx-auto flex max-w-4xl gap-3 overflow-x-auto snap-x snap-mandatory pb-1'>
             <Link
               to='/hotel/$id'
               params={{ id: selected.id }}
               search={{}}
               aria-label={'Abrir perfil de ' + selected.name}
-              className='group flex min-w-0 w-full shrink-0 snap-center items-center gap-3 rounded-[1.8rem] border border-white/90 bg-white/90 p-3.5 shadow-[0_16px_50px_rgba(20,25,40,0.2)] backdrop-blur-xl transition hover:bg-white sm:gap-5 sm:p-4'
+              className='group flex min-w-[88%] max-w-[680px] shrink-0 snap-center items-center gap-3 rounded-[1.8rem] border border-white/90 bg-white/90 p-3.5 shadow-[0_16px_50px_rgba(20,25,40,0.2)] backdrop-blur-xl transition hover:bg-white sm:gap-5 sm:p-4'
             >
               <div className='size-[94px] shrink-0 overflow-hidden rounded-[1.25rem] bg-neutral-100 sm:size-[112px]'>
                 {selected.image_url ? <img src={selected.image_url} alt={selected.name} className='size-full object-cover transition duration-500 group-hover:scale-105' /> : <div className='grid size-full place-items-center text-3xl font-bold text-neutral-400'>{selected.name.slice(0, 1)}</div>}
@@ -108,8 +110,26 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
               </div>
               <span className='grid size-10 shrink-0 place-items-center rounded-full border border-neutral-200 bg-white text-2xl text-neutral-800 shadow-sm transition group-hover:translate-x-0.5'>›</span>
             </Link>
+            {nextHotel && (
+              <button
+                type='button'
+                onClick={() => setSelectedId(nextHotel.id)}
+                aria-label={'Seleccionar ' + nextHotel.name}
+                className='flex min-w-[88%] max-w-[420px] shrink-0 snap-center items-center gap-3 rounded-[1.8rem] border border-white/90 bg-white/75 p-3.5 text-left opacity-90 shadow-[0_16px_50px_rgba(20,25,40,0.14)] backdrop-blur-xl sm:gap-5 sm:p-4'
+              >
+                <div className='size-[94px] shrink-0 overflow-hidden rounded-[1.25rem] bg-neutral-100 sm:size-[112px]'>
+                  {nextHotel.image_url ? <img src={nextHotel.image_url} alt='' className='size-full object-cover' /> : <div className='grid size-full place-items-center text-3xl font-bold text-neutral-400'>{nextHotel.name.slice(0, 1)}</div>}
+                </div>
+                <div className='min-w-0 flex-1'>
+                  <span className='text-[10px] font-extrabold uppercase tracking-[0.14em] text-neutral-500'>Próximo hotel</span>
+                  <h3 className='mt-1 line-clamp-2 text-base font-extrabold leading-tight text-neutral-900'>{nextHotel.name}</h3>
+                  <p className='mt-1 truncate text-xs text-neutral-500'>{nextHotel.city || nextHotel.province || 'Moçambique'}</p>
+                  <p className='mt-2 text-sm font-extrabold text-neutral-900'>{nextHotel.minPrice != null ? formatMZN(nextHotel.minPrice) + ' / noite' : 'Consultar preço'}</p>
+                </div>
+              </button>
+            )}
           </div>
-          <p className='mt-2 text-center text-[10px] font-semibold text-neutral-500 drop-shadow-sm'>{mappable.findIndex((hotel) => hotel.id === selected.id) + 1} de {mappable.length} hotéis · Seleccione um marcador no mapa</p>
+          <p className='mt-2 text-center text-[10px] font-semibold text-neutral-500 drop-shadow-sm'>{selectedIndex + 1} de {mappable.length} hotéis · Deslize para explorar</p>
         </div>
       )}
     </div>
