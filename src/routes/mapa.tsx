@@ -28,7 +28,7 @@ function MapPage() {
   const hotels = useMemo(() => data.map((item) => toHotelView(item, null)), [data]);
 
   return (
-    <main className='luv-map-page relative -mx-4 -mt-6 h-[calc(100dvh-4.75rem)] min-h-[560px] overflow-hidden sm:-mx-6 md:-mx-8 md:-mt-8 md:h-[calc(100dvh-5rem)]'>
+    <main className='luv-map-page relative -mx-4 -mt-6 h-[calc(100dvh-9.5rem)] min-h-[420px] overflow-hidden sm:-mx-6 md:-mx-8 md:-mt-8 md:h-[calc(100dvh-5rem)]'>
       <HotelsMapView hotels={hotels} focusId={hotel ?? null} className='h-full min-h-0 w-full' />
     </main>
   );
