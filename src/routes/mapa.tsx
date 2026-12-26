@@ -15,7 +15,7 @@ export const Route = createFileRoute('/mapa')({
   head: () => ({
     meta: [
       { title: 'Mapa de hotéis — LUV CONECT' },
-      { name: 'description', content: 'Veja no mapa os hotéis disponíveis em Moçambique, com preços em MZN.' },
+      { name: 'description', content: 'Descubra hotéis em Moçambique através de um mapa interactivo.' },
     ],
   }),
   errorComponent: ({ error }) => <p role='alert' className='p-8 text-destructive'>{error instanceof Error ? error.message : String(error)}</p>,
@@ -25,29 +25,11 @@ export const Route = createFileRoute('/mapa')({
 function MapPage() {
   const { hotel } = Route.useSearch();
   const { data } = useSuspenseQuery(hotelsQuery());
-  const hotels = useMemo(() => data.map((h) => toHotelView(h, null)), [data]);
-  const mappedCount = hotels.filter((h) =>
-    h.latitude != null && h.longitude != null &&
-    Number.isFinite(h.latitude) && Number.isFinite(h.longitude) &&
-    h.latitude >= -90 && h.latitude <= 90 && h.longitude >= -180 && h.longitude <= 180
-  ).length;
+  const hotels = useMemo(() => data.map((item) => toHotelView(item, null)), [data]);
 
   return (
-    <main className='luv-content-page mx-auto max-w-[1440px] space-y-5 px-4 py-6 pb-28 sm:px-6 md:py-8 md:pb-10'>
-      <header className='relative isolate overflow-hidden rounded-[2rem] border bg-hero px-5 py-6 shadow-soft sm:px-8 sm:py-8'>
-        <div className='absolute -right-10 -top-20 size-64 rounded-full bg-primary/10 blur-3xl' />
-        <div className='relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
-          <div>
-            <p className='text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary'>Descubra onde ficar</p>
-            <h1 className='mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl'>Mapa de hotéis</h1>
-            <p className='mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base'>Explore os alojamentos em Moçambique. Seleccione um preço para consultar o hotel e use “A minha localização” no mapa para centrar a sua posição actual.</p>
-          </div>
-          <span className='inline-flex h-10 w-fit items-center rounded-full border bg-card/85 px-4 text-xs font-bold text-foreground shadow-sm'>{mappedCount} alojamento(s) com localização</span>
-        </div>
-      </header>
-      <section className='overflow-hidden rounded-[1.75rem] border bg-card p-2 shadow-soft sm:p-3'>
-        <HotelsMapView hotels={hotels} focusId={hotel ?? null} className='h-[72dvh] min-h-[480px] max-h-[780px] rounded-2xl' />
-      </section>
+    <main className='luv-map-page relative -mx-4 -mt-6 h-[calc(100dvh-4.75rem)] min-h-[560px] overflow-hidden sm:-mx-6 md:-mx-8 md:-mt-8 md:h-[calc(100dvh-5rem)]'>
+      <HotelsMapView hotels={hotels} focusId={hotel ?? null} className='h-full min-h-0 w-full' />
     </main>
   );
 }
