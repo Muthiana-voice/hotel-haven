@@ -68,42 +68,17 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
     if (!ready || !L || !map || !layer) return;
     const renderMarkers = () => {
       layer.clearLayers();
-      const remaining = hotels.filter(validHotel).map((hotel) => ({ hotel, point: map.project([hotel.latitude, hotel.longitude], map.getZoom()) }));
-      const groups: Array<typeof remaining> = [];
-      while (remaining.length) {
-        const first = remaining.shift();
-        if (!first) continue;
-        const group = [first];
-        for (let i = remaining.length - 1; i >= 0; i--) {
-          const candidate = remaining[i];
-          if (candidate && first.point.distanceTo(candidate.point) < 54) group.push(...remaining.splice(i, 1));
-        }
-        groups.push(group);
-      }
-      groups.forEach((group) => {
-        const firstItem = group[0];
-        if (!firstItem) return;
-        if (group.length > 1) {
-          const lat = group.reduce((sum, item) => sum + item.hotel.latitude, 0) / group.length;
-          const lng = group.reduce((sum, item) => sum + item.hotel.longitude, 0) / group.length;
-          const icon = L.divIcon({ className: 'hotel-cluster-wrapper', html: '<span class="hotel-cluster">' + group.length + '</span>', iconSize: [48, 48], iconAnchor: [24, 24] });
-          L.marker([lat, lng], { icon, keyboard: true, title: group.length + ' hotéis próximos' }).on('click', () => {
-            const bounds = L.latLngBounds(group.map((item) => [item.hotel.latitude, item.hotel.longitude] as [number, number]));
-            if (bounds.getNorthEast().equals(bounds.getSouthWest())) map.setView([lat, lng], Math.min(map.getZoom() + 2, 18));
-            else map.fitBounds(bounds, { padding: [56, 56], maxZoom: Math.min(map.getZoom() + 3, 17) });
-          }).addTo(layer);
-          return;
-        }
-        const hotel = firstItem.hotel;
+      hotels.filter(validHotel).forEach((hotel) => {
         const selected = hotel.id === selectedId;
         const photo = hotel.image_url
           ? '<img src="' + escapeHtml(hotel.image_url) + '" alt="" loading="lazy" />'
           : '<span class="hotel-photo-fallback">' + escapeHtml(hotel.name.slice(0, 1).toUpperCase()) + '</span>';
+        const size = selected ? 82 : 70;
         const icon = L.divIcon({
           className: 'hotel-photo-pin-wrapper',
           html: '<span class="hotel-photo-pin' + (selected ? ' is-selected' : '') + '">' + photo + '</span>',
-          iconSize: [selected ? 82 : 70, selected ? 82 : 70],
-          iconAnchor: [selected ? 41 : 35, selected ? 41 : 35],
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
         });
         L.marker([hotel.latitude, hotel.longitude], { icon, zIndexOffset: selected ? 1000 : 0, title: hotel.name, keyboard: true })
           .on('click', () => onSelectRef.current(hotel.id)).addTo(layer);
