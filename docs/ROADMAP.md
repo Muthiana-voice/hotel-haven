@@ -250,3 +250,11 @@ Atualizar sempre que o dono decidir algo novo.
 - As direcções deixaram de ser calculadas ou desenhadas dentro da LUV CONECT. No perfil do hotel, «Como chegar» abre o Google Maps com as coordenadas ou morada registadas.
 - Não foram alteradas tabelas, dados, políticas RLS, autenticação, reservas, notificações ou pagamentos.
 - A verificação automática de CI foi iniciada após os commits; o resultado deve ser confirmado antes de declarar build e testes aprovados.
+
+
+## Correcção RLS — descoberta pública do mapa (26 dez 2026)
+- Corrigido no projecto Supabase de produção o erro `permission denied for function is_super_admin` na leitura pública de hotéis e quartos.
+- Separadas as políticas de leitura: `anon` consulta apenas hotéis aprovados e não suspensos e os respectivos quartos; `authenticated` mantém a visibilidade dos hotéis públicos, dos hotéis próprios e dos hotéis permitidos ao super administrador.
+- A função `is_super_admin()` não foi exposta ao papel anónimo nem foram removidas/desactivadas políticas RLS.
+- Verificação em produção com `SET LOCAL ROLE anon`: 68 hotéis visíveis, zero hotéis fora das condições de aprovação/actividade e 266 quartos visíveis.
+- Migração aplicada e versionada em `supabase/migrations/20261226072107_split_public_and_authenticated_hotel_read_policies.sql`.
