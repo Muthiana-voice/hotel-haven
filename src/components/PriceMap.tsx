@@ -71,12 +71,12 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       hotels.filter(validHotel).forEach((hotel) => {
         const selected = hotel.id === selectedId;
         const photo = hotel.image_url
-          ? '<img src="' + escapeHtml(hotel.image_url) + '" alt="" loading="lazy" />'
+          ? '<img src="' + escapeHtml(hotel.image_url) + '" alt="" />'
           : '<span class="hotel-photo-fallback">' + escapeHtml(hotel.name.slice(0, 1).toUpperCase()) + '</span>';
-        const size = selected ? 82 : 70;
+        const size = selected ? 72 : 56;
         const icon = L.divIcon({
           className: 'hotel-photo-pin-wrapper',
-          html: '<span class="hotel-photo-pin' + (selected ? ' is-selected' : '') + '">' + photo + '</span>',
+          html: '<span class="hotel-photo-pin' + (selected ? ' is-selected' : '') + '" style="width:' + size + 'px;height:' + size + 'px">' + photo + '</span>',
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2],
         });
@@ -85,7 +85,6 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       });
     };
     renderMarkers();
-    map.on('zoomend moveend', renderMarkers);
     const key = hotels.filter(validHotel).map((hotel) => hotel.id + ':' + hotel.latitude + ':' + hotel.longitude).join(',');
     if (fittedRef.current !== key) {
       fittedRef.current = key;
@@ -94,7 +93,6 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [72, 72], maxZoom: 14 });
       else map.setView([-18.7, 35.5], 5);
     }
-    return () => { map.off('zoomend moveend', renderMarkers); };
   }, [ready, hotels, selectedId]);
 
   useEffect(() => {
@@ -125,7 +123,7 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       if (accuracy !== null) L.circle(userLocation, { radius: accuracy, color: '#3158D8', weight: 1.5, opacity: 0.8, fillColor: '#4F72E8', fillOpacity: 0.14 }).addTo(group);
     }
     L.circleMarker(userLocation, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#7049D8', fillOpacity: 1 })
-      .addTo(group).bindTooltip('A sua localização', { permanent: true, direction: 'bottom', offset: [0, 8], className: 'price-user-label' });
+      .addTo(group).bindTooltip('Está aqui', { permanent: true, direction: 'bottom', offset: [0, 8], className: 'price-user-label' });
   }, [ready, userLocation, userAccuracy, focusUser]);
 
   return <div ref={containerRef} className={'price-map ' + className} role='region' aria-label='Mapa interactivo dos hotéis' />;

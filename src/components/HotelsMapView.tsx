@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { formatMZN } from '@/lib/format';
 import { formatRating, type HotelView } from '@/lib/hotel-utils';
 import { getCurrentLocation } from '@/lib/route';
+import { directionsUrl } from '@/lib/directions';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -24,7 +25,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
     hotel.latitude >= -90 && hotel.latitude <= 90 &&
     hotel.longitude >= -180 && hotel.longitude <= 180
   ), [hotels]);
-  const [selectedId, setSelectedId] = useState<string | null>(focusId ?? mappable[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(focusId);
   const [me, setMe] = useState<[number, number] | null>(userPos);
   const [accuracy, setAccuracy] = useState<number | null>(userAccuracy);
   const [focusUser, setFocusUser] = useState(false);
@@ -39,6 +40,12 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
     setMe(userPos);
     setAccuracy(userAccuracy);
   }, [userPos, userAccuracy]);
+
+  // Mostra "Está aqui" ao abrir o mapa; se a pessoa recusar, o mapa continua a funcionar.
+  useEffect(() => {
+    if (userPos) return;
+    getCurrentLocation().then((current) => { setMe(current.position); setAccuracy(current.accuracy); }).catch(() => {});
+  }, []);
 
   async function locateMe() {
     setLocating(true);
@@ -78,7 +85,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
       </div>
 
       {mappable.length === 0 && (
-        <div className='absolute inset-x-4 top-4 z-[1000] rounded-2xl border bg-white/95 p-4 text-sm text-neutral-700 shadow-lg'>
+        <div className='absolute inset-x-4 top-20 z-[1000] rounded-2xl border bg-white/95 p-4 text-sm text-neutral-700 shadow-lg'>
           Ainda não existem hotéis com coordenadas registadas para apresentar no mapa.
         </div>
       )}
@@ -86,30 +93,34 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
       {selected && (
         <div className='absolute inset-x-0 bottom-0 z-[1000] px-3 pb-4 sm:px-6 sm:pb-6'>
           <div className='mx-auto flex max-w-4xl gap-3 overflow-x-auto snap-x snap-mandatory pb-1'>
-            <Link
-              to='/hotel/$id'
-              params={{ id: selected.id }}
-              search={{}}
-              aria-label={'Abrir perfil de ' + selected.name}
-              className='group flex min-w-[88%] max-w-[680px] shrink-0 snap-center items-center gap-3 rounded-[1.8rem] border border-white/90 bg-white/90 p-3.5 shadow-[0_16px_50px_rgba(20,25,40,0.2)] backdrop-blur-xl transition hover:bg-white sm:gap-5 sm:p-4'
-            >
-              <div className='size-[94px] shrink-0 overflow-hidden rounded-[1.25rem] bg-neutral-100 sm:size-[112px]'>
-                {selected.image_url ? <img src={selected.image_url} alt={selected.name} className='size-full object-cover transition duration-500 group-hover:scale-105' /> : <div className='grid size-full place-items-center text-3xl font-bold text-neutral-400'>{selected.name.slice(0, 1)}</div>}
-              </div>
-              <div className='min-w-0 flex-1'>
-                <div className='mb-1 flex flex-wrap items-center gap-2'>
-                  <span className='text-[10px] font-extrabold uppercase tracking-[0.14em] text-neutral-500'>Hotel</span>
-                  <span className='rounded-full bg-neutral-100 px-2.5 py-1 text-[10px] font-bold text-neutral-700'>{selected.city || selected.province || 'Moçambique'}</span>
+            <div className='relative flex min-w-[88%] max-w-[680px] shrink-0 snap-center flex-col gap-2 rounded-[1.8rem] border border-white/90 bg-white/95 p-3.5 shadow-[0_16px_50px_rgba(20,25,40,0.2)] backdrop-blur-xl sm:p-4'>
+              <Link
+                to='/hotel/$id'
+                params={{ id: selected.id }}
+                search={{}}
+                aria-label={'Abrir perfil de ' + selected.name}
+                className='group flex items-center gap-3 sm:gap-5'
+              >
+                <div className='size-[94px] shrink-0 overflow-hidden rounded-[1.25rem] bg-neutral-100 sm:size-[112px]'>
+                  {selected.image_url ? <img src={selected.image_url} alt={selected.name} className='size-full object-cover transition duration-500 group-hover:scale-105' /> : <div className='grid size-full place-items-center text-3xl font-bold text-neutral-400'>{selected.name.slice(0, 1)}</div>}
                 </div>
-                <h2 className='line-clamp-2 text-base font-extrabold leading-tight text-neutral-950 sm:text-xl'>{selected.name}</h2>
-                <p className='mt-1 flex items-center gap-1 text-xs text-neutral-500'><MapPin className='size-3.5 shrink-0' /><span className='truncate'>{[selected.address, selected.city].filter(Boolean).join(' · ') || 'Localização no mapa'}</span></p>
-                <div className='mt-2 flex flex-wrap items-center gap-3'>
-                  <span className='inline-flex items-center gap-1 text-xs font-bold text-neutral-700'><Star className='size-3.5 fill-amber-400 text-amber-500' />{formatRating(selected.rating)}</span>
-                  <span className='text-sm font-extrabold text-neutral-950'>{selected.minPrice != null ? formatMZN(selected.minPrice) + ' / noite' : 'Consultar preço'}</span>
+                <div className='min-w-0 flex-1'>
+                  <div className='mb-1 flex flex-wrap items-center gap-2'>
+                    <span className='rounded-full bg-neutral-100 px-2.5 py-1 text-[10px] font-bold text-neutral-700'>{selected.city || selected.province || 'Moçambique'}</span>
+                  </div>
+                  <h2 className='line-clamp-2 text-base font-extrabold leading-tight text-neutral-950 sm:text-xl'>{selected.name}</h2>
+                  <p className='mt-1 flex items-center gap-1 text-xs text-neutral-500'><MapPin className='size-3.5 shrink-0' /><span className='truncate'>{[selected.address, selected.city].filter(Boolean).join(', ') || 'Localização no mapa'}</span></p>
+                  <div className='mt-2 flex flex-wrap items-center gap-3'>
+                    <span className='inline-flex items-center gap-1 text-xs font-bold text-neutral-700'><Star className='size-3.5 fill-amber-400 text-amber-500' />{formatRating(selected.rating)}</span>
+                    <span className='text-sm font-extrabold text-neutral-950'>{selected.minPrice != null ? formatMZN(selected.minPrice) + ' / noite' : 'Consultar preço'}</span>
+                  </div>
                 </div>
+              </Link>
+              <div className='flex gap-2'>
+                <Link to='/hotel/$id' params={{ id: selected.id }} search={{}} className='grid h-11 flex-1 place-items-center rounded-full border border-neutral-300 text-sm font-bold text-neutral-900'>Ver perfil</Link>
+                <a href={directionsUrl(selected)} target='_blank' rel='noopener noreferrer' className='grid h-11 flex-1 place-items-center rounded-full bg-neutral-950 text-sm font-bold text-white'>Como chegar</a>
               </div>
-              <span className='grid size-10 shrink-0 place-items-center rounded-full border border-neutral-200 bg-white text-2xl text-neutral-800 shadow-sm transition group-hover:translate-x-0.5'>›</span>
-            </Link>
+            </div>
             {nextHotel && (
               <button
                 type='button'
@@ -121,7 +132,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
                   {nextHotel.image_url ? <img src={nextHotel.image_url} alt='' className='size-full object-cover' /> : <div className='grid size-full place-items-center text-3xl font-bold text-neutral-400'>{nextHotel.name.slice(0, 1)}</div>}
                 </div>
                 <div className='min-w-0 flex-1'>
-                  <span className='text-[10px] font-extrabold uppercase tracking-[0.14em] text-neutral-500'>Próximo hotel</span>
+                  <span className='text-xs font-bold text-neutral-500'>Próximo hotel</span>
                   <h3 className='mt-1 line-clamp-2 text-base font-extrabold leading-tight text-neutral-900'>{nextHotel.name}</h3>
                   <p className='mt-1 truncate text-xs text-neutral-500'>{nextHotel.city || nextHotel.province || 'Moçambique'}</p>
                   <p className='mt-2 text-sm font-extrabold text-neutral-900'>{nextHotel.minPrice != null ? formatMZN(nextHotel.minPrice) + ' / noite' : 'Consultar preço'}</p>
@@ -129,7 +140,7 @@ export function HotelsMapView({ hotels, focusId = null, userPos = null, userAccu
               </button>
             )}
           </div>
-          <p className='mt-2 text-center text-[10px] font-semibold text-neutral-500 drop-shadow-sm'>{selectedIndex + 1} de {mappable.length} hotéis · Deslize para explorar</p>
+          <p className='mt-2 text-center text-[10px] font-semibold text-neutral-500 drop-shadow-sm'>{selectedIndex + 1} de {mappable.length} hotéis. Deslize para explorar</p>
         </div>
       )}
     </div>
