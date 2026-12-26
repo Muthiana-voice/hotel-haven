@@ -240,3 +240,13 @@ Atualizar sempre que o dono decidir algo novo.
 - O check-out exige check-in prévio, guarda data/hora e responsável e conclui a reserva para o histórico.
 - O histórico apresenta os registos de entrada e saída; reservas sem check-in não podem ser concluídas por esta operação.
 - O sistema ainda não altera automaticamente o estado de limpeza do quarto; essa integração fica para o módulo de housekeeping.
+
+
+## Mapa imersivo de descoberta de hotéis (26 dez 2026)
+- A página `/mapa` passa a usar um mapa imersivo, sem cabeçalho editorial ou contentor de mapa tradicional, adaptado à área útil entre a navegação global e a barra inferior móvel.
+- Os marcadores individuais usam as fotografias reais de `hotels.image_url`, em círculos com contorno branco, sombra e destaque do hotel seleccionado. Os hotéis com coordenadas válidas são apresentados individualmente, sem agrupamento que esconda as fotografias.
+- Ao seleccionar um marcador, surge um cartão flutuante com fotografia, nome, cidade, morada, classificação e preço por noite. O cartão abre o perfil correspondente.
+- O mapa mantém zoom, arrasto e localização actual do dispositivo, com controlos visuais próprios.
+- As direcções deixaram de ser calculadas ou desenhadas dentro da LUV CONECT. No perfil do hotel, «Como chegar» abre o Google Maps com as coordenadas ou morada registadas.
+- Não foram alteradas tabelas, dados, políticas RLS, autenticação, reservas, notificações ou pagamentos.
+- A verificação automática de CI foi iniciada após os commits; o resultado deve ser confirmado antes de declarar build e testes aprovados.
