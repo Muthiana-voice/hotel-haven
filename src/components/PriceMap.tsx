@@ -42,7 +42,6 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       if (cancelled || !container) return;
       leafletRef.current = L;
       const map = L.map(container, { center: [-18.7, 35.5], zoom: 5, scrollWheelZoom: false, zoomControl: false });
-      L.control.zoom({ position: 'topright' }).addTo(map);
       L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 20,
       }).addTo(map);
@@ -122,6 +121,19 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
     }
     return () => { map.off('zoomend moveend', renderMarkers); };
   }, [ready, hotels, selectedId]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const zoomIn = () => map.zoomIn();
+    const zoomOut = () => map.zoomOut();
+    window.addEventListener('luv-map-zoom-in', zoomIn);
+    window.addEventListener('luv-map-zoom-out', zoomOut);
+    return () => {
+      window.removeEventListener('luv-map-zoom-in', zoomIn);
+      window.removeEventListener('luv-map-zoom-out', zoomOut);
+    };
+  }, [ready]);
 
   useEffect(() => {
     const L = leafletRef.current;
