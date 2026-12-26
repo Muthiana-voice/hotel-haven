@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { formatMZNCompact } from '@/lib/format';
 import type { HotelView } from '@/lib/hotel-utils';
 
 type Props = {
@@ -9,7 +8,6 @@ type Props = {
   userLocation: [number, number] | null;
   userAccuracy?: number | null;
   focusUser?: boolean;
-  route: [number, number][] | null;
   className?: string;
 };
 
@@ -20,8 +18,11 @@ function validHotel(hotel: HotelView): hotel is HotelView & { latitude: number; 
     hotel.longitude >= -180 && hotel.longitude <= 180;
 }
 
-/** Leaflet com base cartográfica clara, etiquetas de preço e agrupamento por proximidade. */
-export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccuracy = null, focusUser = false, route, className = '' }: Props) {
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
+}
+
+export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccuracy = null, focusUser = false, className = '' }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const leafletRef = useRef<any>(null);
@@ -41,12 +42,9 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       if (cancelled || !container) return;
       leafletRef.current = L;
       const map = L.map(container, { center: [-18.7, 35.5], zoom: 5, scrollWheelZoom: false, zoomControl: false });
-      L.control.zoom({ position: 'bottomright' }).addTo(map);
-      L.control.scale({ position: 'bottomleft', metric: true, imperial: false, maxWidth: 120 }).addTo(map);
+      L.control.zoom({ position: 'topright' }).addTo(map);
       L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        maxZoom: 20,
+        subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 20,
       }).addTo(map);
       markersRef.current = L.layerGroup().addTo(map);
       mapRef.current = map;
@@ -64,13 +62,11 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
     };
   }, []);
 
-  // Reagrupa marcadores em cada nível de zoom: etiquetas próximas transformam-se num cluster.
   useEffect(() => {
     const L = leafletRef.current;
     const map = mapRef.current;
     const layer = markersRef.current;
     if (!ready || !L || !map || !layer) return;
-
     const renderMarkers = () => {
       layer.clearLayers();
       const remaining = hotels.filter(validHotel).map((hotel) => ({ hotel, point: map.project([hotel.latitude, hotel.longitude], map.getZoom()) }));
@@ -81,89 +77,69 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
         const group = [first];
         for (let i = remaining.length - 1; i >= 0; i--) {
           const candidate = remaining[i];
-          if (candidate && first.point.distanceTo(candidate.point) < 58) group.push(...remaining.splice(i, 1));
+          if (candidate && first.point.distanceTo(candidate.point) < 54) group.push(...remaining.splice(i, 1));
         }
         groups.push(group);
       }
-
       groups.forEach((group) => {
         const firstItem = group[0];
         if (!firstItem) return;
         if (group.length > 1) {
           const lat = group.reduce((sum, item) => sum + item.hotel.latitude, 0) / group.length;
           const lng = group.reduce((sum, item) => sum + item.hotel.longitude, 0) / group.length;
-          const icon = L.divIcon({
-            className: 'hotel-cluster-wrapper',
-            html: '<span class="hotel-cluster">' + group.length + '</span>',
-            iconSize: [42, 42],
-            iconAnchor: [21, 21],
-          });
-          L.marker([lat, lng], { icon, keyboard: true, title: group.length + ' hotéis próximos' })
-            .on('click', () => {
-              const bounds = L.latLngBounds(group.map((item) => [item.hotel.latitude, item.hotel.longitude] as [number, number]));
-              if (bounds.getNorthEast().equals(bounds.getSouthWest())) map.setView([lat, lng], Math.min(map.getZoom() + 2, 18));
-              else map.fitBounds(bounds, { padding: [48, 48], maxZoom: Math.min(map.getZoom() + 3, 17) });
-            })
-            .addTo(layer);
+          const icon = L.divIcon({ className: 'hotel-cluster-wrapper', html: '<span class="hotel-cluster">' + group.length + '</span>', iconSize: [48, 48], iconAnchor: [24, 24] });
+          L.marker([lat, lng], { icon, keyboard: true, title: group.length + ' hotéis próximos' }).on('click', () => {
+            const bounds = L.latLngBounds(group.map((item) => [item.hotel.latitude, item.hotel.longitude] as [number, number]));
+            if (bounds.getNorthEast().equals(bounds.getSouthWest())) map.setView([lat, lng], Math.min(map.getZoom() + 2, 18));
+            else map.fitBounds(bounds, { padding: [56, 56], maxZoom: Math.min(map.getZoom() + 3, 17) });
+          }).addTo(layer);
           return;
         }
-
         const hotel = firstItem.hotel;
         const selected = hotel.id === selectedId;
+        const photo = hotel.image_url
+          ? '<img src="' + escapeHtml(hotel.image_url) + '" alt="" loading="lazy" />'
+          : '<span class="hotel-photo-fallback">' + escapeHtml(hotel.name.slice(0, 1).toUpperCase()) + '</span>';
         const icon = L.divIcon({
-          className: 'price-pin-wrapper',
-          html: '<span class="price-pin' + (selected ? ' is-selected' : '') + '">' + formatMZNCompact(hotel.minPrice) + '</span>',
-          iconSize: [76, 32],
-          iconAnchor: [38, 16],
+          className: 'hotel-photo-pin-wrapper',
+          html: '<span class="hotel-photo-pin' + (selected ? ' is-selected' : '') + '">' + photo + '</span>',
+          iconSize: [selected ? 82 : 70, selected ? 82 : 70],
+          iconAnchor: [selected ? 41 : 35, selected ? 41 : 35],
         });
-        L.marker([hotel.latitude, hotel.longitude], { icon, zIndexOffset: selected ? 1000 : 0, title: hotel.name })
-          .on('click', () => onSelectRef.current(hotel.id))
-          .addTo(layer);
+        L.marker([hotel.latitude, hotel.longitude], { icon, zIndexOffset: selected ? 1000 : 0, title: hotel.name, keyboard: true })
+          .on('click', () => onSelectRef.current(hotel.id)).addTo(layer);
       });
     };
-
     renderMarkers();
     map.on('zoomend moveend', renderMarkers);
     const key = hotels.filter(validHotel).map((hotel) => hotel.id + ':' + hotel.latitude + ':' + hotel.longitude).join(',');
     if (fittedRef.current !== key) {
       fittedRef.current = key;
       const points = hotels.filter(validHotel).map((hotel) => [hotel.latitude, hotel.longitude] as [number, number]);
-      if (points.length === 1) map.setView(points[0], 13);
-      else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 13 });
+      if (points.length === 1) map.setView(points[0], 14);
+      else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [72, 72], maxZoom: 14 });
       else map.setView([-18.7, 35.5], 5);
     }
     return () => { map.off('zoomend moveend', renderMarkers); };
   }, [ready, hotels, selectedId]);
 
-  // A posição é mostrada sempre; só desloca o enquadramento quando a pessoa pede "Perto de mim".
   useEffect(() => {
     const L = leafletRef.current;
     const map = mapRef.current;
     if (!ready || !L || !map) return;
-    if (overlayRef.current) {
-      overlayRef.current.remove();
-      overlayRef.current = null;
-    }
-    if (!userLocation && !route) return;
+    overlayRef.current?.remove();
+    overlayRef.current = null;
+    if (!userLocation) return;
     const group = L.layerGroup().addTo(map);
     overlayRef.current = group;
-    if (route && route.length > 1) {
-      const line = L.polyline(route, { color: '#3158D8', weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(group);
-      map.fitBounds(line.getBounds(), { padding: [48, 48] });
-    } else if (userLocation && focusUser) {
+    if (focusUser) {
       const accuracy = userAccuracy && userAccuracy > 0 ? userAccuracy : null;
-      const zoom = accuracy === null ? 15 : accuracy <= 50 ? 17 : accuracy <= 150 ? 16 : 15;
-      map.flyTo(userLocation, zoom, { duration: 0.7 });
-      if (accuracy !== null) {
-        L.circle(userLocation, { radius: accuracy, color: '#3158D8', weight: 1.5, opacity: 0.8, fillColor: '#4F72E8', fillOpacity: 0.14 }).addTo(group);
-      }
+      map.flyTo(userLocation, accuracy === null ? 15 : accuracy <= 50 ? 17 : accuracy <= 150 ? 16 : 15, { duration: 0.7 });
+      if (accuracy !== null) L.circle(userLocation, { radius: accuracy, color: '#3158D8', weight: 1.5, opacity: 0.8, fillColor: '#4F72E8', fillOpacity: 0.14 }).addTo(group);
     }
-    if (userLocation) {
-      L.circleMarker(userLocation, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#7049D8', fillOpacity: 1 })
-        .addTo(group)
-        .bindTooltip('A sua localização', { permanent: true, direction: 'bottom', offset: [0, 8], className: 'price-user-label' });
-    }
-  }, [ready, userLocation, userAccuracy, focusUser, route]);
+    L.circleMarker(userLocation, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#7049D8', fillOpacity: 1 })
+      .addTo(group).bindTooltip('A sua localização', { permanent: true, direction: 'bottom', offset: [0, 8], className: 'price-user-label' });
+  }, [ready, userLocation, userAccuracy, focusUser]);
 
-  return <div ref={containerRef} className={'price-map ' + className} role='region' aria-label='Mapa dos hotéis' />;
+  return <div ref={containerRef} className={'price-map ' + className} role='region' aria-label='Mapa interactivo dos hotéis' />;
 }
