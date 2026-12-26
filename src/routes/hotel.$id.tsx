@@ -3,11 +3,8 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ChevronDown,
-  ExternalLink,
   Loader2,
   MapPin,
-  Navigation,
-  Route as RouteIcon,
   ShieldCheck,
   Star,
   Users,
@@ -15,12 +12,10 @@ import {
 } from "lucide-react";
 import { z } from "zod";
 import { zodValidator } from "@tanstack/zod-adapter";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ImagePlaceholder } from "@/components/ImagePlaceholder";
 import { CompareToggle } from "@/components/CompareToggle";
-import { HotelMap } from "@/components/HotelMap";
 import { RouteError } from "@/components/RouteError";
 import { BookingDialog, type BookingRoom } from "@/components/BookingDialog";
 import { hotelQuery } from "@/lib/hotels";
@@ -28,7 +23,6 @@ import { availableRoomsQuery, formatDatePt, validStay } from "@/lib/availability
 import { formatMZN, formatRating } from "@/lib/format";
 import { joinAddress } from "@/lib/hotel-utils";
 import { useMemo, useState } from "react";
-import { fetchDrivingRoute, getCurrentPosition, type RouteResult } from "@/lib/route";
 
 const searchSchema = z.object({
   city: z.string().optional(),
@@ -68,9 +62,6 @@ function HotelPage() {
   const { id } = Route.useParams();
   const search = Route.useSearch();
   const { data: hotel } = useSuspenseQuery(hotelQuery(id));
-  const [me, setMe] = useState<[number, number] | null>(null);
-  const [route, setRoute] = useState<RouteResult | null>(null);
-  const [loadingRoute, setLoadingRoute] = useState(false);
   const [booking, setBooking] = useState<BookingRoom | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
 
@@ -88,23 +79,6 @@ function HotelPage() {
       (!availability.isPending && !availability.isFetching && !availability.data));
   const availabilityConfirmed =
     !!stay && !availabilityChecking && !availabilityFailed && !!availability.data;
-
-  const mapHotels = useMemo(
-    () =>
-      hotel
-        ? [
-            {
-              id: hotel.id,
-              name: hotel.name,
-              city: hotel.city,
-              address: hotel.address,
-              latitude: hotel.latitude,
-              longitude: hotel.longitude,
-            },
-          ]
-        : [],
-    [hotel],
-  );
 
   // Todos os hooks ficam antes do "return" antecipado (regra dos hooks do React).
   const rooms = useMemo(
@@ -125,20 +99,6 @@ function HotelPage() {
   }, [hotel?.image_url, rooms]);
 
   if (!hotel) return null;
-
-  async function traceRoute() {
-    if (hotel?.latitude == null || hotel.longitude == null) return;
-    setLoadingRoute(true);
-    try {
-      const pos = await getCurrentPosition();
-      setMe(pos);
-      setRoute(await fetchDrivingRoute(pos, [hotel.latitude, hotel.longitude]));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível traçar a rota.");
-    } finally {
-      setLoadingRoute(false);
-    }
-  }
 
   const guests = search.guests ?? 1;
   // O preço anunciado respeita a capacidade pedida e, havendo datas, só considera
@@ -234,7 +194,7 @@ function HotelPage() {
         )}
       </section>
 
-      {/* Resumo e mapa */}
+      {/* Resumo do hotel e acesso externo às direcções */}
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-4 rounded-[1.75rem] border bg-card p-5 shadow-soft sm:p-7">
           <div>
@@ -253,78 +213,39 @@ function HotelPage() {
               )}
             </div>
           </div>
-
           {hotel.description && (
             <p className="border-t pt-4 text-sm leading-relaxed text-muted-foreground">{hotel.description}</p>
           )}
-
           <div className="flex flex-wrap gap-2 pt-2">
             <Button onClick={scrollToRooms} className="h-10 rounded-full font-semibold shadow-soft">
-              Ver quartos e tarifas
-              <ChevronDown className="ml-1.5 size-4" />
+              Ver quartos e tarifas <ChevronDown className="ml-1.5 size-4" />
             </Button>
           </div>
         </div>
 
-        <div className="space-y-3 rounded-[1.75rem] border bg-card p-5 shadow-soft sm:p-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-foreground">Localização no mapa</h3>
-            {hotel.city && <span className="text-xs text-muted-foreground">{hotel.city}</span>}
-          </div>
-
-          {hotel.latitude != null && hotel.longitude != null ? (
-            <div className="space-y-3">
-              <div className="overflow-hidden rounded-2xl border shadow-inner">
-                <HotelMap
-                  singleHotel
-                  className="h-[220px] sm:h-[260px]"
-                  hotels={mapHotels}
-                  userLocation={me}
-                  route={route?.points ?? null}
-                />
-              </div>
-
-              {route && (
-                <div className="flex items-center justify-between gap-3 rounded-2xl border bg-muted/40 px-3.5 py-2.5 text-xs">
-                  <div>
-                    <span className="font-bold text-foreground">{route.distanceKm.toFixed(1)} km</span>
-                    <span className="text-muted-foreground"> ({Math.round(route.durationMin)} min de carro)</span>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7 rounded-full"
-                    aria-label="Limpar rota"
-                    onClick={() => {
-                      setRoute(null);
-                      setMe(null);
-                    }}
-                  >
-                    <X className="size-3.5" />
-                  </Button>
-                </div>
-              )}
-
-              <div className="flex flex-col gap-2">
-                <Button variant="outline" className="h-10 w-full rounded-full text-xs font-semibold" onClick={traceRoute} disabled={loadingRoute}>
-                  {loadingRoute ? <Loader2 className="mr-1.5 size-3.5 animate-spin" /> : <RouteIcon className="mr-1.5 size-3.5" />}
-                  {route ? "Atualizar rota no mapa" : "Traçar rota da minha localização"}
-                </Button>
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${hotel.latitude},${hotel.longitude}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-1.5 text-xs font-medium text-primary hover:underline"
-                >
-                  <Navigation className="size-3.5" /> Abrir no Google Maps <ExternalLink className="size-3" />
-                </a>
-              </div>
+        <div className="flex flex-col justify-between gap-4 rounded-[1.75rem] border bg-card p-5 shadow-soft sm:p-6">
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-bold text-foreground">Localização e direcções</h3>
+              {hotel.city && <span className="text-xs text-muted-foreground">{hotel.city}</span>}
             </div>
-          ) : (
-            <p className="rounded-2xl border border-dashed bg-muted/30 p-6 text-center text-xs text-muted-foreground">
-              A localização geográfica deste hotel ainda não está registada.
+            <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
+              {joinAddress([hotel.address, hotel.city, hotel.province]) || "Morada não disponível"}
             </p>
-          )}
+          </div>
+          <Button asChild className="h-11 w-full rounded-full font-bold shadow-soft" disabled={hotel.latitude == null && hotel.longitude == null && !hotel.address && !hotel.city}>
+            <a
+              href={hotel.latitude != null && hotel.longitude != null
+                ? `https://www.google.com/maps/dir/?api=1&destination=${hotel.latitude},${hotel.longitude}`
+                : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(joinAddress([hotel.address, hotel.city, hotel.province]))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MapPin className="mr-2 size-4" /> Como chegar
+            </a>
+          </Button>
+          <p className="text-center text-[11px] text-muted-foreground">As direcções serão abertas no Google Maps.</p>
         </div>
       </div>
 
