@@ -42,8 +42,8 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       if (cancelled || !container) return;
       leafletRef.current = L;
       const map = L.map(container, { center: [-18.7, 35.5], zoom: 5, scrollWheelZoom: false, zoomControl: false });
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 20,
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors', maxZoom: 19,
       }).addTo(map);
       markersRef.current = L.layerGroup().addTo(map);
       mapRef.current = map;
@@ -71,12 +71,12 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       hotels.filter(validHotel).forEach((hotel) => {
         const selected = hotel.id === selectedId;
         const photo = hotel.image_url
-          ? '<img src="' + escapeHtml(hotel.image_url) + '" alt="" />'
+          ? '<img src="' + escapeHtml(hotel.image_url) + '" alt="" style="display:block;width:100%;height:100%;object-fit:cover" />'
           : '<span class="hotel-photo-fallback">' + escapeHtml(hotel.name.slice(0, 1).toUpperCase()) + '</span>';
         const size = selected ? 72 : 56;
         const icon = L.divIcon({
           className: 'hotel-photo-pin-wrapper',
-          html: '<span class="hotel-photo-pin' + (selected ? ' is-selected' : '') + '" style="width:' + size + 'px;height:' + size + 'px">' + photo + '</span>',
+          html: '<span class="hotel-photo-pin' + (selected ? ' is-selected' : '') + '" style="display:block;width:' + size + 'px;height:' + size + 'px">' + photo + '</span>',
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2],
         });
@@ -90,9 +90,12 @@ export function PriceMap({ hotels, selectedId, onSelect, userLocation, userAccur
       fittedRef.current = key;
       const points = hotels.filter(validHotel).map((hotel) => [hotel.latitude, hotel.longitude] as [number, number]);
       if (points.length === 1) map.setView(points[0], 14);
-      else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [72, 72], maxZoom: 14 });
+      else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { paddingTopLeft: [48, 100], paddingBottomRight: [72, 270], maxZoom: 14 });
       else map.setView([-18.7, 35.5], 5);
     }
+    // O pino escolhido não pode ficar escondido atrás do cartão do hotel.
+    const chosen = hotels.filter(validHotel).find((hotel) => hotel.id === selectedId);
+    if (chosen) map.panInside([chosen.latitude, chosen.longitude], { paddingTopLeft: [48, 100], paddingBottomRight: [72, 290] });
   }, [ready, hotels, selectedId]);
 
   useEffect(() => {

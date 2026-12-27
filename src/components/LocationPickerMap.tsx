@@ -16,6 +16,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
   const changeRef = useRef(onChange);
   const [locating, setLocating] = useState(false);
   const [accuracy, setAccuracy] = useState<number | null>(null);
+  const [captured, setCaptured] = useState(false);
   const [pasted, setPasted] = useState("");
   const [pasteMessage, setPasteMessage] = useState<{ tone: "ok" | "warn" | "error"; text: string } | null>(null);
 
@@ -83,6 +84,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
       markerRef.current?.setLatLng([lat, lng]);
       mapRef.current?.flyTo([lat, lng], 17, { duration: 0.7 });
       setAccuracy(current.accuracy);
+      setCaptured(true);
       changeRef.current(lat, lng);
       if (!current.accuracy) {
         toast.warning("Coordenadas captadas, mas o dispositivo não indicou a margem de precisão.");
@@ -101,18 +103,30 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">Arraste o marcador ou clique no ponto exacto. Use o GPS quando estiver no próprio hotel.</p>
-        <Button type="button" variant="outline" size="sm" className="h-10 rounded-full" onClick={() => void captureGps()} disabled={locating}>
+        <p className="text-xs text-muted-foreground">Esteja no próprio hotel, de preferência com o telemóvel e ao ar livre. Também pode arrastar o marcador.</p>
+        <Button type="button" className="h-12 w-full rounded-full font-bold" onClick={() => void captureGps()} disabled={locating}>
           {locating ? <Loader2 className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}
-          {locating ? "A obter GPS…" : "Usar GPS deste local"}
+          {locating ? "A obter a localização…" : "Colocar a localização do hotel"}
         </Button>
       </div>
+      {captured && (
+        <div className="space-y-2 rounded-xl border border-primary/40 bg-primary/5 p-3">
+          <p className="text-sm" aria-live="polite">
+            Localização encontrada{accuracy ? ", precisão de ±" + Math.round(accuracy) + " m" : ""}. Confirme o marcador no mapa.
+            {accuracy && accuracy > 100 ? " O sinal está fraco: tente ao ar livre antes de guardar." : ""}
+          </p>
+          <Button type="button" className="h-12 w-full rounded-full font-bold" onClick={() => elementRef.current?.closest("form")?.requestSubmit()}>
+            Usar esta localização
+          </Button>
+          <p className="text-xs text-muted-foreground">Guarda o hotel com o ponto marcado.</p>
+        </div>
+      )}
       <details className="rounded-xl border bg-muted/20 p-3 text-sm">
         <summary className="flex cursor-pointer items-center gap-2 font-medium"><ClipboardPaste className="size-4" />Colar a localização do Google Maps</summary>
         <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-xs text-muted-foreground">
           <li>No Google Maps, encontre o ponto exacto do hotel.</li>
           <li>Carregue em Partilhar, depois em Incorporar um mapa e em Copiar HTML.</li>
-          <li>Cole aqui o código e carregue em Usar esta localização.</li>
+          <li>Cole aqui o código e carregue em Ler localização colada.</li>
         </ol>
         <p className="mt-1 text-xs text-muted-foreground">Também serve o link completo da barra de endereço ou as coordenadas copiadas com o botão direito no mapa.</p>
         <textarea
@@ -125,7 +139,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
           className="mt-2 w-full rounded-xl border bg-background p-2.5 font-mono text-xs"
         />
         <Button type="button" variant="outline" size="sm" className="mt-2 h-10 rounded-full" onClick={applyPastedLocation} disabled={!pasted.trim()}>
-          Usar esta localização
+          Ler localização colada
         </Button>
         {pasteMessage && (
           <p role={pasteMessage.tone === "error" ? "alert" : "status"} className={"mt-2 text-xs font-medium " + (pasteMessage.tone === "ok" ? "text-emerald-700" : pasteMessage.tone === "warn" ? "text-amber-700" : "text-destructive")}>
@@ -134,12 +148,6 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
         )}
       </details>
       <div ref={elementRef} className="h-72 w-full overflow-hidden rounded-xl border" aria-label="Seleccione a localização do hotel no mapa" />
-      {accuracy !== null && (
-        <p className="text-xs text-muted-foreground" aria-live="polite">
-          {accuracy > 0 ? "Precisão comunicada pelo dispositivo: ±" + Math.round(accuracy) + " m." : "Precisão não indicada pelo dispositivo."}
-          {" "}As coordenadas só são guardadas quando carregar em Guardar hotel.
-        </p>
-      )}
       <p className="text-[11px] text-muted-foreground">
         Coordenadas: {Number.isFinite(latitude) ? latitude.toFixed(6) : "—"}, {Number.isFinite(longitude) ? longitude.toFixed(6) : "—"}
       </p>

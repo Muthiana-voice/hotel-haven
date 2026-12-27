@@ -36,7 +36,7 @@ function MapPage() {
   const hotels = useMemo(() => (province ? all.filter((h) => h.province === province) : all), [all, province]);
 
   return (
-    <main className='luv-map-page relative -mx-4 -mt-6 h-[calc(100dvh-9.5rem)] min-h-[420px] overflow-hidden sm:-mx-6 md:-mx-8 md:-mt-8 md:h-[calc(100dvh-5rem)]'>
+    <main className='luv-map-page relative h-[calc(100dvh-9.5rem)] min-h-[420px] overflow-hidden md:h-[calc(100dvh-5rem)]'>
       <HotelsMapView key={province} hotels={hotels} focusId={hotel ?? null} className='h-full min-h-0 w-full' />
       <select aria-label='Escolher a zona do mapa' value={province} onChange={(e) => setProvince(e.target.value)} className='absolute left-3 top-4 z-[1000] h-11 rounded-full border border-white/80 bg-white/95 px-4 text-sm font-bold text-neutral-900 shadow-xl'>
         {MOZAMBIQUE_PROVINCES.map((name) => <option key={name} value={name}>{name}</option>)}
