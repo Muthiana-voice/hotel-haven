@@ -23,6 +23,7 @@ import { availableRoomsQuery, formatDatePt, validStay } from "@/lib/availability
 import { formatMZN, formatRating } from "@/lib/format";
 import { joinAddress } from "@/lib/hotel-utils";
 import { useMemo, useState } from "react";
+import { directionsUrl } from "@/lib/directions";
 
 const searchSchema = z.object({
   city: z.string().optional(),
@@ -236,9 +237,7 @@ function HotelPage() {
           </div>
           <Button asChild className="h-11 w-full rounded-full font-bold shadow-soft" disabled={hotel.latitude == null && hotel.longitude == null && !hotel.address && !hotel.city}>
             <a
-              href={hotel.latitude != null && hotel.longitude != null
-                ? `https://www.google.com/maps/dir/?api=1&destination=${hotel.latitude},${hotel.longitude}`
-                : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(joinAddress([hotel.address, hotel.city, hotel.province]))}`}
+              href={directionsUrl(hotel)}
               target="_blank"
               rel="noopener noreferrer"
             >
