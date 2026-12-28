@@ -9,6 +9,11 @@ function HotelLayout() {
   return (
     <>
       <Outlet />
+      {id && (
+        <button type="button" onClick={() => { const top = document.getElementById('avaliacoes')?.getBoundingClientRect().top ?? 0; window.scrollTo({ top: window.scrollY + top - 80, behavior: 'smooth' }); }} className="fixed bottom-24 right-4 z-30 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-lift">
+          ★ Avaliar
+        </button>
+      )}
       {id && <HotelReviews key={id} hotelId={id} />}
     </>
   );
